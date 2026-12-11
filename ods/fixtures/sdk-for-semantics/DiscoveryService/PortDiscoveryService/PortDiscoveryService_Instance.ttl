@@ -1,0 +1,22 @@
+# ==================== Web Service Instance ====================
+
+@prefix api: <https://port.localhost.com/v1/api#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix inst: <http://www.example.com/myservice/instance#> .
+@prefix ods: <https://github.com/open-dataspaces/SDK-for-semantics/> .
+@prefix port: <urn:samm:com.discovery.port:1.0.0#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+inst:MyServiceProd a ods:DataExchangeService ;
+    dcterms:conformsTo api:PortDiscoveryServiceAPI,
+        port:PortDiscoveryService ;
+    ods:hasJsonRpcEndpoint inst:jsonRpcEndpoint ;
+    ods:hasSparqlEndpoint inst:sparqlEndpoint .
+
+inst:jsonRpcEndpoint a ods:JsonRpcEndpoint ;
+    dcterms:conformsTo <https://www.jsonrpc.org/specification> ;
+    ods:accessURL "https://api.example.com/jsonrpc"^^xsd:anyURI .
+
+inst:sparqlEndpoint a ods:SparqlEndpoint ;
+    ods:accessURL "https://api.example.com/sparql"^^xsd:anyURI .
+

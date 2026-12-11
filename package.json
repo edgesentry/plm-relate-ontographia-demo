@@ -11,6 +11,8 @@
     "build:notify": "node scripts/build-notify-bundle.mjs",
     "verify": "node scripts/verify.mjs",
     "test:farmbot": "node farmbot/scripts/test-preflight.mjs && node --test 'farmbot/test/*.test.mjs' && node farmbot/scripts/test-dist-clean.mjs",
+    "test:ods": "node --test 'ods/test/*.test.mjs'",
+    "ods:demo": "node ods/scripts/ods-demo.mjs",
     "test:worker": "node --experimental-strip-types --test 'worker/test/*.test.mjs'",
     "test:worker:contract": "node worker/test/contract.mjs",
     "agent:farmbot": "node farmbot/scripts/agent-farmbot.mjs",

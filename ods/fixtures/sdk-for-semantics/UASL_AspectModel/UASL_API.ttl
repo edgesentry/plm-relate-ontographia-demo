@@ -1,0 +1,1027 @@
+@prefix http: <http://www.w3.org/2011/http#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix hydra: <http://www.w3.org/ns/hydra/core#> .
+@prefix cnt: <http://www.w3.org/2011/content#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix ods: <https://github.com/open-dataspaces/SDK-for-semantics/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix uasl: <urn:samm:com.uasl.service:1.2.0#> .
+@prefix api: <https://localhost.com/v1/api#> .
+
+# ====================  Web Service Definition ====================
+api:UaslServiceWebService a dcat:DataService ;
+  dcterms:title "UASL統合サービス"@ja ;
+  dcterms:title "UASL Unified Service API"@en ;
+  dcterms:description "UASL統合サービス"@ja ;
+  dcterms:description "Unified service"@en ;
+  dcterms:hasVersion "1.0.0" ;
+  dcterms:conformsTo uasl:UaslService ;
+  hydra:supportedOperation
+    api:UaslGetAPI ,
+    api:UaslListGetAPI ,
+    api:UaslReservationsPostAPI ,
+    api:OperatorUaslReservationsGetAPI ,
+    api:UaslReservationDetailGetAPI ,
+    api:UaslReservationsConfirmPutAPI ,
+    api:AircraftListGetAPI ,
+    api:AircraftDetailGetAPI ,
+    api:DronePortListGetAPI ,
+    api:DronePortEnvironmentGetAPI .
+
+# ==================== /uasl: GET ====================
+api:UaslGetAPI a hydra:Operation ;
+  rdfs:label "Get UASL"@en , "航路情報取得"@ja ;
+  dcterms:identifier "UaslGet" ;
+  dcterms:description "Retrieves UASL route information by ID or filtered by optional search parameters"@en ;
+  dcterms:description "ドローン航路システムから、指定された航路IDをキーにした航路情報を返却する。または指定されたオプション検索パラメータでフィルタリングした航路情報を返却する。"@ja ;
+  dcterms:conformsTo uasl:GetUasl ;
+  ods:path "/uasl" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:UaslGetQueryTemplate ;
+  hydra:returns uasl:UaslTopEntity ;
+  ods:possibleResponse
+    api:UaslGetResponse200 ,
+    api:UaslGetResponse400 ,
+    api:UaslGetResponse404 ,
+    api:UaslGetResponse500 .
+
+api:UaslGetQueryTemplate a hydra:IriTemplate ;
+  hydra:template "{?uaslId,all,flightPurpose,determinationDateFrom,determinationDateTo,businessNumber,maxFallRangeId,areaName}" ;
+  hydra:mapping 
+    api:UaslIdQueryParam ,
+    api:AllQueryParam ,
+    api:FlightPurposeQueryParam ,
+    api:DeterminationDateFromQueryParam ,
+    api:DeterminationDateToQueryParam ,
+    api:BusinessNumberQueryParam ,
+    api:MaxFallRangeIdQueryParam ,
+    api:AreaNameQueryParam .
+
+api:uaslIdParam a owl:DatatypeProperty;
+  rdfs:label "uaslId query parameter"@en ;
+  rdfs:label "航路ID"@ja ;
+  dcterms:description "取得する航路のID。全件取得フラグ、またはオプション検索のいずれかのパラメータを指定しない場合は必須。"@ja .
+
+api:UaslIdQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:uaslIdParam ;
+  hydra:variable "uaslId" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:allParam a owl:DatatypeProperty;
+  rdfs:label "all query parameter"@en ;
+  rdfs:label "全航路取得"@ja ;
+  dcterms:description "全件取得を行うかを指示するフラグ値。trueの場合はuaslIdは無視する。"@ja .
+
+api:AllQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:allParam ;
+  hydra:variable "all" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:flightPurposeParam a owl:DatatypeProperty;
+  rdfs:label "flightPurpose query parameter"@en ;
+  rdfs:label "飛行目的"@ja ;
+  dcterms:description "飛行目的（オプション検索）"@ja .
+
+api:FlightPurposeQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:flightPurposeParam ;
+  hydra:variable "flightPurpose" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:determinationDateFromParam a owl:DatatypeProperty;
+  rdfs:label "determinationDateFrom query parameter"@en ;
+  rdfs:label "画定履歴の開始日"@ja ;
+  dcterms:description "画定履歴の開始日（オプション検索）"@ja .
+
+api:DeterminationDateFromQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:determinationDateFromParam ;
+  hydra:variable "determinationDateFrom" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:determinationDateToParam a owl:DatatypeProperty;
+  rdfs:label "determinationDateTo query parameter"@en ;
+  rdfs:label "画定履歴の終了日"@ja ;
+  dcterms:description "画定履歴の終了日（オプション検索）時間は航路システムで23:59:59に変換して使用する。"@ja .
+
+api:DeterminationDateToQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:determinationDateToParam ;
+  hydra:variable "determinationDateTo" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:businessNumberParam a owl:DatatypeProperty;
+  rdfs:label "businessNumber query parameter"@en ;
+  rdfs:label "事業者番号"@ja ;
+  dcterms:description "事業者番号（オプション検索）"@ja .
+
+api:BusinessNumberQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:businessNumberParam ;
+  hydra:variable "businessNumber" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:maxFallRangeIdParam a owl:DatatypeProperty;
+  rdfs:label "maxFallRangeId query parameter"@en ;
+  rdfs:label "最大落下範囲ID"@ja ;
+  dcterms:description "航路が属する最大落下範囲のID（オプション検索）"@ja .
+
+api:MaxFallRangeIdQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:maxFallRangeIdParam ;
+  hydra:variable "maxFallRangeId" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:areaNameParam a owl:DatatypeProperty;
+  rdfs:label "areaName query parameter"@en ;
+  rdfs:label "エリア名"@ja ;
+  dcterms:description "航路が属する最大落下範囲のエリア名（オプション検索）"@ja .
+
+api:AreaNameQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:areaNameParam ;
+  hydra:variable "areaName" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:UaslGetResponse200 a http:Response ;
+  rdfs:label "Success"@en , "正常終了"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:UaslTopEntity ;
+  dcterms:description "航路情報の取得に成功しました"@ja .
+
+api:UaslGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "パラメータエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:description "uaslIdまたはオプション検索パラメータ全てが未指定且つ、allフラグがfalseの場合"@ja .
+
+api:UaslGetResponse404 a http:Response ;
+  rdfs:label "Not Found"@en , "データが存在しない"@ja ;
+  http:statusCodeNumber 404 ;
+  dcterms:description "指定された航路IDが、データベースに存在しない場合に返却する。"@ja .
+
+api:UaslGetResponse500 a http:Response ;
+  rdfs:label "Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:description "サーバ内部にて問題が検知された場合に返却する。"@ja .
+
+# ==================== /uasl-list: GET ====================
+api:UaslListGetAPI a hydra:Operation ;
+  rdfs:label "Get UASL List"@en , "航路情報一覧取得（ポート管理画面からのリクエスト）"@ja ;
+  dcterms:identifier "UaslListGet" ;
+  dcterms:description "Retrieves a list of UASL routes within a specified geographic area"@en ;
+  dcterms:description "ドローン航路システムから、地図上の指定された範囲内の航路情報の一覧を返却する。指定された範囲に航路情報がない場合、空の配列を返却する。"@ja ;
+  dcterms:conformsTo uasl:GetUaslList ;
+  ods:path "/uasl-list" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:UaslListGetQueryTemplate ;
+  hydra:returns uasl:UaslTopEntity ;
+  ods:possibleResponse
+    api:UaslListGetResponse200 ,
+    api:UaslListGetResponse400 ,
+    api:UaslListGetResponse500 .
+
+api:UaslListGetQueryTemplate a hydra:IriTemplate ;
+  hydra:template "{?point1,point2,point3,point4}" ;
+  hydra:mapping 
+    api:Point1QueryParam ,
+    api:Point2QueryParam ,
+    api:Point3QueryParam ,
+    api:Point4QueryParam .
+
+api:point1Param a owl:DatatypeProperty ;
+  rdfs:label "point1 query parameter"@en ;
+  rdfs:label "座標１（南西側）"@ja ;
+  dcterms:description "地図上の指定範囲の座標１（南西側） ※経度+\",\"+緯度形式"@ja .
+
+api:Point1QueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:point1Param ;
+  hydra:variable "point1" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:point2Param a owl:DatatypeProperty ;
+  rdfs:label "point2 query parameter"@en ;
+  rdfs:label "座標２（南東側）"@ja ;
+  dcterms:description "地図上の指定範囲の座標２（南東側）"@ja .
+
+api:Point2QueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:point2Param ;
+  hydra:variable "point2" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:point3Param a owl:DatatypeProperty;
+  rdfs:label "point3 query parameter"@en ;
+  rdfs:label "座標３（北東側）"@ja ;
+  dcterms:description "地図上の指定範囲の座標３（北東側）"@ja .
+
+api:Point3QueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:point3Param ;
+  hydra:variable "point3" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:point4Param a owl:DatatypeProperty;
+  rdfs:label "point4 query parameter"@en ;
+  rdfs:label "座標４（北西側）"@ja ;
+  dcterms:description "地図上の指定範囲の座標４（北西側）"@ja .
+
+api:Point4QueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:point4Param ;
+  hydra:variable "point4" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:UaslListGetResponse200 a http:Response ;
+  rdfs:label "Success"@en , "正常終了"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:UaslTopEntity ;
+  dcterms:description "航路一覧の取得に成功しました"@ja .
+
+api:UaslListGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "パラメータエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:description "point1,point2,point3,point4のいずれかが指定されていない場合に返却する。"@ja .
+
+api:UaslListGetResponse500 a http:Response ;
+  rdfs:label "Server Error"@en , "サーバーエラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /uaslReservations: POST ====================
+api:UaslReservationsPostAPI a hydra:Operation ;
+  rdfs:label "Create UASL Reservations"@en , "航路一括予約を仮押さえする"@ja ;
+  dcterms:identifier "uasl_reservations_post" ;
+  dcterms:description "Creates a tentative combined reservation for USAL sections, vehicles, and ports"@en ;
+  dcterms:description "航路 + 機体 + 離着陸場 予約情報仮押さえ"@ja ;
+  dcterms:conformsTo uasl:CreateUaslReservation ;
+  ods:path "/uaslReservations" ;
+  hydra:method "POST" ;
+  hydra:expects uasl:CreateUaslReservationsRequestEntity ;
+  ods:requestBody api:UaslReservationsPostRequestBody ;
+  hydra:returns uasl:CreateUaslReservationsResponseEntity ;
+  ods:possibleResponse
+    api:UaslReservationsPostResponse200 ,
+    api:UaslReservationsPostResponse400 ,
+    api:UaslReservationsPostResponse409 ,
+    api:UaslReservationsPostResponse500 .
+
+api:UaslReservationsPostRequestBody a http:Message ;
+  dcterms:conformsTo uasl:CreateUaslReservationsRequestEntity ;
+  http:body [ a cnt:Content ; dcterms:format "application/json" ] .
+
+api:UaslReservationsPostResponse200 a http:Response ;
+  rdfs:label "OK"@en , "正常終了"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:CreateUaslReservationsResponseEntity ;
+  dcterms:description "予約が正常に作成されました"@ja .
+
+api:UaslReservationsPostResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "リクエストエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:UaslReservationsPostResponse409 a http:Response ;
+  rdfs:label "Conflict"@en , "空域干渉エラー"@ja ;
+  http:statusCodeNumber 409 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:CreateUaslReservationsNotExecutedResponseEntity ;
+  dcterms:description "他の空域との重複により予約失敗"@ja .
+
+api:UaslReservationsPostResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /operator/{operatorId}/uaslReservations: GET ====================
+api:OperatorUaslReservationsGetAPI a hydra:Operation ;
+  rdfs:label "Get UASL Reservations by Operator"@en , "運航事業者IDで航路一括予約一覧を取得"@ja ;
+  dcterms:identifier "uasl_reservations_operator_get" ;
+  dcterms:description "Retrieves a paginated list of reservations filtered by operator ID"@en ;
+  dcterms:description "運航事業者IDでフィルタした一覧取得（ページング対応）"@ja ;
+  dcterms:conformsTo uasl:GetUaslReservationsByOperator ;
+  ods:path "/operator/{operatorId}/uaslReservations" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:OperatorUaslReservationsQueryTemplate ;
+  hydra:returns uasl:ListUaslReservationResponseEntity ;
+  ods:possibleResponse
+    api:OperatorUaslReservationsGetResponse200 ,
+    api:OperatorUaslReservationsGetResponse400 ,
+    api:OperatorUaslReservationsGetResponse500 .
+
+api:OperatorUaslReservationsQueryTemplate a hydra:IriTemplate ;
+  hydra:template "/operator/{operatorId}/uaslReservations{?page}" ;
+  hydra:mapping 
+    api:OperatorIdPathParam ,
+    api:PageQueryParam .
+
+api:operatorIdPathParam a owl:DatatypeProperty;
+  rdfs:label "operatorId path parameter"@en ;
+  rdfs:label "運航事業者ID"@ja ;
+  dcterms:description "運航事業者を識別するID"@ja .
+
+api:OperatorIdPathParam a hydra:IriTemplateMapping ;
+  hydra:property api:operatorIdPathParam ;
+  hydra:variable "operatorId" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:pageParam a owl:DatatypeProperty;
+  rdfs:label "page query parameter"@en ;
+  rdfs:label "ページ番号"@ja ;
+  dcterms:description "取得するページ番号（デフォルト: 1）"@ja .
+
+api:PageQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:pageParam ;
+  hydra:variable "page" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:OperatorUaslReservationsGetResponse200 a http:Response ;
+  rdfs:label "OK"@en , "正常終了"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:ListUaslReservationResponseEntity ;
+  dcterms:description "予約一覧の取得に成功しました"@ja .
+
+api:OperatorUaslReservationsGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "リクエストエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:OperatorUaslReservationsGetResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /uaslReservations/{requestId}: GET ====================
+api:UaslReservationDetailGetAPI a hydra:Operation ;
+  rdfs:label "Get UASL Reservation Detail"@en , "航路一括予約の詳細を取得する"@ja ;
+  dcterms:identifier "uasl_reservations_detail_get" ;
+  dcterms:description "Retrieves detailed information about a specific reservation"@en ;
+  dcterms:description "航路 + 機体 + 離着陸場 予約詳細情報取得。空域干渉情報(conflictedFlightPlans)を含む。"@ja ;
+  dcterms:conformsTo uasl:GetUaslReservationDetail ;
+  ods:path "/uaslReservations/{requestId}" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:UaslReservationDetailQueryTemplate ;
+  hydra:returns uasl:UaslReservationDetailResponseEntity ;
+  ods:possibleResponse
+    api:UaslReservationDetailGetResponse200 ,
+    api:UaslReservationDetailGetResponse403 ,
+    api:UaslReservationDetailGetResponse500 .
+
+api:UaslReservationDetailQueryTemplate a hydra:IriTemplate ;
+  hydra:template "/uaslReservations/{requestId}" ;
+  hydra:mapping api:RequestIdPathParam .
+
+api:requestIdPathParam a owl:DatatypeProperty;
+  rdfs:label "requestId path parameter"@en ;
+  rdfs:label "親予約ID"@ja ;
+  dcterms:description "親予約ID（冪等キー）。UUID形式（36文字）"@ja .
+
+api:RequestIdPathParam a hydra:IriTemplateMapping ;
+  hydra:property api:requestIdPathParam ;
+  hydra:variable "requestId" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:UaslReservationDetailGetResponse200 a http:Response ;
+  rdfs:label "OK"@en , "正常終了"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:UaslReservationDetailResponseEntity ;
+  dcterms:description "予約詳細の取得に成功しました"@ja .
+
+api:UaslReservationDetailGetResponse403 a http:Response ;
+  rdfs:label "Forbidden"@en , "アクセス拒否"@ja ;
+  http:statusCodeNumber 403 ;
+  dcterms:format "application/json" ;
+  dcterms:description "予約が見つからない、またはアクセス権限がない"@ja .
+
+api:UaslReservationDetailGetResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /asset/api/aircraft/info/list: GET ====================
+api:AircraftListGetAPI a hydra:Operation ;
+  rdfs:label "Get Aircraft List"@en , "機体情報一覧取得"@ja ;
+  dcterms:identifier "AircraftListGet" ;
+  dcterms:description "Retrieves a paginated list of aircraft filtered by various search criteria"@en ;
+  dcterms:description "各種検索条件でフィルタされた機体のページング対応一覧を取得"@ja ;
+  dcterms:conformsTo uasl:GetAircraftList ;
+  ods:path "/asset/api/aircraft/info/list" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:AircraftListGetQueryTemplate ;
+  hydra:returns uasl:AircraftListResponseEntity ;
+  ods:possibleResponse
+    api:AircraftListGetResponse200 ,
+    api:AircraftListGetResponse400 ,
+    api:AircraftListGetResponse500 .
+
+api:AircraftListGetQueryTemplate a hydra:IriTemplate ;
+  hydra:template "{?aircraftName,manufacturer,modelNumber,manufacturingNumber,certification,dipsRegistrationCode,ownerId,minLat,minLon,maxLat,maxLon,perPage,page,sortOrders,sortColumns,isRequiredPayloadInfo,isRequiredPriceInfo}" ;
+  hydra:mapping 
+    api:AircraftNameQueryParam ,
+    api:ManufacturerQueryParam ,
+    api:ModelNumberQueryParam ,
+    api:ManufacturingNumberQueryParam ,
+    api:CertificationQueryParam ,
+    api:DipsRegistrationCodeQueryParam ,
+    api:OwnerIdQueryParam ,
+    api:MinLatQueryParam ,
+    api:MinLonQueryParam ,
+    api:MaxLatQueryParam ,
+    api:MaxLonQueryParam ,
+    api:PerPageQueryParam ,
+    api:PageQueryParamAircraft ,
+    api:SortOrdersQueryParam ,
+    api:SortColumnsQueryParam ,
+    api:IsRequiredPayloadInfoQueryParam ,
+    api:IsRequiredPriceInfoQueryParam .
+
+api:aircraftNameParam a owl:DatatypeProperty;
+  rdfs:label "aircraftName query parameter"@en ;
+  rdfs:label "機体名"@ja ;
+  dcterms:description "機体名（部分一致検索）"@ja .
+
+api:AircraftNameQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:aircraftNameParam ;
+  hydra:variable "aircraftName" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:manufacturerParam a owl:DatatypeProperty;
+  rdfs:label "manufacturer query parameter"@en ;
+  rdfs:label "製造メーカー"@ja ;
+  dcterms:description "製造メーカー名（部分一致検索）"@ja .
+
+api:ManufacturerQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:manufacturerParam ;
+  hydra:variable "manufacturer" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:modelNumberParam a owl:DatatypeProperty;
+  rdfs:label "modelNumber query parameter"@en ;
+  rdfs:label "型式番号"@ja ;
+  dcterms:description "型式番号（部分一致検索）"@ja .
+
+api:ModelNumberQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:modelNumberParam ;
+  hydra:variable "modelNumber" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:manufacturingNumberParam a owl:DatatypeProperty;
+  rdfs:label "manufacturingNumber query parameter"@en ;
+  rdfs:label "製造番号"@ja ;
+  dcterms:description "製造番号（部分一致検索）"@ja .
+
+api:ManufacturingNumberQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:manufacturingNumberParam ;
+  hydra:variable "manufacturingNumber" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:certificationParam a owl:DatatypeProperty;
+  rdfs:label "certification query parameter"@en ;
+  rdfs:label "機体認証"@ja ;
+  dcterms:description "機体認証の有無（boolean値）"@ja .
+
+api:CertificationQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:certificationParam ;
+  hydra:variable "certification" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:dipsRegistrationCodeParam a owl:DatatypeProperty;
+  rdfs:label "dipsRegistrationCode query parameter"@en ;
+  rdfs:label "DIPS登録記号"@ja ;
+  dcterms:description "DIPS登録記号（完全一致検索）"@ja .
+
+api:DipsRegistrationCodeQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:dipsRegistrationCodeParam ;
+  hydra:variable "dipsRegistrationCode" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:ownerIdParam a owl:DatatypeProperty;
+  rdfs:label "ownerId query parameter"@en ;
+  rdfs:label "所有者ID"@ja ;
+  dcterms:description "所有者ID（完全一致検索）"@ja .
+
+api:OwnerIdQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:ownerIdParam ;
+  hydra:variable "ownerId" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:minLatParam a owl:DatatypeProperty;
+  rdfs:label "minLat query parameter"@en ;
+  rdfs:label "最小緯度"@ja ;
+  dcterms:description "地理検索の最小緯度（南側境界）。-90〜90"@ja .
+
+api:MinLatQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:minLatParam ;
+  hydra:variable "minLat" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:minLonParam a owl:DatatypeProperty;
+  rdfs:label "minLon query parameter"@en ;
+  rdfs:label "最小経度"@ja ;
+  dcterms:description "地理検索の最小経度（西側境界）。-180〜180"@ja .
+
+api:MinLonQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:minLonParam ;
+  hydra:variable "minLon" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:maxLatParam a owl:DatatypeProperty;
+  rdfs:label "maxLat query parameter"@en ;
+  rdfs:label "最大緯度"@ja ;
+  dcterms:description "地理検索の最大緯度（北側境界）。-90〜90"@ja .
+
+api:MaxLatQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:maxLatParam ;
+  hydra:variable "maxLat" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:maxLonParam a owl:DatatypeProperty;
+  rdfs:label "maxLon query parameter"@en ;
+  rdfs:label "最大経度"@ja ;
+  dcterms:description "地理検索の最大経度（東側境界）。-180〜180"@ja .
+
+api:MaxLonQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:maxLonParam ;
+  hydra:variable "maxLon" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:perPageParam a owl:DatatypeProperty;
+  rdfs:label "perPage query parameter"@en ;
+  rdfs:label "ページあたり件数"@ja ;
+  dcterms:description "1ページあたりの項目数（1-100）"@ja .
+
+api:PerPageQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:perPageParam ;
+  hydra:variable "perPage" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:pageParamAircraft a owl:DatatypeProperty;
+  rdfs:label "page query parameter"@en ;
+  rdfs:label "ページ番号"@ja ;
+  dcterms:description "取得するページ番号（最小1、デフォルト1）"@ja .
+
+api:PageQueryParamAircraft a hydra:IriTemplateMapping ;
+  hydra:property api:pageParamAircraft ;
+  hydra:variable "page" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:sortOrdersParam a owl:DatatypeProperty;
+  rdfs:label "sortOrders query parameter"@en ;
+  rdfs:label "ソート順"@ja ;
+  dcterms:description "ソート順: カンマ区切りの0（昇順）または1（降順）"@ja .
+
+api:SortOrdersQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:sortOrdersParam ;
+  hydra:variable "sortOrders" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:sortColumnsParam a owl:DatatypeProperty;
+  rdfs:label "sortColumns query parameter"@en ;
+  rdfs:label "ソート対象列"@ja ;
+  dcterms:description "ソート対象列"@ja .
+
+api:SortColumnsQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:sortColumnsParam ;
+  hydra:variable "sortColumns" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:isRequiredPayloadInfoParam a owl:DatatypeProperty;
+  rdfs:label "isRequiredPayloadInfo query parameter"@en ;
+  rdfs:label "ペイロード情報要否"@ja ;
+  dcterms:description "ペイロード情報の要否（boolean値）"@ja .
+
+api:IsRequiredPayloadInfoQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:isRequiredPayloadInfoParam ;
+  hydra:variable "isRequiredPayloadInfo" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:isRequiredPriceInfoParam a owl:DatatypeProperty;
+  rdfs:label "isRequiredPriceInfo query parameter"@en ;
+  rdfs:label "料金情報要否"@ja ;
+  dcterms:description "料金情報の要否（boolean値）"@ja .
+
+api:IsRequiredPriceInfoQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:isRequiredPriceInfoParam ;
+  hydra:variable "isRequiredPriceInfo" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:AircraftListGetResponse200 a http:Response ;
+  rdfs:label "Success"@en , "正常応答"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:AircraftListResponseEntity ;
+  dcterms:description "機体一覧の取得に成功しました"@ja .
+
+api:AircraftListGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "チェックエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:AircraftListGetResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /asset/api/aircraft/info/detail/{aircraftId}: GET ====================
+api:AircraftDetailGetAPI a hydra:Operation ;
+  rdfs:label "Get Aircraft Detail"@en , "機体情報詳細取得（自事業の航路運営者以外の場合、機体情報の公開可否フラグがtrueの詳細情報のみ取得）"@ja ;
+  dcterms:identifier "AircraftDetailGet" ;
+  dcterms:description "Retrieves detailed information about a specific aircraft"@en ;
+  dcterms:description "特定の機体に関する詳細情報を取得"@ja ;
+  dcterms:conformsTo uasl:GetAircraftDetail ;
+  ods:path "/asset/api/aircraft/info/detail/{aircraftId}" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:AircraftDetailGetQueryTemplate ;
+  hydra:returns uasl:AircraftDetailEntity ;
+  ods:possibleResponse
+    api:AircraftDetailGetResponse200 ,
+    api:AircraftDetailGetResponse400 ,
+    api:AircraftDetailGetResponse500 .
+
+api:AircraftDetailGetQueryTemplate a hydra:IriTemplate ;
+  hydra:template "/asset/api/aircraft/info/detail/{aircraftId}{?isRequiredPriceInfo,isRequiredPayloadInfo}" ;
+  hydra:mapping 
+    api:AircraftIdPathParam ,
+    api:IsRequiredPriceInfoDetailQueryParam ,
+    api:IsRequiredPayloadInfoDetailQueryParam .
+
+api:aircraftIdPathParam a owl:DatatypeProperty;
+  rdfs:label "aircraftId path parameter"@en ;
+  rdfs:label "機体ID"@ja ;
+  dcterms:description "機体を識別する一意のID（UUID形式）"@ja .
+
+api:AircraftIdPathParam a hydra:IriTemplateMapping ;
+  hydra:property api:aircraftIdPathParam ;
+  hydra:variable "aircraftId" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:isRequiredPriceInfoDetailParam a owl:DatatypeProperty;
+  rdfs:label "isRequiredPriceInfo query parameter"@en ;
+  rdfs:label "料金情報要否"@ja ;
+  dcterms:description "料金情報の要否（boolean値）"@ja .
+
+api:IsRequiredPriceInfoDetailQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:isRequiredPriceInfoDetailParam ;
+  hydra:variable "isRequiredPriceInfo" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:isRequiredPayloadInfoDetailParam a owl:DatatypeProperty;
+  rdfs:label "isRequiredPayloadInfo query parameter"@en ;
+  rdfs:label "ペイロード情報要否"@ja ;
+  dcterms:description "ペイロード情報の要否（boolean値）"@ja .
+
+api:IsRequiredPayloadInfoDetailQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:isRequiredPayloadInfoDetailParam ;
+  hydra:variable "isRequiredPayloadInfo" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:AircraftDetailGetResponse200 a http:Response ;
+  rdfs:label "Success"@en , "正常応答"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:AircraftDetailEntity ;
+  dcterms:description "機体詳細の取得に成功しました"@ja .
+
+api:AircraftDetailGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "チェックエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:AircraftDetailGetResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /asset/api/droneport/info/list: GET ====================
+api:DronePortListGetAPI a hydra:Operation ;
+  rdfs:label "Get DronePort List"@en , "離着陸場情報一覧取得"@ja ;
+  dcterms:identifier "DronePortListGet" ;
+  dcterms:description "Retrieves a paginated list of droneports filtered by various search criteria"@en ;
+  dcterms:description "各種検索条件でフィルタされた離着陸場のページング対応一覧を取得"@ja ;
+  dcterms:conformsTo uasl:GetDronePortList ;
+  ods:path "/asset/api/droneport/info/list" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:DronePortListGetQueryTemplate ;
+  hydra:returns uasl:DronePortListResponseEntity ;
+  ods:possibleResponse
+    api:DronePortListGetResponse200 ,
+    api:DronePortListGetResponse400 ,
+    api:DronePortListGetResponse500 .
+
+api:DronePortListGetQueryTemplate a hydra:IriTemplate ;
+  hydra:template "{?dronePortName,address,manufacturer,serialNumber,portType,minLat,minLon,maxLat,maxLon,supportDroneType,activeStatus,perPage,page,sortOrders,sortColumns,isRequiredPriceInfo}" ;
+  hydra:mapping 
+    api:DronePortNameQueryParam ,
+    api:AddressQueryParam ,
+    api:ManufacturerDronePortQueryParam ,
+    api:SerialNumberQueryParam ,
+    api:PortTypeQueryParam ,
+    api:MinLatDronePortQueryParam ,
+    api:MinLonDronePortQueryParam ,
+    api:MaxLatDronePortQueryParam ,
+    api:MaxLonDronePortQueryParam ,
+    api:SupportDroneTypeQueryParam ,
+    api:ActiveStatusQueryParam ,
+    api:PerPageDronePortQueryParam ,
+    api:PageDronePortQueryParam ,
+    api:SortOrdersDronePortQueryParam ,
+    api:SortColumnsDronePortQueryParam ,
+    api:IsRequiredPriceInfoDronePortQueryParam .
+
+api:dronePortNameParam a owl:DatatypeProperty;
+  rdfs:label "dronePortName query parameter"@en ;
+  rdfs:label "離着陸場名"@ja ;
+  dcterms:description "離着陸場名（部分一致検索、最大24文字）"@ja .
+
+api:DronePortNameQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:dronePortNameParam ;
+  hydra:variable "dronePortName" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:addressParam a owl:DatatypeProperty;
+  rdfs:label "address query parameter"@en ;
+  rdfs:label "住所"@ja ;
+  dcterms:description "設置場所住所（部分一致検索、最大50文字）"@ja .
+
+api:AddressQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:addressParam ;
+  hydra:variable "address" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:manufacturerDronePortParam a owl:DatatypeProperty;
+  rdfs:label "manufacturer query parameter"@en ;
+  rdfs:label "製造メーカー"@ja ;
+  dcterms:description "製造メーカー名（部分一致検索、最大24文字）"@ja .
+
+api:ManufacturerDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:manufacturerDronePortParam ;
+  hydra:variable "manufacturer" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:serialNumberParam a owl:DatatypeProperty;
+  rdfs:label "serialNumber query parameter"@en ;
+  rdfs:label "製造番号"@ja ;
+  dcterms:description "製造番号（部分一致検索、最大20文字）"@ja .
+
+api:SerialNumberQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:serialNumberParam ;
+  hydra:variable "serialNumber" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:portTypeParam a owl:DatatypeProperty;
+  rdfs:label "portType query parameter"@en ;
+  rdfs:label "離着陸場種類"@ja ;
+  dcterms:description "離着陸場種類（カンマ区切り複数指定可、例: '1,2'）。0=緊急着陸地点, 1=無人, 2=有人"@ja .
+
+api:PortTypeQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:portTypeParam ;
+  hydra:variable "portType" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:minLatDronePortParam a owl:DatatypeProperty;
+  rdfs:label "minLat query parameter"@en ;
+  rdfs:label "最小緯度"@ja ;
+  dcterms:description "地理検索の最小緯度（南側境界）。-90〜90"@ja .
+
+api:MinLatDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:minLatDronePortParam ;
+  hydra:variable "minLat" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:minLonDronePortParam a owl:DatatypeProperty;
+  rdfs:label "minLon query parameter"@en ;
+  rdfs:label "最小経度"@ja ;
+  dcterms:description "地理検索の最小経度（西側境界）。-180〜180"@ja .
+
+api:MinLonDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:minLonDronePortParam ;
+  hydra:variable "minLon" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:maxLatDronePortParam a owl:DatatypeProperty;
+  rdfs:label "maxLat query parameter"@en ;
+  rdfs:label "最大緯度"@ja ;
+  dcterms:description "地理検索の最大緯度（北側境界）。-90〜90"@ja .
+
+api:MaxLatDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:maxLatDronePortParam ;
+  hydra:variable "maxLat" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:maxLonDronePortParam a owl:DatatypeProperty;
+  rdfs:label "maxLon query parameter"@en ;
+  rdfs:label "最大経度"@ja ;
+  dcterms:description "地理検索の最大経度（東側境界）。-180〜180"@ja .
+
+api:MaxLonDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:maxLonDronePortParam ;
+  hydra:variable "maxLon" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:supportDroneTypeParam a owl:DatatypeProperty;
+  rdfs:label "supportDroneType query parameter"@en ;
+  rdfs:label "対応機体"@ja ;
+  dcterms:description "対応機体（部分一致検索、最大24文字）"@ja .
+
+api:SupportDroneTypeQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:supportDroneTypeParam ;
+  hydra:variable "supportDroneType" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:activeStatusParam a owl:DatatypeProperty;
+  rdfs:label "activeStatus query parameter"@en ;
+  rdfs:label "動作状況"@ja ;
+  dcterms:description "動作状況（カンマ区切り複数指定可、例: '1,2'）。1=準備中, 2=使用可, 3=使用不可, 4=メンテナンス中"@ja .
+
+api:ActiveStatusQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:activeStatusParam ;
+  hydra:variable "activeStatus" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:perPageDronePortParam a owl:DatatypeProperty;
+  rdfs:label "perPage query parameter"@en ;
+  rdfs:label "ページあたり件数"@ja ;
+  dcterms:description "1ページあたりの項目数（1-100）"@ja .
+
+api:PerPageDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:perPageDronePortParam ;
+  hydra:variable "perPage" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:pageDronePortParam a owl:DatatypeProperty;
+  rdfs:label "page query parameter"@en ;
+  rdfs:label "ページ番号"@ja ;
+  dcterms:description "取得するページ番号（最小1）"@ja .
+
+api:PageDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:pageDronePortParam ;
+  hydra:variable "page" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:sortOrdersDronePortParam a owl:DatatypeProperty;
+  rdfs:label "sortOrders query parameter"@en ;
+  rdfs:label "ソート順"@ja ;
+  dcterms:description "ソート順: カンマ区切りの0（昇順）または1（降順）"@ja .
+
+api:SortOrdersDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:sortOrdersDronePortParam ;
+  hydra:variable "sortOrders" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:sortColumnsDronePortParam a owl:DatatypeProperty;
+  rdfs:label "sortColumns query parameter"@en ;
+  rdfs:label "ソート対象列"@ja ;
+  dcterms:description "ソート対象列"@ja .
+
+api:SortColumnsDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:sortColumnsDronePortParam ;
+  hydra:variable "sortColumns" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:isRequiredPriceInfoDronePortParam a owl:DatatypeProperty;
+  rdfs:label "isRequiredPriceInfo query parameter"@en ;
+  rdfs:label "料金情報要否"@ja ;
+  dcterms:description "料金情報の要否（boolean値）"@ja .
+
+api:IsRequiredPriceInfoDronePortQueryParam a hydra:IriTemplateMapping ;
+  hydra:property api:isRequiredPriceInfoDronePortParam ;
+  hydra:variable "isRequiredPriceInfo" ;
+  hydra:required "false"^^xsd:boolean .
+
+api:DronePortListGetResponse200 a http:Response ;
+  rdfs:label "Success"@en , "正常応答"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:DronePortListResponseEntity ;
+  dcterms:description "離着陸場一覧の取得に成功しました"@ja .
+
+api:DronePortListGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "チェックエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:DronePortListGetResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /asset/api/droneport/environment/{dronePortId}: GET ====================
+api:DronePortEnvironmentGetAPI a hydra:Operation ;
+  rdfs:label "Get DronePort Environment"@en , "離着陸場周辺情報取得"@ja ;
+  dcterms:identifier "DronePortEnvironmentGet" ;
+  dcterms:description "Retrieves environmental information around a specific droneport"@en ;
+  dcterms:description "特定の離着陸場の周辺環境情報を取得"@ja ;
+  dcterms:conformsTo uasl:GetDronePortEnvironment ;
+  ods:path "/asset/api/droneport/environment/{dronePortId}" ;
+  hydra:method "GET" ;
+  ods:hasQueryParam api:DronePortEnvironmentGetQueryTemplate ;
+  hydra:returns uasl:DronePortEnvironmentEntity ;
+  ods:possibleResponse
+    api:DronePortEnvironmentGetResponse200 ,
+    api:DronePortEnvironmentGetResponse400 ,
+    api:DronePortEnvironmentGetResponse500 .
+
+api:DronePortEnvironmentGetQueryTemplate a hydra:IriTemplate ;
+  hydra:template "/asset/api/droneport/environment/{dronePortId}" ;
+  hydra:mapping 
+    api:DronePortIdEnvironmentPathParam .
+
+api:dronePortIdEnvironmentPathParam a owl:DatatypeProperty;
+  rdfs:label "dronePortId path parameter"@en ;
+  rdfs:label "離着陸場ID"@ja ;
+  dcterms:description "離着陸場を識別する一意のID（形式: 航路事業者ID-離着陸場メーカーID-連番）"@ja .
+
+api:DronePortIdEnvironmentPathParam a hydra:IriTemplateMapping ;
+  hydra:property api:dronePortIdEnvironmentPathParam ;
+  hydra:variable "dronePortId" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:DronePortEnvironmentGetResponse200 a http:Response ;
+  rdfs:label "Success"@en , "正常応答"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:DronePortEnvironmentEntity ;
+  dcterms:description "離着陸場周辺情報の取得に成功しました"@ja .
+
+api:DronePortEnvironmentGetResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "チェックエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:DronePortEnvironmentGetResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .
+
+# ==================== /uaslReservations/{requestId}/confirm: PUT ====================
+api:UaslReservationsConfirmPutAPI a hydra:Operation ;
+  rdfs:label "Confirm UASL Reservation"@en , "航路一括予約の仮押さえを確定する"@ja ;
+  dcterms:identifier "uasl_reservations_confirm_put" ;
+  dcterms:description "Confirms a tentative reservation identified by requestId"@en ;
+  dcterms:description "requestIdで識別される仮押さえ予約を確定する"@ja ;
+  dcterms:conformsTo uasl:ConfirmUaslReservation ;
+  ods:path "/uaslReservations/{requestId}/confirm" ;
+  hydra:method "PUT" ;
+  hydra:expects uasl:ConfirmUaslReservationRequestEntity ;
+  ods:requestBody api:UaslReservationsConfirmPutRequestBody ;
+  ods:hasQueryParam api:UaslReservationsConfirmQueryTemplate ;
+  hydra:returns uasl:ConfirmUaslReservationResponseEntity ;
+  ods:possibleResponse
+    api:UaslReservationsConfirmPutResponse200 ,
+    api:UaslReservationsConfirmPutResponse400 ,
+    api:UaslReservationsConfirmPutResponse404 ,
+    api:UaslReservationsConfirmPutResponse500 .
+
+api:UaslReservationsConfirmPutRequestBody a http:Message ;
+  dcterms:conformsTo uasl:ConfirmUaslReservationRequestEntity ;
+  http:body [ a cnt:Content ; dcterms:format "application/json" ] .
+
+api:UaslReservationsConfirmQueryTemplate a hydra:IriTemplate ;
+  hydra:template "/uaslReservations/{requestId}/confirm" ;
+  hydra:mapping api:RequestIdConfirmPathParam .
+
+api:requestIdConfirmPathParam a owl:DatatypeProperty;
+  rdfs:label "requestId path parameter"@en ;
+  rdfs:label "親予約ID"@ja ;
+  dcterms:description "親予約ID（冪等キー）。POST /uaslReservations のレスポンスで返却される requestId を指定する。"@ja .
+
+api:RequestIdConfirmPathParam a hydra:IriTemplateMapping ;
+  hydra:property api:requestIdConfirmPathParam ;
+  hydra:variable "requestId" ;
+  hydra:required "true"^^xsd:boolean .
+
+api:UaslReservationsConfirmPutResponse200 a http:Response ;
+  rdfs:label "OK"@en , "正常終了"@ja ;
+  http:statusCodeNumber 200 ;
+  dcterms:format "application/json" ;
+  dcterms:conformsTo uasl:ConfirmUaslReservationResponseEntity ;
+  dcterms:description "予約が正常に確定されました"@ja .
+
+api:UaslReservationsConfirmPutResponse400 a http:Response ;
+  rdfs:label "Bad Request"@en , "リクエストエラー"@ja ;
+  http:statusCodeNumber 400 ;
+  dcterms:format "application/json" ;
+  dcterms:description "リクエストパラメータに誤りがあります"@ja .
+
+api:UaslReservationsConfirmPutResponse404 a http:Response ;
+  rdfs:label "Not Found"@en , "データが存在しない"@ja ;
+  http:statusCodeNumber 404 ;
+  dcterms:format "application/json" ;
+  dcterms:description "指定されたrequestIdに対応する予約が存在しません"@ja .
+
+api:UaslReservationsConfirmPutResponse500 a http:Response ;
+  rdfs:label "Internal Server Error"@en , "サーバ内部エラー"@ja ;
+  http:statusCodeNumber 500 ;
+  dcterms:format "application/json" ;
+  dcterms:description "サーバ内部エラーが発生しました"@ja .

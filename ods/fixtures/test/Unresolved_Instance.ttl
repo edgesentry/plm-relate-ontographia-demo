@@ -1,0 +1,25 @@
+# =====================================================================
+# Test fixture written for this repository (not an ODS-published file).
+# The service below conforms to an aspect URN that none of the pinned
+# Aspect Model files declare, so the catalog reader must report this
+# catalog entry as unresolved instead of guessing an Aspect Model.
+# =====================================================================
+
+@prefix api: <https://unresolved.example.com/v1/api#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix inst: <http://www.example.com/unresolved-instance#> .
+@prefix ods: <https://github.com/open-dataspaces/SDK-for-semantics/> .
+@prefix service: <urn:samm:com.example.unresolved:1.0.0#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+inst:UnresolvableServiceProd a ods:DataExchangeService ;
+    dcterms:conformsTo api:UnresolvableServiceWebService,
+        service:UnresolvableService ;
+    ods:hasBaseEndpoint inst:unresolvedBaseEndpoint ;
+    ods:hasSparqlEndpoint inst:unresolvedSparqlEndpoint .
+
+inst:unresolvedBaseEndpoint a ods:BaseEndpoint ;
+    ods:accessURL "https://example.com/api/v1"^^xsd:anyURI .
+
+inst:unresolvedSparqlEndpoint a ods:SparqlEndpoint ;
+    ods:accessURL "https://example.com/sparql"^^xsd:anyURI .

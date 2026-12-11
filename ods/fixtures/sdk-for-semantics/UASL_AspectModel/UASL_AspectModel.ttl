@@ -1,0 +1,2441 @@
+@prefix samm: <urn:samm:org.eclipse.esmf.samm:meta-model:2.1.0#> .
+@prefix samm-c: <urn:samm:org.eclipse.esmf.samm:characteristic:2.1.0#> .
+@prefix samm-e: <urn:samm:org.eclipse.esmf.samm:entity:2.1.0#> .
+@prefix unit: <urn:samm:org.eclipse.esmf.samm:unit:2.1.0#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix : <urn:samm:com.uasl.service:1.2.0#> .
+
+# ==================== Enumerations ====================
+
+:ReservationStatusEnum a samm-c:Enumeration ;
+   samm:preferredName "Reservation Status"@en ;
+   samm:preferredName "予約ステータス"@ja ;
+   samm:description "Status of the reservation: PENDING (tentative hold), RESERVED (active), CANCELED (user cancelled), RESCINDED (admin cancelled)"@en ;
+   samm:description "予約のステータス: PENDING（仮押さえ）、RESERVED（有効）、CANCELED（ユーザーがキャンセル）、RESCINDED（管理者が撤回）"@ja ;
+   samm:dataType xsd:string ;
+   samm-c:values ( "PENDING" "RESERVED" "CANCELED" "RESCINDED" ) .
+
+:UsageTypeEnum a samm-c:Enumeration ;
+   samm:preferredName "Usage Type"@en ;
+   samm:preferredName "使用種別"@ja ;
+   samm:description "Port usage type: 1=Takeoff, 2=Landing, 3=Other"@en ;
+   samm:description "離着陸場使用種別: 1=離陸, 2=着陸, 3=その他"@ja ;
+   samm:dataType xsd:int ;
+   samm-c:values ( "1"^^xsd:int "2"^^xsd:int "3"^^xsd:int ) .
+
+# ==================== Shared Characteristics ====================
+
+:IntCharacteristic a samm:Characteristic ;
+   samm:preferredName "Integer"@en ;
+   samm:preferredName "整数"@ja ;
+   samm:description "Integer value"@en ;
+   samm:description "整数値"@ja ;
+   samm:dataType xsd:int .
+
+:StringListCharacteristic a samm-c:List ;
+   samm:preferredName "String List"@en ;
+   samm:preferredName "文字列リスト"@ja ;
+   samm:description "List of strings"@en ;
+   samm:description "文字列のリスト"@ja ;
+   samm:dataType xsd:string .
+
+:IntListCharacteristic a samm-c:List ;
+   samm:preferredName "Integer List"@en ;
+   samm:preferredName "整数リスト"@ja ;
+   samm:description "List of integers"@en ;
+   samm:description "整数のリスト"@ja ;
+   samm:dataType xsd:int .
+
+:DoubleCharacteristic a samm:Characteristic ;
+   samm:preferredName "Double"@en ;
+   samm:preferredName "浮動小数点数"@ja ;
+   samm:description "Double precision floating point value"@en ;
+   samm:description "倍精度浮動小数点数値"@ja ;
+   samm:dataType xsd:double .
+
+# ==================== Shared Basic Properties ====================
+
+:businessNumber a samm:Property ;
+   samm:preferredName "Business Number"@en ;
+   samm:preferredName "事業者番号"@ja ;
+   samm:description "Business operator number"@en ;
+   samm:description "事業者番号"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "BIZ-001"^^xsd:string .
+
+:createdAt a samm:Property ;
+   samm:preferredName "Created At"@en ;
+   samm:preferredName "登録日時"@ja ;
+   samm:description "Timestamp when the resource was created"@en ;
+   samm:description "リソースが作成された日時"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2025-01-24T05:36:26.021Z"^^xsd:dateTime .
+
+:updatedAt a samm:Property ;
+   samm:preferredName "Updated At"@en ;
+   samm:preferredName "更新日時"@ja ;
+   samm:description "Timestamp when the resource was last updated"@en ;
+   samm:description "リソースが最後に更新された日時"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2025-01-24T05:36:26.021Z"^^xsd:dateTime .
+
+:startAt a samm:Property ;
+   samm:preferredName "Start Time"@en ;
+   samm:preferredName "開始日時"@ja ;
+   samm:description "Start date-time in RFC3339 format with timezone Z"@en ;
+   samm:description "RFC3339形式（タイムゾーンZ）の開始日時"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2025-12-12T10:00:00Z"^^xsd:dateTime .
+
+:endAt a samm:Property ;
+   samm:preferredName "End Time"@en ;
+   samm:preferredName "終了日時"@ja ;
+   samm:description "End date-time in RFC3339 format with timezone Z"@en ;
+   samm:description "RFC3339形式（タイムゾーンZ）の終了日時"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2025-12-12T10:10:00Z"^^xsd:dateTime .
+
+:name a samm:Property ;
+   samm:preferredName "Name"@en ;
+   samm:preferredName "名称"@ja ;
+   samm:description "Display name"@en ;
+   samm:description "表示名"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "Port-A"^^xsd:string .
+
+# ==================== UASL Properties ====================
+
+:uaslId a samm:Property ;
+   samm:preferredName "UASL ID"@en ;
+   samm:preferredName "航路ID"@ja ;
+   samm:description "Unique identifier for the UASL route"@en ;
+   samm:description "航路を識別する一意のID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "uasl-001"^^xsd:string .
+
+:uaslIdList a samm:Property ;
+   samm:preferredName "UASL ID List"@en ;
+   samm:preferredName "航路IDリスト"@ja ;
+   samm:description "List of UASL IDs for filtering"@en ;
+   samm:description "フィルタリング用の航路IDリスト"@ja ;
+   samm:characteristic :StringListCharacteristic .
+
+:all a samm:Property ;
+   samm:preferredName "All"@en ;
+   samm:preferredName "全件取得フラグ"@ja ;
+   samm:description "Flag to retrieve all routes (if true, uaslId is ignored)"@en ;
+   samm:description "全航路を取得するフラグ（trueの場合、uaslIdは無視される）"@ja ;
+   samm:characteristic samm-c:Boolean ;
+   samm:exampleValue "false"^^xsd:boolean .
+
+:flightPurpose a samm:Property ;
+   samm:preferredName "Flight Purpose"@en ;
+   samm:preferredName "飛行目的"@ja ;
+   samm:description "Purpose of the flight"@en ;
+   samm:description "飛行の目的"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "物資配送"^^xsd:string .
+
+:flightPurposeList a samm:Property ;
+   samm:preferredName "Flight Purpose List"@en ;
+   samm:preferredName "飛行目的リスト"@ja ;
+   samm:description "List of flight purposes for filtering"@en ;
+   samm:description "フィルタリング用の飛行目的リスト"@ja ;
+   samm:characteristic :StringListCharacteristic .
+
+:determinationDateFrom a samm:Property ;
+   samm:preferredName "Determination Date From"@en ;
+   samm:preferredName "画定履歴開始日"@ja ;
+   samm:description "Start date for determination history filter"@en ;
+   samm:description "画定履歴フィルタの開始日"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2020-01-31T00:00:00Z"^^xsd:dateTime .
+
+:determinationDateTo a samm:Property ;
+   samm:preferredName "Determination Date To"@en ;
+   samm:preferredName "画定履歴終了日"@ja ;
+   samm:description "End date for determination history filter (time converted to 23:59:59)"@en ;
+   samm:description "画定履歴フィルタの終了日（時間は23:59:59に変換される）"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2020-01-31T23:59:59Z"^^xsd:dateTime .
+
+:maxFallRangeId a samm:Property ;
+   samm:preferredName "Max Fall Range ID"@en ;
+   samm:preferredName "最大落下範囲ID"@ja ;
+   samm:description "ID of the maximum fall range that the route belongs to"@en ;
+   samm:description "航路が属する最大落下範囲のID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "mfr-12345678-1234-1234-1234-123456789012"^^xsd:string .
+
+:areaName a samm:Property ;
+   samm:preferredName "Area Name"@en ;
+   samm:preferredName "エリア名"@ja ;
+   samm:description "Area name of the maximum fall range"@en ;
+   samm:description "最大落下範囲のエリア名"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "東京エリア"^^xsd:string .
+
+:point1 a samm:Property ;
+   samm:preferredName "Point 1"@en ;
+   samm:preferredName "座標1（南西）"@ja ;
+   samm:description "Coordinate 1 (southwest corner) in format: longitude,latitude"@en ;
+   samm:description "座標1（南西角）形式: 経度,緯度"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "139.55,35.3"^^xsd:string .
+
+:point2 a samm:Property ;
+   samm:preferredName "Point 2"@en ;
+   samm:preferredName "座標2（南東）"@ja ;
+   samm:description "Coordinate 2 (southeast corner) in format: longitude,latitude"@en ;
+   samm:description "座標2（南東角）形式: 経度,緯度"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "139.75,35.3"^^xsd:string .
+
+:point3 a samm:Property ;
+   samm:preferredName "Point 3"@en ;
+   samm:preferredName "座標3（北東）"@ja ;
+   samm:description "Coordinate 3 (northeast corner) in format: longitude,latitude"@en ;
+   samm:description "座標3（北東角）形式: 経度,緯度"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "139.75,34.3"^^xsd:string .
+
+:point4 a samm:Property ;
+   samm:preferredName "Point 4"@en ;
+   samm:preferredName "座標4（北西）"@ja ;
+   samm:description "Coordinate 4 (northwest corner) in format: longitude,latitude"@en ;
+   samm:description "座標4（北西角）形式: 経度,緯度"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "139.55,34.3"^^xsd:string .
+
+:uaslAdministratorId a samm:Property ;
+   samm:preferredName "UASL Administrator ID"@en ;
+   samm:preferredName "航路運営者ID"@ja ;
+   samm:description "Route administrator/operator ID"@en ;
+   samm:description "航路運営者ID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "admin-001"^^xsd:string .
+
+:uaslName a samm:Property ;
+   samm:preferredName "UASL Name"@en ;
+   samm:preferredName "航路名"@ja ;
+   samm:description "Name of the UASL route"@en ;
+   samm:description "航路の名称"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "東京-大阪航路"^^xsd:string .
+
+:droneList a samm:Property ;
+   samm:preferredName "Drone List"@en ;
+   samm:preferredName "ドローンリスト"@ja ;
+   samm:description "List of aircraft information IDs that can use this route"@en ;
+   samm:description "この航路を利用可能なドローンの機体情報IDのリスト"@ja ;
+   samm:characteristic :IntListCharacteristic .
+
+:uaslPointId a samm:Property ;
+   samm:preferredName "UASL Point ID"@en ;
+   samm:preferredName "航路点ID"@ja ;
+   samm:description "Unique identifier for the route point"@en ;
+   samm:description "航路点を識別する一意のID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "point-001"^^xsd:string .
+
+:uaslPointName a samm:Property ;
+   samm:preferredName "UASL Point Name"@en ;
+   samm:preferredName "航路点名"@ja ;
+   samm:description "Name of the route point"@en ;
+   samm:description "航路点の名称"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "東京離着陸地点"^^xsd:string .
+
+:uaslSectionName a samm:Property ;
+   samm:preferredName "UASL Section Name"@en ;
+   samm:preferredName "航路区画名"@ja ;
+   samm:description "Name of the route section"@en ;
+   samm:description "航路区画の名称"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "東京-横浜区間"^^xsd:string .
+
+:uaslPointIds a samm:Property ;
+   samm:preferredName "UASL Point IDs"@en ;
+   samm:preferredName "航路点IDリスト"@ja ;
+   samm:description "List of route point IDs connected to this section"@en ;
+   samm:description "この区画に接続する航路点IDのリスト"@ja ;
+   samm:characteristic :StringListCharacteristic .
+
+:droneportIds a samm:Property ;
+   samm:preferredName "Drone Port IDs"@en ;
+   samm:preferredName "ドローンポートIDリスト"@ja ;
+   samm:description "List of drone port IDs associated with this section"@en ;
+   samm:description "この区画に関連付けられたドローンポートIDのリスト"@ja ;
+   samm:characteristic :StringListCharacteristic .
+
+:geometryType a samm:Property ;
+   samm:preferredName "Geometry Type"@en ;
+   samm:preferredName "ジオメトリ種別"@ja ;
+   samm:description "Geometry type (e.g., Polygon, LineString)"@en ;
+   samm:description "ジオメトリの種別（例: Polygon, LineString）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "Polygon"^^xsd:string .
+
+:coordinates a samm:Property ;
+   samm:preferredName "Coordinates"@en ;
+   samm:preferredName "座標"@ja ;
+   samm:description "Coordinate data as nested arrays"@en ;
+   samm:description "ネスト配列形式の座標データ"@ja ;
+   samm:characteristic samm-c:Text .
+
+# ==================== UASL Properties ====================
+
+:operatorId a samm:Property ;
+   samm:preferredName "Operator ID"@en ;
+   samm:preferredName "運航事業者ID"@ja ;
+   samm:description "Unique identifier for the airline/operator"@en ;
+   samm:description "運航事業者を識別する一意のID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "60c895e5-321a-fe8a-af39-f005f3206efb"^^xsd:string .
+
+:uaslSectionId a samm:Property ;
+   samm:preferredName "UASL Section ID"@en ;
+   samm:preferredName "航路区画ID"@ja ;
+   samm:description "Identifier for a specific section of the UASL route"@en ;
+   samm:description "航路の特定区間を識別するID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "5a2f2b6a-410d-4d6e-a0b9-13cc2e0db2a5"^^xsd:string .
+
+:vehicleId a samm:Property ;
+   samm:preferredName "Vehicle ID"@en ;
+   samm:preferredName "機体ID"@ja ;
+   samm:description "Unique identifier for the aircraft/drone"@en ;
+   samm:description "航空機・ドローンを識別する一意のID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440011"^^xsd:string .
+
+:portId a samm:Property ;
+   samm:preferredName "Port ID"@en ;
+   samm:preferredName "離着陸場ID"@ja ;
+   samm:description "Unique identifier for the takeoff/landing port"@en ;
+   samm:description "離着陸場を識別する一意のID"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440021"^^xsd:string .
+
+:usageType a samm:Property ;
+   samm:preferredName "Usage Type"@en ;
+   samm:preferredName "使用種別"@ja ;
+   samm:description "How the port is being used: 1=Takeoff, 2=Landing, 3=Other"@en ;
+   samm:description "離着陸場の使用方法: 1=離陸, 2=着陸, 3=その他"@ja ;
+   samm:characteristic :UsageTypeEnum ;
+   samm:exampleValue "1"^^xsd:int .
+
+:status a samm:Property ;
+   samm:preferredName "Status"@en ;
+   samm:preferredName "ステータス"@ja ;
+   samm:description "Current status of the reservation"@en ;
+   samm:description "予約の現在のステータス"@ja ;
+   samm:characteristic :ReservationStatusEnum ;
+   samm:exampleValue "RESERVED"^^xsd:string .
+
+:reservedAt a samm:Property ;
+   samm:preferredName "Reserved At"@en ;
+   samm:preferredName "予約日時"@ja ;
+   samm:description "Timestamp when the reservation was created"@en ;
+   samm:description "予約が作成された日時"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2025-12-12T10:00:00Z"^^xsd:dateTime .
+
+:reservationId a samm:Property ;
+   samm:preferredName "Reservation ID"@en ;
+   samm:preferredName "子予約ID"@ja ;
+   samm:description "Child reservation ID for vehicle or port (UUID format)"@en ;
+   samm:description "機体または離着陸場の子予約ID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "99b5ffb2-fe45-4731-b548-cc177be91683"^^xsd:string .
+
+:ignoreFlightPlanConflict a samm:Property ;
+   samm:preferredName "Ignore Flight Plan Conflict"@en ;
+   samm:preferredName "飛行計画干渉無視"@ja ;
+   samm:description "If true, ignore conflicts with DIPS flight plans and proceed with reservation"@en ;
+   samm:description "trueの場合、DIPS飛行計画との干渉を無視して予約を実行"@ja ;
+   samm:characteristic samm-c:Boolean ;
+   samm:exampleValue "false"^^xsd:boolean .
+
+:model a samm:Property ;
+   samm:preferredName "Model"@en ;
+   samm:preferredName "モデル名"@ja ;
+   samm:description "Vehicle model name or designation"@en ;
+   samm:description "機体のモデル名または型式"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "DJI-M30"^^xsd:string .
+
+:page a samm:Property ;
+   samm:preferredName "Page"@en ;
+   samm:preferredName "ページ番号"@ja ;
+   samm:description "Page number for pagination (minimum 1, default 1)"@en ;
+   samm:description "ページング用のページ番号（最小1、デフォルト1）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1"^^xsd:int .
+
+:currentPage a samm:Property ;
+   samm:preferredName "Current Page"@en ;
+   samm:preferredName "現在ページ"@ja ;
+   samm:description "Current page number in the response"@en ;
+   samm:description "レスポンスの現在のページ番号"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1"^^xsd:int .
+
+:lastPage a samm:Property ;
+   samm:preferredName "Last Page"@en ;
+   samm:preferredName "最終ページ"@ja ;
+   samm:description "Last page number available"@en ;
+   samm:description "利用可能な最終ページ番号"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "5"^^xsd:int .
+
+:perPage a samm:Property ;
+   samm:preferredName "Per Page"@en ;
+   samm:preferredName "ページあたり件数"@ja ;
+   samm:description "Number of items per page (1-100)"@en ;
+   samm:description "1ページあたりの項目数（1-100）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "10"^^xsd:int .
+
+:total a samm:Property ;
+   samm:preferredName "Total"@en ;
+   samm:preferredName "総件数"@ja ;
+   samm:description "Total number of items across all pages"@en ;
+   samm:description "全ページの総項目数"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "50"^^xsd:int .
+
+:conflictedFlightPlanIds a samm:Property ;
+   samm:preferredName "Conflicted Flight Plan IDs"@en ;
+   samm:preferredName "干渉飛行計画IDリスト"@ja ;
+   samm:description "List of DIPS flight plan IDs that conflict with this reservation (empty array if no conflicts)"@en ;
+   samm:description "この予約と干渉するDIPS飛行計画IDのリスト（干渉がない場合は空配列）"@ja ;
+   samm:characteristic :StringListCharacteristic .
+
+:requestId a samm:Property ;
+   samm:preferredName "Request ID"@en ;
+   samm:preferredName "親予約ID"@ja ;
+   samm:description "Parent reservation ID (idempotency key, UUID format, 36 characters)"@en ;
+   samm:description "親予約ID（冪等キー、UUID形式、36文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "0f9c2b8a-7d21-4b0f-9b6d-9c1a6d2e8a11"^^xsd:string .
+
+:totalAmount a samm:Property ;
+   samm:preferredName "Total Amount"@en ;
+   samm:preferredName "見積もり合計金額"@ja ;
+   samm:description "Estimated total amount including tax"@en ;
+   samm:description "見積もり合計金額（税込）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1500"^^xsd:int .
+
+:estimatedAt a samm:Property ;
+   samm:preferredName "Estimated At"@en ;
+   samm:preferredName "見積もり日時"@ja ;
+   samm:description "Timestamp when the estimate was created"@en ;
+   samm:description "見積もりが作成された日時"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2025-12-11T15:30:00Z"^^xsd:dateTime .
+
+:sequence a samm:Property ;
+   samm:preferredName "Sequence"@en ;
+   samm:preferredName "通過順"@ja ;
+   samm:description "Order/sequence number for the section"@en ;
+   samm:description "航路区画の通過順序"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1"^^xsd:int .
+
+:amount a samm:Property ;
+   samm:preferredName "Amount"@en ;
+   samm:preferredName "金額"@ja ;
+   samm:description "Estimated amount including tax"@en ;
+   samm:description "見積もり金額（税込）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "500"^^xsd:int .
+
+# ==================== DronePort Environment Properties ====================
+
+:windSpeed a samm:Property ;
+   samm:preferredName "Wind Speed"@en ;
+   samm:preferredName "風速"@ja ;
+   samm:description "Wind speed in m/s"@en ;
+   samm:description "風速（m/s）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "5.0"^^xsd:double .
+
+:windDirection a samm:Property ;
+   samm:preferredName "Wind Direction"@en ;
+   samm:preferredName "風向"@ja ;
+   samm:description "Wind direction in degrees"@en ;
+   samm:description "風向（度）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "90.0"^^xsd:double .
+
+:rainfall a samm:Property ;
+   samm:preferredName "Rainfall"@en ;
+   samm:preferredName "降雨量"@ja ;
+   samm:description "Rainfall in mm"@en ;
+   samm:description "降雨量（mm）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "0.0"^^xsd:double .
+
+:temp a samm:Property ;
+   samm:preferredName "Temperature"@en ;
+   samm:preferredName "気温"@ja ;
+   samm:description "Temperature in degrees Celsius"@en ;
+   samm:description "気温（℃）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "20.0"^^xsd:double .
+
+:pressure a samm:Property ;
+   samm:preferredName "Pressure"@en ;
+   samm:preferredName "気圧"@ja ;
+   samm:description "Atmospheric pressure in hPa"@en ;
+   samm:description "気圧（hPa）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "1013.0"^^xsd:double .
+
+:obstacleDetected a samm:Property ;
+   samm:preferredName "Obstacle Detected"@en ;
+   samm:preferredName "障害物検知フラグ"@ja ;
+   samm:description "Whether an obstacle has been detected"@en ;
+   samm:description "障害物が検知されたかどうか"@ja ;
+   samm:characteristic samm-c:Boolean ;
+   samm:exampleValue "false"^^xsd:boolean .
+
+:observationTime a samm:Property ;
+   samm:preferredName "Observation Time"@en ;
+   samm:preferredName "観測時間"@ja ;
+   samm:description "Observation timestamp"@en ;
+   samm:description "観測時間"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2023-10-01T12:00:00Z"^^xsd:dateTime .
+
+# ==================== Aircraft Info Properties ====================
+
+:aircraftInfoId a samm:Property ;
+   samm:preferredName "Aircraft Info ID"@en ;
+   samm:preferredName "機体情報ID"@ja ;
+   samm:description "Unique identifier for the aircraft information (UUID format)"@en ;
+   samm:description "機体情報を識別する一意のID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440013"^^xsd:string .
+
+:aircraftName a samm:Property ;
+   samm:preferredName "Aircraft Name"@en ;
+   samm:preferredName "機体名"@ja ;
+   samm:description "Name of the aircraft (max 24 characters)"@en ;
+   samm:description "機体の名称（最大24文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "ドローンA"^^xsd:string .
+
+:manufacturer a samm:Property ;
+   samm:preferredName "Manufacturer"@en ;
+   samm:preferredName "製造メーカー"@ja ;
+   samm:description "Manufacturer name (max 24 characters)"@en ;
+   samm:description "製造メーカー名（最大24文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "株式会社DEF"^^xsd:string .
+
+:modelNumber a samm:Property ;
+   samm:preferredName "Model Number"@en ;
+   samm:preferredName "型式番号"@ja ;
+   samm:description "Model number (max 20 characters)"@en ;
+   samm:description "型式番号（最大20文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "MD12345V1"^^xsd:string .
+
+:manufacturingNumber a samm:Property ;
+   samm:preferredName "Manufacturing Number"@en ;
+   samm:preferredName "製造番号"@ja ;
+   samm:description "Manufacturing number (max 20 characters)"@en ;
+   samm:description "製造番号（最大20文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "MN456789"^^xsd:string .
+
+:DoubleCharacteristic a samm:Characteristic ;
+   samm:preferredName "Double"@en ;
+   samm:preferredName "浮動小数点数"@ja ;
+   samm:description "Double precision floating point value"@en ;
+   samm:description "倍精度浮動小数点数値"@ja ;
+   samm:dataType xsd:double .
+
+:aircraftType a samm:Property ;
+   samm:preferredName "Aircraft Type"@en ;
+   samm:preferredName "機体種別"@ja ;
+   samm:description "Type of aircraft: 1=Airplane, 2=Helicopter, 3=Multirotor, 4=Other Rotary, 5=Glider, 6=Airship"@en ;
+   samm:description "機体の種類: 1=飛行機, 2=ヘリコプター, 3=マルチローター, 4=その他回転翼, 5=滑空機, 6=飛行船"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "2"^^xsd:int .
+
+:maxTakeoffWeight a samm:Property ;
+   samm:preferredName "Max Takeoff Weight"@en ;
+   samm:preferredName "最大離陸重量"@ja ;
+   samm:description "Maximum takeoff weight in kg (0-1000)"@en ;
+   samm:description "最大離陸重量（kg、0-1000）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "87.1"^^xsd:double .
+
+:bodyWeight a samm:Property ;
+   samm:preferredName "Body Weight"@en ;
+   samm:preferredName "本体重量"@ja ;
+   samm:description "Body weight in kg (0-1000)"@en ;
+   samm:description "本体重量（kg、0-1000）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "65.1"^^xsd:double .
+
+:maxFlightSpeed a samm:Property ;
+   samm:preferredName "Max Flight Speed"@en ;
+   samm:preferredName "最大速度"@ja ;
+   samm:description "Maximum flight speed in km/h (0-1000)"@en ;
+   samm:description "最大速度（km/h、0-1000）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "50.1"^^xsd:double .
+
+:maxFlightTime a samm:Property ;
+   samm:preferredName "Max Flight Time"@en ;
+   samm:preferredName "最大飛行時間"@ja ;
+   samm:description "Maximum flight time in minutes (0-1000)"@en ;
+   samm:description "最大飛行時間（分、0-1000）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "120.1"^^xsd:double .
+
+:certification a samm:Property ;
+   samm:preferredName "Certification"@en ;
+   samm:preferredName "機体認証"@ja ;
+   samm:description "Whether the aircraft has certification"@en ;
+   samm:description "機体認証の有無"@ja ;
+   samm:characteristic samm-c:Boolean ;
+   samm:exampleValue "true"^^xsd:boolean .
+
+:latitude a samm:Property ;
+   samm:preferredName "Latitude"@en ;
+   samm:preferredName "緯度"@ja ;
+   samm:description "Latitude (-90 to 90)"@en ;
+   samm:description "緯度（-90～90）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "35.6895"^^xsd:double .
+
+:longitude a samm:Property ;
+   samm:preferredName "Longitude"@en ;
+   samm:preferredName "経度"@ja ;
+   samm:description "Longitude (-180 to 180)"@en ;
+   samm:description "経度（-180～180）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "139.6917"^^xsd:double .
+
+:dipsRegistrationCode a samm:Property ;
+   samm:preferredName "DIPS Registration Code"@en ;
+   samm:preferredName "DIPS登録記号"@ja ;
+   samm:description "DIPS registration code (max 12 characters)"@en ;
+   samm:description "DIPS登録記号（最大12文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "DIPS123"^^xsd:string .
+
+:ownerType a samm:Property ;
+   samm:preferredName "Owner Type"@en ;
+   samm:preferredName "機体所有種別"@ja ;
+   samm:description "Owner type: 1=Company owned, 2=Rental"@en ;
+   samm:description "所有種別: 1=事業者所有, 2=レンタル"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1"^^xsd:int .
+
+:ownerId a samm:Property ;
+   samm:preferredName "Owner ID"@en ;
+   samm:preferredName "所有者ID"@ja ;
+   samm:description "Owner ID (UUID format)"@en ;
+   samm:description "所有者ID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440015"^^xsd:string .
+
+:imageData a samm:Property ;
+   samm:preferredName "Image Data"@en ;
+   samm:preferredName "画像データ"@ja ;
+   samm:description "Base64 encoded image data (max 2MB, formats: png, jpeg, heif)"@en ;
+   samm:description "Base64エンコード画像データ（最大2MB、形式: png, jpeg, heif）"@ja ;
+   samm:characteristic samm-c:Text .
+
+:minLatitude a samm:Property ;
+   samm:preferredName "Minimum Latitude"@en ;
+   samm:preferredName "最小緯度"@ja ;
+   samm:description "Minimum latitude for geographic search (south boundary)"@en ;
+   samm:description "地理検索の最小緯度（南側境界）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "30.0"^^xsd:double .
+
+:minLongitude a samm:Property ;
+   samm:preferredName "Minimum Longitude"@en ;
+   samm:preferredName "最小経度"@ja ;
+   samm:description "Minimum longitude for geographic search (west boundary)"@en ;
+   samm:description "地理検索の最小経度（西側境界）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "130.0"^^xsd:double .
+
+:maxLatitude a samm:Property ;
+   samm:preferredName "Maximum Latitude"@en ;
+   samm:preferredName "最大緯度"@ja ;
+   samm:description "Maximum latitude for geographic search (north boundary)"@en ;
+   samm:description "地理検索の最大緯度（北側境界）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "40.0"^^xsd:double .
+
+:maxLongitude a samm:Property ;
+   samm:preferredName "Maximum Longitude"@en ;
+   samm:preferredName "最大経度"@ja ;
+   samm:description "Maximum longitude for geographic search (east boundary)"@en ;
+   samm:description "地理検索の最大経度（東側境界）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "150.0"^^xsd:double .
+
+:sortOrders a samm:Property ;
+   samm:preferredName "Sort Orders"@en ;
+   samm:preferredName "ソート順"@ja ;
+   samm:description "Sort order: comma-separated 0 (ascending) or 1 (descending)"@en ;
+   samm:description "ソート順: カンマ区切りの0（昇順）または1（降順）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "1,0"^^xsd:string .
+
+:sortColumns a samm:Property ;
+   samm:preferredName "Sort Columns"@en ;
+   samm:preferredName "ソート対象列"@ja ;
+   samm:description "Sort target columns"@en ;
+   samm:description "ソート対象列"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "aircraftId,updateTime"^^xsd:string .
+
+:isRequiredPayloadInfo a samm:Property ;
+   samm:preferredName "Require Payload Info"@en ;
+   samm:preferredName "ペイロード情報要否"@ja ;
+   samm:description "Whether payload information is required"@en ;
+   samm:description "ペイロード情報の要否"@ja ;
+   samm:characteristic samm-c:Boolean ;
+   samm:exampleValue "true"^^xsd:boolean .
+
+:isRequiredPriceInfo a samm:Property ;
+   samm:preferredName "Require Price Info"@en ;
+   samm:preferredName "料金情報要否"@ja ;
+   samm:description "Whether price information is required"@en ;
+   samm:description "料金情報の要否"@ja ;
+   samm:characteristic samm-c:Boolean ;
+   samm:exampleValue "true"^^xsd:boolean .
+
+:fileId a samm:Property ;
+   samm:preferredName "File ID"@en ;
+   samm:preferredName "ファイルID"@ja ;
+   samm:description "File ID (UUID format)"@en ;
+   samm:description "ファイルID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440014"^^xsd:string .
+
+:fileLogicalName a samm:Property ;
+   samm:preferredName "File Logical Name"@en ;
+   samm:preferredName "ファイル論理名"@ja ;
+   samm:description "File logical name"@en ;
+   samm:description "ファイル論理名"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "補足資料1"^^xsd:string .
+
+:filePhysicalName a samm:Property ;
+   samm:preferredName "File Physical Name"@en ;
+   samm:preferredName "ファイル物理名"@ja ;
+   samm:description "File physical name"@en ;
+   samm:description "ファイル物理名"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "hosoku1.pdf"^^xsd:string .
+
+:payloadId a samm:Property ;
+   samm:preferredName "Payload ID"@en ;
+   samm:preferredName "ペイロードID"@ja ;
+   samm:description "Payload ID (UUID format)"@en ;
+   samm:description "ペイロードID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440008"^^xsd:string .
+
+:payloadName a samm:Property ;
+   samm:preferredName "Payload Name"@en ;
+   samm:preferredName "ペイロード名"@ja ;
+   samm:description "Payload name"@en ;
+   samm:description "ペイロード名"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "高解像度カメラ"^^xsd:string .
+
+:payloadDetailText a samm:Property ;
+   samm:preferredName "Payload Detail Text"@en ;
+   samm:preferredName "ペイロード詳細"@ja ;
+   samm:description "Payload detail text"@en ;
+   samm:description "ペイロード詳細テキスト"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "詳細なスペック：XXXXXXXXX"^^xsd:string .
+
+:priceId a samm:Property ;
+   samm:preferredName "Price ID"@en ;
+   samm:preferredName "料金ID"@ja ;
+   samm:description "Price ID (UUID format)"@en ;
+   samm:description "料金ID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440004"^^xsd:string .
+
+:priceType a samm:Property ;
+   samm:preferredName "Price Type"@en ;
+   samm:preferredName "料金タイプ"@ja ;
+   samm:description "Price type: 1=per second, 2=per minute, 3=per hour, 4=per day, 5=per week, 6=per month, 7=per year"@en ;
+   samm:description "料金タイプ: 1=秒課金, 2=分課金, 3=時課金, 4=日課金, 5=週課金, 6=月課金, 7=年課金"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1"^^xsd:int .
+
+:pricePerUnit a samm:Property ;
+   samm:preferredName "Price Per Unit"@en ;
+   samm:preferredName "料金単位"@ja ;
+   samm:description "Price unit (A in 'A units for B yen')"@en ;
+   samm:description "料金単位（A分B円のAの部分）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1000"^^xsd:int .
+
+:price a samm:Property ;
+   samm:preferredName "Price"@en ;
+   samm:preferredName "料金"@ja ;
+   samm:description "Price in yen excluding tax"@en ;
+   samm:description "料金（円/税抜）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "5000"^^xsd:int .
+
+:effectiveStartTime a samm:Property ;
+   samm:preferredName "Effective Start Time"@en ;
+   samm:preferredName "適用開始日時"@ja ;
+   samm:description "Effective start time (ISO 8601 format)"@en ;
+   samm:description "適用開始日時（ISO 8601形式）"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2023-01-01T00:00:00Z"^^xsd:dateTime .
+
+:effectiveEndTime a samm:Property ;
+   samm:preferredName "Effective End Time"@en ;
+   samm:preferredName "適用終了日時"@ja ;
+   samm:description "Effective end time (ISO 8601 format)"@en ;
+   samm:description "適用終了日時（ISO 8601形式）"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2023-12-31T23:59:59Z"^^xsd:dateTime .
+
+:priority a samm:Property ;
+   samm:preferredName "Priority"@en ;
+   samm:preferredName "優先度"@ja ;
+   samm:description "Priority (1-100, lower value = higher priority)"@en ;
+   samm:description "優先度（1-100、値が小さいほど優先度が高い）"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "5"^^xsd:int .
+
+
+# ==================== DronePort Properties ====================
+
+:dronePortId a samm:Property ;
+   samm:preferredName "DronePort ID"@en ;
+   samm:preferredName "離着陸場ID"@ja ;
+   samm:description "DronePort ID in format: RouteOperatorID-PortManufacturerID-SequenceNumber"@en ;
+   samm:description "離着陸場ID（形式: 航路事業者ID-離着陸場メーカーID-連番）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "ROUTEOPRID-PORTMFRID-101"^^xsd:string .
+
+:dronePortName a samm:Property ;
+   samm:preferredName "DronePort Name"@en ;
+   samm:preferredName "離着陸場名"@ja ;
+   samm:description "DronePort name (max 24 characters)"@en ;
+   samm:description "離着陸場名称（最大24文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "東京離着陸場"^^xsd:string .
+
+:address a samm:Property ;
+   samm:preferredName "Address"@en ;
+   samm:preferredName "住所"@ja ;
+   samm:description "Installation address (max 50 characters)"@en ;
+   samm:description "設置場所住所（最大50文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "東京都渋谷区"^^xsd:string .
+
+:serialNumber a samm:Property ;
+   samm:preferredName "Serial Number"@en ;
+   samm:preferredName "製造番号"@ja ;
+   samm:description "Serial number (max 20 characters)"@en ;
+   samm:description "製造番号（最大20文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "SN789012"^^xsd:string .
+
+:portType a samm:Property ;
+   samm:preferredName "Port Type"@en ;
+   samm:preferredName "離着陸場種類"@ja ;
+   samm:description "Port type: 0=Emergency landing site, 1=Unmanned port, 2=Manned port"@en ;
+   samm:description "離着陸場種類: 0=緊急着陸地点, 1=無人, 2=有人"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "1"^^xsd:int .
+
+:visDronePortCompanyId a samm:Property ;
+   samm:preferredName "VIS DronePort Company ID"@en ;
+   samm:preferredName "VIS離着陸場事業者ID"@ja ;
+   samm:description "VIS droneport company ID (max 100 characters)"@en ;
+   samm:description "VIS離着陸場事業者ID（最大100文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "VIS123"^^xsd:string .
+
+:storedAircraftId a samm:Property ;
+   samm:preferredName "Stored Aircraft ID"@en ;
+   samm:preferredName "格納中機体ID"@ja ;
+   samm:description "ID of aircraft currently stored at the port (UUID format)"@en ;
+   samm:description "現在格納されている機体のID（UUID形式）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "550e8400-e29b-41d4-a716-446655440011"^^xsd:string .
+
+:altitude a samm:Property ;
+   samm:preferredName "Altitude"@en ;
+   samm:preferredName "対地高度"@ja ;
+   samm:description "Landing surface altitude above ground (0-100 meters)"@en ;
+   samm:description "着陸面対地高度（0-100メートル）"@ja ;
+   samm:characteristic :DoubleCharacteristic ;
+   samm:exampleValue "10.0"^^xsd:double .
+
+:supportDroneType a samm:Property ;
+   samm:preferredName "Supported Drone Type"@en ;
+   samm:preferredName "対応機体"@ja ;
+   samm:description "Supported drone types (max 24 characters)"@en ;
+   samm:description "対応機体（最大24文字）"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "小型ドローン"^^xsd:string .
+
+:activeStatus a samm:Property ;
+   samm:preferredName "Active Status"@en ;
+   samm:preferredName "動作状況"@ja ;
+   samm:description "Operational status: 1=Preparing, 2=Available, 3=Unavailable, 4=Under maintenance"@en ;
+   samm:description "動作状況: 1=準備中, 2=使用可, 3=使用不可, 4=メンテナンス中"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "2"^^xsd:int .
+
+:portTypeFilter a samm:Property ;
+   samm:preferredName "Port Type Filter"@en ;
+   samm:preferredName "離着陸場種類フィルタ"@ja ;
+   samm:description "Port type filter for search: comma-separated values (e.g., '1,2'). 0=Emergency landing site, 1=Unmanned port, 2=Manned port"@en ;
+   samm:description "検索用の離着陸場種類フィルタ: カンマ区切り値（例: '1,2'）。0=緊急着陸地点, 1=無人, 2=有人"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "1,2"^^xsd:string .
+
+:activeStatusFilter a samm:Property ;
+   samm:preferredName "Active Status Filter"@en ;
+   samm:preferredName "動作状況フィルタ"@ja ;
+   samm:description "Active status filter for search: comma-separated values (e.g., '1,2'). 1=Preparing, 2=Available, 3=Unavailable, 4=Under maintenance"@en ;
+   samm:description "検索用の動作状況フィルタ: カンマ区切り値（例: '1,2'）。1=準備中, 2=使用可, 3=使用不可, 4=メンテナンス中"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "1,2"^^xsd:string .
+
+:scheduledStatus a samm:Property ;
+   samm:preferredName "Scheduled Status"@en ;
+   samm:preferredName "予定動作状態"@ja ;
+   samm:description "Scheduled operational status: 3=Unavailable, 4=Under maintenance"@en ;
+   samm:description "予定された動作状態: 3=使用不可, 4=メンテナンス中"@ja ;
+   samm:characteristic :IntCharacteristic ;
+   samm:exampleValue "3"^^xsd:int .
+
+:inactiveTimeFrom a samm:Property ;
+   samm:preferredName "Inactive Time From"@en ;
+   samm:preferredName "使用不可開始時間"@ja ;
+   samm:description "Start time of unavailability period (ISO 8601 format)"@en ;
+   samm:description "使用不可期間の開始時間（ISO 8601形式）"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2023-10-01T00:00:00Z"^^xsd:dateTime .
+
+:inactiveTimeTo a samm:Property ;
+   samm:preferredName "Inactive Time To"@en ;
+   samm:preferredName "使用不可終了時間"@ja ;
+   samm:description "End time of unavailability period (ISO 8601 format)"@en ;
+   samm:description "使用不可期間の終了時間（ISO 8601形式）"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2023-10-02T00:00:00Z"^^xsd:dateTime .
+
+:updateTime a samm:Property ;
+   samm:preferredName "Update Time"@en ;
+   samm:preferredName "更新時間"@ja ;
+   samm:description "Last update timestamp (ISO 8601 format)"@en ;
+   samm:description "最終更新時間（ISO 8601形式）"@ja ;
+   samm:characteristic samm-c:Timestamp ;
+   samm:exampleValue "2023-10-01T12:00:00Z"^^xsd:dateTime .
+
+# ==================== Geometry Entity ====================
+
+:GeometryEntity a samm:Entity ;
+   samm:preferredName "Geometry"@en ;
+   samm:preferredName "ジオメトリ"@ja ;
+   samm:description "GeoJSON-format geometry object with type and coordinates"@en ;
+   samm:description "型と座標を持つGeoJSON形式のジオメトリオブジェクト"@ja ;
+   samm:properties ( :geometryType :coordinates ) .
+
+:GeometryCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Geometry Characteristic"@en ;
+   samm:preferredName "ジオメトリ特性"@ja ;
+   samm:description "Characteristic for geometry entity"@en ;
+   samm:description "ジオメトリエンティティの特性"@ja ;
+   samm:dataType :GeometryEntity .
+
+:geometry a samm:Property ;
+   samm:preferredName "Geometry"@en ;
+   samm:preferredName "ジオメトリ"@ja ;
+   samm:description "GeoJSON geometry object"@en ;
+   samm:description "GeoJSONジオメトリオブジェクト"@ja ;
+   samm:characteristic :GeometryCharacteristic .
+
+:deviationGeometry a samm:Property ;
+   samm:preferredName "Deviation Geometry"@en ;
+   samm:preferredName "逸脱ジオメトリ"@ja ;
+   samm:description "Deviation geometry in GeoJSON format"@en ;
+   samm:description "GeoJSON形式の逸脱ジオメトリ"@ja ;
+   samm:characteristic :GeometryCharacteristic .
+
+# ==================== UASL Entities ====================
+
+:UaslPointEntity a samm:Entity ;
+   samm:preferredName "UASL Point"@en ;
+   samm:preferredName "航路点"@ja ;
+   samm:description "Represents a point on the UASL route with geometry and deviation geometry"@en ;
+   samm:description "ジオメトリと逸脱ジオメトリを持つ航路上の点"@ja ;
+   samm:see <urn:openapi:components:schemas:uaslPointEntity> ;
+   samm:properties (
+     [ samm:property :uaslPointId ; samm:optional true ]
+     [ samm:property :uaslPointName ; samm:optional true ]
+     [ samm:property :geometry ; samm:optional true ]
+     [ samm:property :deviationGeometry ; samm:optional true ]
+   ) .
+
+:UaslPointList a samm-c:List ;
+   samm:preferredName "UASL Point List"@en ;
+   samm:preferredName "航路点リスト"@ja ;
+   samm:description "List of UASL route points"@en ;
+   samm:description "航路点のリスト"@ja ;
+   samm:dataType :UaslPointEntity .
+
+:uaslPoints a samm:Property ;
+   samm:preferredName "UASL Points"@en ;
+   samm:preferredName "航路点一覧"@ja ;
+   samm:description "Array of route points"@en ;
+   samm:description "航路点の配列"@ja ;
+   samm:characteristic :UaslPointList .
+
+:UaslSectionEntity a samm:Entity ;
+   samm:preferredName "UASL Section"@en ;
+   samm:preferredName "航路区画"@ja ;
+   samm:description "Represents a section of the UASL route connecting points and ports"@en ;
+   samm:description "点とポートを接続する航路の区画"@ja ;
+   samm:see <urn:openapi:components:schemas:uaslSectionsEntity> ;
+   samm:properties (
+     [ samm:property :uaslSectionId ; samm:optional true ]
+     [ samm:property :uaslSectionName ; samm:optional true ]
+     [ samm:property :uaslPointIds ; samm:optional true ]
+     [ samm:property :droneportIds ; samm:optional true ]
+   ) .
+
+:UaslSectionList a samm-c:List ;
+   samm:preferredName "UASL Section List"@en ;
+   samm:preferredName "航路区画リスト"@ja ;
+   samm:description "List of UASL route sections"@en ;
+   samm:description "航路区画のリスト"@ja ;
+   samm:dataType :UaslSectionEntity .
+
+:uaslSections a samm:Property ;
+   samm:preferredName "UASL Sections"@en ;
+   samm:preferredName "航路区画一覧"@ja ;
+   samm:description "Array of route sections"@en ;
+   samm:description "航路区画の配列"@ja ;
+   samm:characteristic :UaslSectionList .
+
+:UaslEntity a samm:Entity ;
+   samm:preferredName "UASL"@en ;
+   samm:preferredName "航路"@ja ;
+   samm:description "Represents a complete UASL route with all its points, sections, and metadata"@en ;
+   samm:description "全ての点、区画、メタデータを持つ完全な航路"@ja ;
+   samm:see <urn:openapi:components:schemas:uaslEntity> ;
+   samm:properties (
+     [ samm:property :uaslId ; samm:optional true ]
+     [ samm:property :uaslName ; samm:optional true ]
+     [ samm:property :flightPurpose ; samm:optional true ]
+     [ samm:property :createdAt ; samm:optional true ]
+     [ samm:property :updatedAt ; samm:optional true ]
+     [ samm:property :droneList ; samm:optional true ]
+     [ samm:property :uaslPoints ; samm:optional true ]
+     [ samm:property :uaslSections ; samm:optional true ]
+   ) .
+
+:UaslList a samm-c:List ;
+   samm:preferredName "UASL List"@en ;
+   samm:preferredName "航路リスト"@ja ;
+   samm:description "List of UASL routes"@en ;
+   samm:description "航路のリスト"@ja ;
+   samm:dataType :UaslEntity .
+
+:uaslEntityList a samm:Property ;
+   samm:preferredName "UASL Entity List"@en ;
+   samm:preferredName "航路エンティティリスト"@ja ;
+   samm:description "Array of UASL route entities associated with an administrator"@en ;
+   samm:description "運営者に関連付けられた航路エンティティの配列"@ja ;
+   samm:characteristic :UaslList .
+
+:UaslInfoEntity a samm:Entity ;
+   samm:preferredName "UASL Info"@en ;
+   samm:preferredName "航路情報"@ja ;
+   samm:description "Information about routes grouped by administrator"@en ;
+   samm:description "運営者ごとにグループ化された航路情報"@ja ;
+   samm:see <urn:openapi:components:schemas:uaslInfoEntity> ;
+   samm:properties (
+     [ samm:property :uaslAdministratorId ; samm:optional true ]
+     [ samm:property :businessNumber ; samm:optional true ]
+     [ samm:property :uaslEntityList ; samm:optional true ]
+   ) .
+
+:UaslInfoList a samm-c:List ;
+   samm:preferredName "UASL Info List"@en ;
+   samm:preferredName "航路情報リスト"@ja ;
+   samm:description "List of UASL information groups"@en ;
+   samm:description "航路情報グループのリスト"@ja ;
+   samm:dataType :UaslInfoEntity .
+
+:uaslInfoArray a samm:Property ;
+   samm:preferredName "UASL Info Array"@en ;
+   samm:preferredName "航路情報配列"@ja ;
+   samm:description "Array of UASL info entities"@en ;
+   samm:description "航路情報エンティティの配列"@ja ;
+   samm:characteristic :UaslInfoList .
+
+:UaslTopEntity a samm:Entity ;
+   samm:preferredName "UASL Top"@en ;
+   samm:preferredName "航路トップ"@ja ;
+   samm:description "Top-level entity containing all UASL route information"@en ;
+   samm:description "全ての航路情報を含むトップレベルエンティティ"@ja ;
+   samm:see <urn:openapi:components:schemas:uaslTopEntity> ;
+   samm:properties ( [ samm:property :uaslInfoArray ; samm:optional true ] ) .
+
+# ==================== UASL Reservation Entities ====================
+
+:UaslSectionInputEntity a samm:Entity ;
+   samm:preferredName "UASL Section Input"@en ;
+   samm:preferredName "航路セクション入力"@ja ;
+   samm:description "Represents one section of a UASL route with time window for reservation"@en ;
+   samm:description "予約時間枠を持つ航路の1区間を表す"@ja ;
+   samm:see <urn:openapi:components:schemas:UaslSectionInput> ;
+   samm:properties (
+     :uaslSectionId
+     :startAt
+     :endAt
+     [ samm:property :uaslId ; samm:optional true ]
+     [ samm:property :sequence ; samm:optional true ]
+   ) .
+
+:VehicleInputEntity a samm:Entity ;
+   samm:preferredName "Vehicle Input"@en ;
+   samm:preferredName "機体入力"@ja ;
+   samm:description "Minimal vehicle information for reservation input"@en ;
+   samm:description "予約入力用の最小限の機体情報"@ja ;
+   samm:see <urn:openapi:components:schemas:VehicleInput> ;
+   samm:properties (
+     :vehicleId
+     [ samm:property :startAt ; samm:optional true ]
+     [ samm:property :endAt ; samm:optional true ]
+   ) .
+
+:PortInputEntity a samm:Entity ;
+   samm:preferredName "Port Input"@en ;
+   samm:preferredName "離着陸場入力"@ja ;
+   samm:description "Port reservation with usage type and time window"@en ;
+   samm:description "使用種別と時間枠を持つ離着陸場の予約"@ja ;
+   samm:see <urn:openapi:components:schemas:PortInput> ;
+   samm:properties ( :portId :usageType :startAt :endAt ) .
+
+:VehicleDetailEntity a samm:Entity ;
+   samm:preferredName "Vehicle Detail"@en ;
+   samm:preferredName "機体詳細"@ja ;
+   samm:description "Detailed information about a vehicle (optional fields)"@en ;
+   samm:description "機体の詳細情報（オプションフィールド）"@ja ;
+   samm:see <urn:openapi:components:schemas:VehicleDetail> ;
+   samm:properties ( [ samm:property :model ; samm:optional true ] ) .
+
+:PortDetailEntity a samm:Entity ;
+   samm:preferredName "Port Detail"@en ;
+   samm:preferredName "離着陸場詳細"@ja ;
+   samm:description "Detailed information about a port (optional fields)"@en ;
+   samm:description "離着陸場の詳細情報（オプションフィールド）"@ja ;
+   samm:see <urn:openapi:components:schemas:PortDetail> ;
+   samm:properties ( [ samm:property :name ; samm:optional true ] ) .
+
+:vehicleDetail a samm:Property ;
+   samm:preferredName "Vehicle Detail"@en ;
+   samm:preferredName "機体詳細"@ja ;
+   samm:description "Optional detailed information about the vehicle"@en ;
+   samm:description "機体に関するオプションの詳細情報"@ja ;
+   samm:characteristic :VehicleDetailCharacteristic .
+
+:VehicleDetailCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Vehicle Detail Characteristic"@en ;
+   samm:preferredName "機体詳細特性"@ja ;
+   samm:description "Characteristic for vehicle detail entity"@en ;
+   samm:description "機体詳細エンティティの特性"@ja ;
+   samm:dataType :VehicleDetailEntity .
+
+:portDetail a samm:Property ;
+   samm:preferredName "Port Detail"@en ;
+   samm:preferredName "離着陸場詳細"@ja ;
+   samm:description "Optional detailed information about the port"@en ;
+   samm:description "離着陸場に関するオプションの詳細情報"@ja ;
+   samm:characteristic :PortDetailCharacteristic .
+
+:PortDetailCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Port Detail Characteristic"@en ;
+   samm:preferredName "離着陸場詳細特性"@ja ;
+   samm:description "Characteristic for port detail entity"@en ;
+   samm:description "離着陸場詳細エンティティの特性"@ja ;
+   samm:dataType :PortDetailEntity .
+
+:VehicleElementEntity a samm:Entity ;
+   samm:preferredName "Vehicle Element"@en ;
+   samm:preferredName "機体要素"@ja ;
+   samm:description "Vehicle reservation element in response with optional sub-reservation ID and details"@en ;
+   samm:description "オプションの子予約IDと詳細を持つレスポンス内の機体予約要素"@ja ;
+   samm:see <urn:openapi:components:schemas:VehicleElement> ;
+   samm:properties (
+     :vehicleId
+     [ samm:property :reservationId ; samm:optional true ]
+     [ samm:property :startAt ; samm:optional true ]
+     [ samm:property :endAt ; samm:optional true ]
+     [ samm:property :name ; samm:optional true ]
+     [ samm:property :amount ; samm:optional true ]
+   ) .
+
+:PortElementEntity a samm:Entity ;
+   samm:preferredName "Port Element"@en ;
+   samm:preferredName "離着陸場要素"@ja ;
+   samm:description "Port reservation element in response with usage type, time window, and optional details"@en ;
+   samm:description "使用種別、時間枠、オプションの詳細を持つレスポンス内の離着陸場予約要素"@ja ;
+   samm:see <urn:openapi:components:schemas:PortElement> ;
+   samm:properties (
+     :portId
+     :usageType
+     :startAt
+     :endAt
+     [ samm:property :reservationId ; samm:optional true ]
+     [ samm:property :name ; samm:optional true ]
+     [ samm:property :amount ; samm:optional true ]
+   ) .
+
+:VehicleListElementEntity a samm:Entity ;
+   samm:preferredName "Vehicle List Element"@en ;
+   samm:preferredName "機体リスト要素"@ja ;
+   samm:description "Simplified vehicle element for list responses"@en ;
+   samm:description "一覧レスポンス用の簡略化された機体要素"@ja ;
+   samm:see <urn:openapi:components:schemas:VehicleListElement> ;
+   samm:properties (
+     :vehicleId
+     :reservationId
+     [ samm:property :name ; samm:optional true ]
+     [ samm:property :amount ; samm:optional true ]
+   ) .
+
+:PortListElementEntity a samm:Entity ;
+   samm:preferredName "Port List Element"@en ;
+   samm:preferredName "離着陸場リスト要素"@ja ;
+   samm:description "Simplified port element for list responses"@en ;
+   samm:description "一覧レスポンス用の簡略化された離着陸場要素"@ja ;
+   samm:see <urn:openapi:components:schemas:PortListElement> ;
+   samm:properties (
+     :portId
+     :reservationId
+     [ samm:property :name ; samm:optional true ]
+     [ samm:property :usageType ; samm:optional true ]
+     [ samm:property :amount ; samm:optional true ]
+   ) .
+
+# ==================== Aircraft Info Entities ====================
+
+:AircraftFileInfoEntity a samm:Entity ;
+   samm:preferredName "Aircraft File Info"@en ;
+   samm:preferredName "機体補足資料情報"@ja ;
+   samm:description "Supplementary file information for aircraft"@en ;
+   samm:description "機体の補足資料情報"@ja ;
+   samm:properties (
+     [ samm:property :fileLogicalName ; samm:optional true ]
+     [ samm:property :filePhysicalName ; samm:optional true ]
+     [ samm:property :fileId ; samm:optional true ]
+   ) .
+
+:PayloadInfoEntity a samm:Entity ;
+   samm:preferredName "Payload Info"@en ;
+   samm:preferredName "ペイロード情報"@ja ;
+   samm:description "Payload information"@en ;
+   samm:description "ペイロード情報"@ja ;
+   samm:properties (
+     [ samm:property :payloadId ; samm:optional true ]
+     [ samm:property :payloadName ; samm:optional true ]
+     [ samm:property :payloadDetailText ; samm:optional true ]
+     [ samm:property :imageData ; samm:optional true ]
+     [ samm:property :filePhysicalName ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+   ) .
+
+:PriceInfoEntity a samm:Entity ;
+   samm:preferredName "Price Info"@en ;
+   samm:preferredName "料金情報"@ja ;
+   samm:description "Price information"@en ;
+   samm:description "料金情報"@ja ;
+   samm:properties (
+     [ samm:property :priceId ; samm:optional true ]
+     [ samm:property :priceType ; samm:optional true ]
+     [ samm:property :pricePerUnit ; samm:optional true ]
+     [ samm:property :price ; samm:optional true ]
+     [ samm:property :effectiveStartTime ; samm:optional true ]
+     [ samm:property :effectiveEndTime ; samm:optional true ]
+     [ samm:property :priority ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+   ) .
+
+:AircraftFileInfoList a samm-c:List ;
+   samm:preferredName "File Info List"@en ;
+   samm:preferredName "ファイル情報リスト"@ja ;
+   samm:description "List of supplementary file information"@en ;
+   samm:description "補足資料情報のリスト"@ja ;
+   samm:dataType :AircraftFileInfoEntity .
+
+:PayloadInfoList a samm-c:List ;
+   samm:preferredName "Payload Info List"@en ;
+   samm:preferredName "ペイロード情報リスト"@ja ;
+   samm:description "List of payload information"@en ;
+   samm:description "ペイロード情報のリスト"@ja ;
+   samm:dataType :PayloadInfoEntity .
+
+:PriceInfoList a samm-c:List ;
+   samm:preferredName "Price Info List"@en ;
+   samm:preferredName "料金情報リスト"@ja ;
+   samm:description "List of price information"@en ;
+   samm:description "料金情報のリスト"@ja ;
+   samm:dataType :PriceInfoEntity .
+
+:fileInfos a samm:Property ;
+   samm:preferredName "File Infos"@en ;
+   samm:preferredName "補足資料情報"@ja ;
+   samm:description "List of supplementary file information"@en ;
+   samm:description "補足資料情報のリスト"@ja ;
+   samm:characteristic :AircraftFileInfoList .
+
+:payloadInfos a samm:Property ;
+   samm:preferredName "Payload Infos"@en ;
+   samm:preferredName "ペイロード情報"@ja ;
+   samm:description "List of payload information"@en ;
+   samm:description "ペイロード情報のリスト"@ja ;
+   samm:characteristic :PayloadInfoList .
+
+:priceInfos a samm:Property ;
+   samm:preferredName "Price Infos"@en ;
+   samm:preferredName "料金情報"@ja ;
+   samm:description "List of price information"@en ;
+   samm:description "料金情報のリスト"@ja ;
+   samm:characteristic :PriceInfoList .
+
+:AircraftListElementEntity a samm:Entity ;
+   samm:preferredName "Aircraft List Element"@en ;
+   samm:preferredName "機体一覧要素"@ja ;
+   samm:description "One aircraft element in the search list"@en ;
+   samm:description "検索一覧内の1機体要素"@ja ;
+   samm:properties (
+     [ samm:property :aircraftInfoId ; samm:optional true ]
+     [ samm:property :aircraftName ; samm:optional true ]
+     [ samm:property :manufacturer ; samm:optional true ]
+     [ samm:property :modelNumber ; samm:optional true ]
+     [ samm:property :manufacturingNumber ; samm:optional true ]
+     [ samm:property :aircraftType ; samm:optional true ]
+     [ samm:property :maxTakeoffWeight ; samm:optional true ]
+     [ samm:property :bodyWeight ; samm:optional true ]
+     [ samm:property :maxFlightSpeed ; samm:optional true ]
+     [ samm:property :maxFlightTime ; samm:optional true ]
+     [ samm:property :certification ; samm:optional true ]
+     [ samm:property :latitude ; samm:optional true ]
+     [ samm:property :longitude ; samm:optional true ]
+     [ samm:property :dipsRegistrationCode ; samm:optional true ]
+     [ samm:property :ownerType ; samm:optional true ]
+     [ samm:property :ownerId ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :payloadInfos ; samm:optional true ]
+     [ samm:property :priceInfos ; samm:optional true ]
+   ) .
+
+:AircraftDetailEntity a samm:Entity ;
+   samm:preferredName "Aircraft Detail"@en ;
+   samm:preferredName "機体詳細情報"@ja ;
+   samm:description "Detailed information about an aircraft"@en ;
+   samm:description "機体の詳細情報"@ja ;
+   samm:properties (
+     [ samm:property :aircraftInfoId ; samm:optional true ]
+     [ samm:property :aircraftName ; samm:optional true ]
+     [ samm:property :manufacturer ; samm:optional true ]
+     [ samm:property :modelNumber ; samm:optional true ]
+     [ samm:property :manufacturingNumber ; samm:optional true ]
+     [ samm:property :aircraftType ; samm:optional true ]
+     [ samm:property :maxTakeoffWeight ; samm:optional true ]
+     [ samm:property :bodyWeight ; samm:optional true ]
+     [ samm:property :maxFlightSpeed ; samm:optional true ]
+     [ samm:property :maxFlightTime ; samm:optional true ]
+     [ samm:property :certification ; samm:optional true ]
+     [ samm:property :latitude ; samm:optional true ]
+     [ samm:property :longitude ; samm:optional true ]
+     [ samm:property :dipsRegistrationCode ; samm:optional true ]
+     [ samm:property :ownerType ; samm:optional true ]
+     [ samm:property :ownerId ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :imageData ; samm:optional true ]
+     [ samm:property :fileInfos ; samm:optional true ]
+     [ samm:property :payloadInfos ; samm:optional true ]
+     [ samm:property :priceInfos ; samm:optional true ]
+   ) .
+
+:AircraftListElementList a samm-c:List ;
+   samm:preferredName "Aircraft List"@en ;
+   samm:preferredName "機体リスト"@ja ;
+   samm:description "List of aircraft elements"@en ;
+   samm:description "機体要素のリスト"@ja ;
+   samm:dataType :AircraftListElementEntity .
+
+:aircraftDataList a samm:Property ;
+   samm:preferredName "Aircraft Data List"@en ;
+   samm:preferredName "機体データリスト"@ja ;
+   samm:description "List of aircraft data"@en ;
+   samm:description "機体データのリスト"@ja ;
+   samm:characteristic :AircraftListElementList .
+
+# ==================== DronePort Entities ====================
+
+:DronePortListElementEntity a samm:Entity ;
+   samm:preferredName "DronePort List Element"@en ;
+   samm:preferredName "離着陸場一覧要素"@ja ;
+   samm:description "One droneport element in the search list"@en ;
+   samm:description "検索一覧内の1離着陸場要素"@ja ;
+   samm:properties (
+     [ samm:property :dronePortId ; samm:optional true ]
+     [ samm:property :dronePortName ; samm:optional true ]
+     [ samm:property :address ; samm:optional true ]
+     [ samm:property :manufacturer ; samm:optional true ]
+     [ samm:property :serialNumber ; samm:optional true ]
+     [ samm:property :portType ; samm:optional true ]
+     [ samm:property :visDronePortCompanyId ; samm:optional true ]
+     [ samm:property :storedAircraftId ; samm:optional true ]
+     [ samm:property :latitude ; samm:optional true ]
+     [ samm:property :longitude ; samm:optional true ]
+     [ samm:property :altitude ; samm:optional true ]
+     [ samm:property :supportDroneType ; samm:optional true ]
+     [ samm:property :activeStatus ; samm:optional true ]
+     [ samm:property :scheduledStatus ; samm:optional true ]
+     [ samm:property :inactiveTimeFrom ; samm:optional true ]
+     [ samm:property :inactiveTimeTo ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :updateTime ; samm:optional true ]
+     [ samm:property :priceInfos ; samm:optional true ]
+   ) .
+
+:DronePortDetailEntity a samm:Entity ;
+   samm:preferredName "DronePort Detail"@en ;
+   samm:preferredName "離着陸場詳細情報"@ja ;
+   samm:description "Detailed information about a droneport"@en ;
+   samm:description "離着陸場の詳細情報"@ja ;
+   samm:properties (
+     [ samm:property :dronePortId ; samm:optional true ]
+     [ samm:property :dronePortName ; samm:optional true ]
+     [ samm:property :address ; samm:optional true ]
+     [ samm:property :manufacturer ; samm:optional true ]
+     [ samm:property :serialNumber ; samm:optional true ]
+     [ samm:property :portType ; samm:optional true ]
+     [ samm:property :visDronePortCompanyId ; samm:optional true ]
+     [ samm:property :storedAircraftId ; samm:optional true ]
+     [ samm:property :latitude ; samm:optional true ]
+     [ samm:property :longitude ; samm:optional true ]
+     [ samm:property :altitude ; samm:optional true ]
+     [ samm:property :supportDroneType ; samm:optional true ]
+     [ samm:property :activeStatus ; samm:optional true ]
+     [ samm:property :scheduledStatus ; samm:optional true ]
+     [ samm:property :inactiveTimeFrom ; samm:optional true ]
+     [ samm:property :inactiveTimeTo ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :updateTime ; samm:optional true ]
+     [ samm:property :imageData ; samm:optional true ]
+     [ samm:property :priceInfos ; samm:optional true ]
+   ) .
+
+:DronePortListElementList a samm-c:List ;
+   samm:preferredName "DronePort List"@en ;
+   samm:preferredName "離着陸場リスト"@ja ;
+   samm:description "List of droneport elements"@en ;
+   samm:description "離着陸場要素のリスト"@ja ;
+   samm:dataType :DronePortListElementEntity .
+
+:dronePortDataList a samm:Property ;
+   samm:preferredName "DronePort Data List"@en ;
+   samm:preferredName "離着陸場データリスト"@ja ;
+   samm:description "List of droneport data"@en ;
+   samm:description "離着陸場データのリスト"@ja ;
+   samm:characteristic :DronePortListElementList .
+
+# ==================== DronePort Environment Entity ====================
+
+:DronePortEnvironmentEntity a samm:Entity ;
+   samm:preferredName "DronePort Environment"@en ;
+   samm:preferredName "離着陸場周辺情報"@ja ;
+   samm:description "Environmental information around a droneport"@en ;
+   samm:description "離着陸場の周辺環境情報"@ja ;
+   samm:see <urn:openapi:components:schemas:DronePortEnvironmentInfoResponseDto> ;
+   samm:properties (
+     [ samm:property :dronePortId ; samm:optional true ]
+     [ samm:property :windSpeed ; samm:optional true ]
+     [ samm:property :windDirection ; samm:optional true ]
+     [ samm:property :rainfall ; samm:optional true ]
+     [ samm:property :temp ; samm:optional true ]
+     [ samm:property :pressure ; samm:optional true ]
+     [ samm:property :obstacleDetected ; samm:optional true ]
+     [ samm:property :observationTime ; samm:optional true ]
+   ) .
+
+# ==================== UASL Section Response Entity ====================
+
+:UaslSectionResponseEntity a samm:Entity ;
+   samm:preferredName "UASL Section Response"@en ;
+   samm:preferredName "航路区画レスポンス"@ja ;
+   samm:description "Response representation of a UASL section with reservation details"@en ;
+   samm:description "予約詳細を含む航路区画のレスポンス表現"@ja ;
+   samm:see <urn:openapi:components:schemas:UaslSections> ;
+   samm:properties (
+     :uaslSectionId
+     :startAt
+     :endAt
+     [ samm:property :reservationId ; samm:optional true ]
+     [ samm:property :uaslId ; samm:optional true ]
+     [ samm:property :sequence ; samm:optional true ]
+     [ samm:property :amount ; samm:optional true ]
+   ) .
+
+:UaslSectionResponseList a samm-c:List ;
+   samm:preferredName "UASL Section Response List"@en ;
+   samm:preferredName "航路区画レスポンスリスト"@ja ;
+   samm:description "List of UASL section response items"@en ;
+   samm:description "航路区画レスポンス項目のリスト"@ja ;
+   samm:dataType :UaslSectionResponseEntity .
+
+# ==================== List Characteristics ====================
+
+:UaslSectionInputList a samm-c:List ;
+   samm:preferredName "UASL Section Input List"@en ;
+   samm:preferredName "航路セクション入力リスト"@ja ;
+   samm:description "List of UASL sections (1-99 items)"@en ;
+   samm:description "航路セクションのリスト（1-99件）"@ja ;
+   samm:dataType :UaslSectionInputEntity .
+
+:VehicleInputList a samm-c:List ;
+   samm:preferredName "Vehicle Input List"@en ;
+   samm:preferredName "機体入力リスト"@ja ;
+   samm:description "List of vehicle inputs (1-99 items)"@en ;
+   samm:description "機体入力のリスト（1-99件）"@ja ;
+   samm:dataType :VehicleInputEntity .
+
+:PortInputList a samm-c:List ;
+   samm:preferredName "Port Input List"@en ;
+   samm:preferredName "離着陸場入力リスト"@ja ;
+   samm:description "List of port inputs (1-99 items)"@en ;
+   samm:description "離着陸場入力のリスト（1-99件）"@ja ;
+   samm:dataType :PortInputEntity .
+
+:VehicleElementList a samm-c:List ;
+   samm:preferredName "Vehicle Element List"@en ;
+   samm:preferredName "機体要素リスト"@ja ;
+   samm:description "List of vehicle elements in response (0-99 items)"@en ;
+   samm:description "レスポンス内の機体要素のリスト（0-99件）"@ja ;
+   samm:dataType :VehicleElementEntity .
+
+:PortElementList a samm-c:List ;
+   samm:preferredName "Port Element List"@en ;
+   samm:preferredName "離着陸場要素リスト"@ja ;
+   samm:description "List of port elements in response (0-99 items)"@en ;
+   samm:description "レスポンス内の離着陸場要素のリスト（0-99件）"@ja ;
+   samm:dataType :PortElementEntity .
+
+:VehicleListElementList a samm-c:List ;
+   samm:preferredName "Vehicle List Element List"@en ;
+   samm:preferredName "機体リスト要素リスト"@ja ;
+   samm:description "List of vehicle list elements (0-99 items)"@en ;
+   samm:description "機体リスト要素のリスト（0-99件）"@ja ;
+   samm:dataType :VehicleListElementEntity .
+
+:PortListElementList a samm-c:List ;
+   samm:preferredName "Port List Element List"@en ;
+   samm:preferredName "離着陸場リスト要素リスト"@ja ;
+   samm:description "List of port list elements (0-99 items)"@en ;
+   samm:description "離着陸場リスト要素のリスト（0-99件）"@ja ;
+   samm:dataType :PortListElementEntity .
+
+:UaslReservationListItemList a samm-c:List ;
+   samm:preferredName "UASL Reservation List"@en ;
+   samm:preferredName "航路予約一覧リスト"@ja ;
+   samm:description "List of reservation items"@en ;
+   samm:description "予約項目のリスト"@ja ;
+   samm:dataType :UaslReservationListItemEntity .
+
+# ==================== Array Properties ====================
+
+:uaslSectionsInput a samm:Property ;
+   samm:preferredName "UASL Sections Input"@en ;
+   samm:preferredName "航路セクション入力一覧"@ja ;
+   samm:description "List of UASL sections to reserve (required, 1-99 items)"@en ;
+   samm:description "予約する航路セクションのリスト（必須、1-99件）"@ja ;
+   samm:characteristic :UaslSectionInputList .
+
+:uaslSectionsResponse a samm:Property ;
+   samm:preferredName "UASL Sections Response"@en ;
+   samm:preferredName "航路セクション応答一覧"@ja ;
+   samm:description "List of UASL sections in response"@en ;
+   samm:description "レスポンス内の航路セクションのリスト"@ja ;
+   samm:characteristic :UaslSectionResponseList .
+
+:vehiclesInput a samm:Property ;
+   samm:preferredName "Vehicles Input"@en ;
+   samm:preferredName "機体入力一覧"@ja ;
+   samm:description "Optional list of vehicles to reserve (1-99 items)"@en ;
+   samm:description "予約する機体のオプションリスト（1-99件）"@ja ;
+   samm:characteristic :VehicleInputList .
+
+:portsInput a samm:Property ;
+   samm:preferredName "Ports Input"@en ;
+   samm:preferredName "離着陸場入力一覧"@ja ;
+   samm:description "Optional list of ports to reserve (1-99 items)"@en ;
+   samm:description "予約する離着陸場のオプションリスト（1-99件）"@ja ;
+   samm:characteristic :PortInputList .
+
+:vehicleElements a samm:Property ;
+   samm:preferredName "Vehicle Elements"@en ;
+   samm:preferredName "機体予約情報"@ja ;
+   samm:description "List of vehicle reservation elements (0-99 items)"@en ;
+   samm:description "機体予約要素のリスト（0-99件）"@ja ;
+   samm:characteristic :VehicleElementList .
+
+:portElements a samm:Property ;
+   samm:preferredName "Port Elements"@en ;
+   samm:preferredName "離着陸場予約情報"@ja ;
+   samm:description "List of port reservation elements (0-99 items)"@en ;
+   samm:description "離着陸場予約要素のリスト（0-99件）"@ja ;
+   samm:characteristic :PortElementList .
+
+:vehicleListElements a samm:Property ;
+   samm:preferredName "Vehicle List Elements"@en ;
+   samm:preferredName "機体リスト"@ja ;
+   samm:description "List of vehicles in list response (0-99 items)"@en ;
+   samm:description "一覧レスポンス内の機体のリスト（0-99件）"@ja ;
+   samm:characteristic :VehicleListElementList .
+
+:portListElements a samm:Property ;
+   samm:preferredName "Port List Elements"@en ;
+   samm:preferredName "離着陸場リスト"@ja ;
+   samm:description "List of ports in list response (0-99 items)"@en ;
+   samm:description "一覧レスポンス内の離着陸場のリスト（0-99件）"@ja ;
+   samm:characteristic :PortListElementList .
+
+:resultList a samm:Property ;
+   samm:preferredName "Result"@en ;
+   samm:preferredName "結果"@ja ;
+   samm:description "List of reservation items matching the query"@en ;
+   samm:description "クエリに一致する予約項目のリスト"@ja ;
+   samm:characteristic :UaslReservationListItemList .
+
+# ==================== Request/Response Entities ====================
+
+:CreateUaslReservationsRequestEntity a samm:Entity ;
+   samm:preferredName "Create UASL Reservations Request"@en ;
+   samm:preferredName "航路一括予約作成リクエスト"@ja ;
+   samm:description "Request body for creating a combined UASL route, vehicle, and port reservation"@en ;
+   samm:description "航路・機体・離着陸場の一括予約を作成するためのリクエストボディ"@ja ;
+   samm:see <urn:openapi:components:schemas:CreateUaslReservationsRequest> ;
+   samm:properties (
+     :operatorId
+     :uaslSectionsInput
+     [ samm:property :ignoreFlightPlanConflict ; samm:optional true ]
+     [ samm:property :vehiclesInput ; samm:optional true ]
+     [ samm:property :portsInput ; samm:optional true ]
+   ) .
+
+:CreateUaslReservationsResponseEntity a samm:Entity ;
+   samm:preferredName "Create UASL Reservations Response"@en ;
+   samm:preferredName "航路一括予約作成レスポンス"@ja ;
+   samm:description "Response body containing the created reservation details"@en ;
+   samm:description "作成された予約の詳細を含むレスポンスボディ"@ja ;
+   samm:see <urn:openapi:components:schemas:CreateUaslReservationsResponse> ;
+   samm:properties (
+     :requestId
+     :operatorId
+     :status
+     [ samm:property :totalAmount ; samm:optional true ]
+     [ samm:property :estimatedAt ; samm:optional true ]
+     [ samm:property :updatedAt ; samm:optional true ]
+     :uaslSectionsResponse
+     :conflictedFlightPlanIds
+     [ samm:property :vehicleElements ; samm:optional true ]
+     [ samm:property :portElements ; samm:optional true ]
+   ) .
+
+:CreateUaslReservationsNotExecutedResponseEntity a samm:Entity ;
+   samm:preferredName "Create UASL Reservations Not Executed Response"@en ;
+   samm:preferredName "航路一括予約未実行レスポンス"@ja ;
+   samm:description "Response body when reservation was not executed due to conflicts"@en ;
+   samm:description "空域干渉により予約が実行されなかった場合のレスポンスボディ"@ja ;
+   samm:see <urn:openapi:components:schemas:CreateUaslReservationsNotExecutedResponse> ;
+   samm:properties (
+     :message
+     :conflictedFlightPlanIds
+   ) .
+
+:message a samm:Property ;
+   samm:preferredName "Message"@en ;
+   samm:preferredName "メッセージ"@ja ;
+   samm:description "Error or informational message"@en ;
+   samm:description "エラーまたは情報メッセージ"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "Reservation not executed due to airspace conflict"^^xsd:string .
+
+:GetByOperatorRequestEntity a samm:Entity ;
+   samm:preferredName "Get Reservations By Operator Request"@en ;
+   samm:preferredName "事業者別予約一覧取得リクエスト"@ja ;
+   samm:description "Request parameters for listing reservations filtered by operator with pagination"@en ;
+   samm:description "事業者でフィルタした予約一覧をページング付きで取得するためのリクエストパラメータ"@ja ;
+   samm:see <urn:openapi:path:/operator/%7BoperatorId%7D/uaslReservations> ;
+   samm:properties (
+     :operatorId
+     [ samm:property :page ; samm:optional true ]
+   ) .
+
+:UaslReservationListItemEntity a samm:Entity ;
+   samm:preferredName "UASL Reservation List Item"@en ;
+   samm:preferredName "航路予約一覧項目"@ja ;
+   samm:description "One item in the reservation list, containing reservation summary with optional child information"@en ;
+   samm:description "オプションの子情報を含む予約サマリーを持つ一覧内の1項目"@ja ;
+   samm:see <urn:openapi:components:schemas:UaslReservationListItem> ;
+   samm:properties (
+     [ samm:property :requestId ; samm:optional true ]
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :flightPurpose ; samm:optional true ]
+     [ samm:property :status ; samm:optional true ]
+     [ samm:property :totalAmount ; samm:optional true ]
+     [ samm:property :estimatedAt ; samm:optional true ]
+     [ samm:property :reservedAt ; samm:optional true ]
+     [ samm:property :updatedAt ; samm:optional true ]
+     [ samm:property :uaslSectionsResponse ; samm:optional true ]
+     [ samm:property :vehicleListElements ; samm:optional true ]
+     [ samm:property :portListElements ; samm:optional true ]
+   ) .
+
+:ListUaslReservationResponseEntity a samm:Entity ;
+   samm:preferredName "List UASL Reservations Response"@en ;
+   samm:preferredName "航路予約一覧レスポンス"@ja ;
+   samm:description "Paginated response containing a list of reservations"@en ;
+   samm:description "予約のリストを含むページング対応レスポンス"@ja ;
+   samm:see <urn:openapi:components:schemas:ListUaslReservationResponse> ;
+   samm:properties (
+     :resultList
+     :currentPage
+     :lastPage
+     :perPage
+     :total
+   ) .
+
+:GetDetailRequestEntity a samm:Entity ;
+   samm:preferredName "Get Reservation Detail Request"@en ;
+   samm:preferredName "予約詳細取得リクエスト"@ja ;
+   samm:description "Request parameters for retrieving detailed information about a specific reservation"@en ;
+   samm:description "特定の予約の詳細情報を取得するためのリクエストパラメータ"@ja ;
+   samm:see <urn:openapi:path:/uaslReservations/%7BrequestId%7D> ;
+   samm:properties ( :requestId ) .
+
+:UaslReservationDetailResponseEntity a samm:Entity ;
+   samm:preferredName "UASL Reservation Detail Response"@en ;
+   samm:preferredName "航路予約詳細レスポンス"@ja ;
+   samm:description "Detailed information about a specific reservation including all related vehicles, ports, and conflicts"@en ;
+   samm:description "関連する全ての機体、離着陸場、干渉情報を含む特定予約の詳細情報"@ja ;
+   samm:see <urn:openapi:components:schemas:UaslReservationDetailResponse> ;
+   samm:properties (
+     :requestId
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :flightPurpose ; samm:optional true ]
+     [ samm:property :status ; samm:optional true ]
+     [ samm:property :totalAmount ; samm:optional true ]
+     [ samm:property :estimatedAt ; samm:optional true ]
+     [ samm:property :reservedAt ; samm:optional true ]
+     [ samm:property :updatedAt ; samm:optional true ]
+     [ samm:property :uaslSectionsResponse ; samm:optional true ]
+     [ samm:property :conflictedFlightPlanIds ; samm:optional true ]
+     [ samm:property :vehicleElements ; samm:optional true ]
+     [ samm:property :portElements ; samm:optional true ]
+   ) .
+
+:UaslGetRequestEntity a samm:Entity ;
+   samm:preferredName "UASL Get Request"@en ;
+   samm:preferredName "航路取得リクエスト"@ja ;
+   samm:description "Query parameters for retrieving UASL routes with various filter options"@en ;
+   samm:description "各種フィルタオプションを持つ航路取得のクエリパラメータ"@ja ;
+   samm:see <urn:openapi:path:/uasl> ;
+   samm:properties (
+     [ samm:property :uaslIdList ; samm:optional true ]
+     [ samm:property :all ; samm:optional true ]
+     [ samm:property :flightPurposeList ; samm:optional true ]
+     [ samm:property :determinationDateFrom ; samm:optional true ]
+     [ samm:property :determinationDateTo ; samm:optional true ]
+     [ samm:property :businessNumber ; samm:optional true ]
+     [ samm:property :maxFallRangeId ; samm:optional true ]
+     [ samm:property :areaName ; samm:optional true ]
+   ) .
+
+:UaslListGetRequestEntity a samm:Entity ;
+   samm:preferredName "UASL List Get Request"@en ;
+   samm:preferredName "航路一覧取得リクエスト"@ja ;
+   samm:description "Query parameters for retrieving UASL routes within a specified geographic area"@en ;
+   samm:description "指定された地理的範囲内の航路を取得するためのクエリパラメータ"@ja ;
+   samm:see <urn:openapi:path:/uasl-list> ;
+   samm:properties ( :point1 :point2 :point3 :point4 ) .
+
+:AircraftListRequestEntity a samm:Entity ;
+   samm:preferredName "Aircraft List Request"@en ;
+   samm:preferredName "機体一覧リクエスト"@ja ;
+   samm:description "Search criteria for aircraft list retrieval"@en ;
+   samm:description "機体一覧取得の検索条件"@ja ;
+   samm:properties (
+     [ samm:property :aircraftName ; samm:optional true ]
+     [ samm:property :manufacturer ; samm:optional true ]
+     [ samm:property :modelNumber ; samm:optional true ]
+     [ samm:property :manufacturingNumber ; samm:optional true ]
+     [ samm:property :certification ; samm:optional true ]
+     [ samm:property :dipsRegistrationCode ; samm:optional true ]
+     [ samm:property :ownerId ; samm:optional true ]
+     [ samm:property :minLatitude ; samm:optional true ]
+     [ samm:property :minLongitude ; samm:optional true ]
+     [ samm:property :maxLatitude ; samm:optional true ]
+     [ samm:property :maxLongitude ; samm:optional true ]
+     [ samm:property :perPage ; samm:optional true ]
+     [ samm:property :page ; samm:optional true ]
+     [ samm:property :sortOrders ; samm:optional true ]
+     [ samm:property :sortColumns ; samm:optional true ]
+     [ samm:property :isRequiredPayloadInfo ; samm:optional true ]
+     [ samm:property :isRequiredPriceInfo ; samm:optional true ]
+   ) .
+
+:AircraftListResponseEntity a samm:Entity ;
+   samm:preferredName "Aircraft List Response"@en ;
+   samm:preferredName "機体一覧レスポンス"@ja ;
+   samm:description "Response body for aircraft list retrieval"@en ;
+   samm:description "機体一覧取得のレスポンスボディ"@ja ;
+   samm:properties (
+     [ samm:property :aircraftDataList ; samm:optional true ]
+     [ samm:property :perPage ; samm:optional true ]
+     [ samm:property :currentPage ; samm:optional true ]
+     [ samm:property :lastPage ; samm:optional true ]
+     [ samm:property :total ; samm:optional true ]
+   ) .
+
+:AircraftDetailRequestEntity a samm:Entity ;
+   samm:preferredName "Aircraft Detail Request"@en ;
+   samm:preferredName "機体詳細リクエスト"@ja ;
+   samm:description "Request parameters for aircraft detail retrieval"@en ;
+   samm:description "機体詳細情報取得のリクエストパラメータ"@ja ;
+   samm:properties (
+     :aircraftInfoId
+     [ samm:property :isRequiredPriceInfo ; samm:optional true ]
+     [ samm:property :isRequiredPayloadInfo ; samm:optional true ]
+   ) .
+
+
+
+:DronePortListRequestEntity a samm:Entity ;
+   samm:preferredName "DronePort List Request"@en ;
+   samm:preferredName "離着陸場一覧リクエスト"@ja ;
+   samm:description "Search criteria for droneport list retrieval"@en ;
+   samm:description "離着陸場一覧取得の検索条件"@ja ;
+   samm:properties (
+     [ samm:property :dronePortName ; samm:optional true ]
+     [ samm:property :address ; samm:optional true ]
+     [ samm:property :manufacturer ; samm:optional true ]
+     [ samm:property :serialNumber ; samm:optional true ]
+     [ samm:property :portTypeFilter ; samm:optional true ]
+     [ samm:property :minLatitude ; samm:optional true ]
+     [ samm:property :minLongitude ; samm:optional true ]
+     [ samm:property :maxLatitude ; samm:optional true ]
+     [ samm:property :maxLongitude ; samm:optional true ]
+     [ samm:property :supportDroneType ; samm:optional true ]
+     [ samm:property :activeStatusFilter ; samm:optional true ]
+     [ samm:property :perPage ; samm:optional true ]
+     [ samm:property :page ; samm:optional true ]
+     [ samm:property :sortOrders ; samm:optional true ]
+     [ samm:property :sortColumns ; samm:optional true ]
+     [ samm:property :isRequiredPriceInfo ; samm:optional true ]
+   ) .
+
+:DronePortListResponseEntity a samm:Entity ;
+   samm:preferredName "DronePort List Response"@en ;
+   samm:preferredName "離着陸場一覧レスポンス"@ja ;
+   samm:description "Response body for droneport list retrieval"@en ;
+   samm:description "離着陸場一覧取得のレスポンスボディ"@ja ;
+   samm:properties (
+     [ samm:property :dronePortDataList ; samm:optional true ]
+     [ samm:property :perPage ; samm:optional true ]
+     [ samm:property :currentPage ; samm:optional true ]
+     [ samm:property :lastPage ; samm:optional true ]
+     [ samm:property :total ; samm:optional true ]
+   ) .
+
+:DronePortEnvironmentRequestEntity a samm:Entity ;
+   samm:preferredName "DronePort Environment Request"@en ;
+   samm:preferredName "離着陸場周辺情報リクエスト"@ja ;
+   samm:description "Request parameters for droneport environment retrieval"@en ;
+   samm:description "離着陸場周辺情報取得のリクエストパラメータ"@ja ;
+   samm:properties (
+     :dronePortId
+   ) .
+
+:DronePortListRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "DronePort List Request Characteristic"@en ;
+   samm:preferredName "離着陸場一覧リクエスト特性"@ja ;
+   samm:description "Characteristic for droneport list request"@en ;
+   samm:description "離着陸場一覧リクエストの特性"@ja ;
+   samm:dataType :DronePortListRequestEntity .
+
+:DronePortListResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "DronePort List Response Characteristic"@en ;
+   samm:preferredName "離着陸場一覧レスポンス特性"@ja ;
+   samm:description "Characteristic for droneport list response"@en ;
+   samm:description "離着陸場一覧レスポンスの特性"@ja ;
+   samm:dataType :DronePortListResponseEntity .
+
+:DronePortEnvironmentRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "DronePort Environment Request Characteristic"@en ;
+   samm:preferredName "離着陸場周辺情報リクエスト特性"@ja ;
+   samm:description "Characteristic for droneport environment request"@en ;
+   samm:description "離着陸場周辺情報リクエストの特性"@ja ;
+   samm:dataType :DronePortEnvironmentRequestEntity .
+
+:DronePortEnvironmentResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "DronePort Environment Response Characteristic"@en ;
+   samm:preferredName "離着陸場周辺情報レスポンス特性"@ja ;
+   samm:description "Characteristic for droneport environment response"@en ;
+   samm:description "離着陸場周辺情報レスポンスの特性"@ja ;
+   samm:dataType :DronePortEnvironmentEntity .
+
+:dronePortListRequest a samm:Property ;
+   samm:preferredName "DronePort List Request"@en ;
+   samm:preferredName "離着陸場一覧リクエスト"@ja ;
+   samm:description "Input for retrieving droneport list"@en ;
+   samm:description "離着陸場一覧取得のための入力"@ja ;
+   samm:characteristic :DronePortListRequestCharacteristic .
+
+:dronePortListResponse a samm:Property ;
+   samm:preferredName "DronePort List Response"@en ;
+   samm:preferredName "離着陸場一覧レスポンス"@ja ;
+   samm:description "Output containing paginated droneport list"@en ;
+   samm:description "ページング対応の離着陸場一覧を含む出力"@ja ;
+   samm:characteristic :DronePortListResponseCharacteristic .
+
+:dronePortEnvironmentRequest a samm:Property ;
+   samm:preferredName "DronePort Environment Request"@en ;
+   samm:preferredName "離着陸場周辺情報リクエスト"@ja ;
+   samm:description "Input for retrieving droneport environment"@en ;
+   samm:description "離着陸場周辺情報取得のための入力"@ja ;
+   samm:characteristic :DronePortEnvironmentRequestCharacteristic .
+
+:dronePortEnvironmentResponse a samm:Property ;
+   samm:preferredName "DronePort Environment Response"@en ;
+   samm:preferredName "離着陸場周辺情報レスポンス"@ja ;
+   samm:description "Output containing droneport environment information"@en ;
+   samm:description "離着陸場周辺情報を含む出力"@ja ;
+   samm:characteristic :DronePortEnvironmentResponseCharacteristic .
+
+# ==================== Named SingleEntity Characteristics ====================
+
+:CreateUaslReservationsRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Create Request Characteristic"@en ;
+   samm:preferredName "作成リクエスト特性"@ja ;
+   samm:description "Characteristic for create request entity"@en ;
+   samm:description "作成リクエストエンティティの特性"@ja ;
+   samm:dataType :CreateUaslReservationsRequestEntity .
+
+:CreateUaslReservationsResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Create Response Characteristic"@en ;
+   samm:preferredName "作成レスポンス特性"@ja ;
+   samm:description "Characteristic for create response entity"@en ;
+   samm:description "作成レスポンスエンティティの特性"@ja ;
+   samm:dataType :CreateUaslReservationsResponseEntity .
+
+:GetByOperatorRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Get By Operator Request Characteristic"@en ;
+   samm:preferredName "事業者別取得リクエスト特性"@ja ;
+   samm:description "Characteristic for get by operator request entity"@en ;
+   samm:description "事業者別取得リクエストエンティティの特性"@ja ;
+   samm:dataType :GetByOperatorRequestEntity .
+
+:ListUaslReservationResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "List Response Characteristic"@en ;
+   samm:preferredName "一覧レスポンス特性"@ja ;
+   samm:description "Characteristic for list response entity"@en ;
+   samm:description "一覧レスポンスエンティティの特性"@ja ;
+   samm:dataType :ListUaslReservationResponseEntity .
+
+:GetDetailRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Get Detail Request Characteristic"@en ;
+   samm:preferredName "詳細取得リクエスト特性"@ja ;
+   samm:description "Characteristic for get detail request entity"@en ;
+   samm:description "詳細取得リクエストエンティティの特性"@ja ;
+   samm:dataType :GetDetailRequestEntity .
+
+:UaslReservationDetailResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Detail Response Characteristic"@en ;
+   samm:preferredName "詳細レスポンス特性"@ja ;
+   samm:description "Characteristic for detail response entity"@en ;
+   samm:description "詳細レスポンスエンティティの特性"@ja ;
+   samm:dataType :UaslReservationDetailResponseEntity .
+
+:UaslGetRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "UASL Get Request Characteristic"@en ;
+   samm:preferredName "航路取得リクエスト特性"@ja ;
+   samm:description "Characteristic for UASL get request entity"@en ;
+   samm:description "航路取得リクエストエンティティの特性"@ja ;
+   samm:dataType :UaslGetRequestEntity .
+
+:UaslListGetRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "UASL List Get Request Characteristic"@en ;
+   samm:preferredName "航路一覧取得リクエスト特性"@ja ;
+   samm:description "Characteristic for UASL list get request entity"@en ;
+   samm:description "航路一覧取得リクエストエンティティの特性"@ja ;
+   samm:dataType :UaslListGetRequestEntity .
+
+:UaslTopCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "UASL Top Characteristic"@en ;
+   samm:preferredName "航路トップ特性"@ja ;
+   samm:description "Characteristic for UASL top entity"@en ;
+   samm:description "航路トップエンティティの特性"@ja ;
+   samm:dataType :UaslTopEntity .
+
+:AircraftListRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Aircraft List Request Characteristic"@en ;
+   samm:preferredName "機体一覧リクエスト特性"@ja ;
+   samm:description "Characteristic for aircraft list request"@en ;
+   samm:description "機体一覧リクエストの特性"@ja ;
+   samm:dataType :AircraftListRequestEntity .
+
+:AircraftListResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Aircraft List Response Characteristic"@en ;
+   samm:preferredName "機体一覧レスポンス特性"@ja ;
+   samm:description "Characteristic for aircraft list response"@en ;
+   samm:description "機体一覧レスポンスの特性"@ja ;
+   samm:dataType :AircraftListResponseEntity .
+
+:AircraftDetailRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Aircraft Detail Request Characteristic"@en ;
+   samm:preferredName "機体詳細リクエスト特性"@ja ;
+   samm:description "Characteristic for aircraft detail request"@en ;
+   samm:description "機体詳細リクエストの特性"@ja ;
+   samm:dataType :AircraftDetailRequestEntity .
+
+:AircraftDetailResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Aircraft Detail Response Characteristic"@en ;
+   samm:preferredName "機体詳細レスポンス特性"@ja ;
+   samm:description "Characteristic for aircraft detail response"@en ;
+   samm:description "機体詳細レスポンスの特性"@ja ;
+   samm:dataType :AircraftDetailEntity .
+
+# ==================== Confirm Reservation Entities ====================
+
+:ConfirmUaslReservationRequestEntity a samm:Entity ;
+   samm:preferredName "Confirm UASL Reservation Request"@en ;
+   samm:preferredName "航路一括予約確定リクエスト"@ja ;
+   samm:description "Request body for confirming a tentative reservation"@en ;
+   samm:description "仮押さえ予約を確定するためのリクエストボディ"@ja ;
+   samm:see <urn:openapi:components:schemas:ConfirmUaslReservationRequest> ;
+   samm:properties (
+     [ samm:property :vehiclesInput ; samm:optional true ]
+     [ samm:property :portsInput ; samm:optional true ]
+   ) .
+
+:ConfirmUaslReservationResponseEntity a samm:Entity ;
+   samm:preferredName "Confirm UASL Reservation Response"@en ;
+   samm:preferredName "航路一括予約確定レスポンス"@ja ;
+   samm:description "Response body after confirming a reservation"@en ;
+   samm:description "予約確定後のレスポンスボディ"@ja ;
+   samm:see <urn:openapi:components:schemas:ConfirmUaslReservationResponse> ;
+   samm:properties (
+     :requestId
+     [ samm:property :operatorId ; samm:optional true ]
+     [ samm:property :status ; samm:optional true ]
+     [ samm:property :totalAmount ; samm:optional true ]
+     [ samm:property :estimatedAt ; samm:optional true ]
+     [ samm:property :reservedAt ; samm:optional true ]
+     [ samm:property :updatedAt ; samm:optional true ]
+     [ samm:property :uaslSectionsResponse ; samm:optional true ]
+     [ samm:property :vehicleElements ; samm:optional true ]
+     [ samm:property :portElements ; samm:optional true ]
+   ) .
+
+:ConfirmUaslReservationRequestCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Confirm Request Characteristic"@en ;
+   samm:preferredName "確定リクエスト特性"@ja ;
+   samm:description "Characteristic for confirm request entity"@en ;
+   samm:description "確定リクエストエンティティの特性"@ja ;
+   samm:dataType :ConfirmUaslReservationRequestEntity .
+
+:ConfirmUaslReservationResponseCharacteristic a samm-c:SingleEntity ;
+   samm:preferredName "Confirm Response Characteristic"@en ;
+   samm:preferredName "確定レスポンス特性"@ja ;
+   samm:description "Characteristic for confirm response entity"@en ;
+   samm:description "確定レスポンスエンティティの特性"@ja ;
+   samm:dataType :ConfirmUaslReservationResponseEntity .
+
+# ==================== Operation I/O Properties ====================
+
+:createRequest a samm:Property ;
+   samm:preferredName "Create UASL Reservation Request"@en ;
+   samm:preferredName "航路一括予約作成リクエスト"@ja ;
+   samm:description "Input for creating a combined reservation"@en ;
+   samm:description "一括予約作成のための入力"@ja ;
+   samm:characteristic :CreateUaslReservationsRequestCharacteristic .
+
+:createResponse a samm:Property ;
+   samm:preferredName "Create UASL Reservation Response"@en ;
+   samm:preferredName "航路一括予約作成レスポンス"@ja ;
+   samm:description "Output containing the created reservation details"@en ;
+   samm:description "作成された予約の詳細を含む出力"@ja ;
+   samm:characteristic :CreateUaslReservationsResponseCharacteristic .
+
+:getByOperatorRequest a samm:Property ;
+   samm:preferredName "Get By Operator Request"@en ;
+   samm:preferredName "事業者別取得リクエスト"@ja ;
+   samm:description "Input for listing reservations by operator"@en ;
+   samm:description "事業者別予約一覧取得のための入力"@ja ;
+   samm:characteristic :GetByOperatorRequestCharacteristic .
+
+:listResponse a samm:Property ;
+   samm:preferredName "List Reservations Response"@en ;
+   samm:preferredName "予約一覧レスポンス"@ja ;
+   samm:description "Output containing a paginated list of reservations"@en ;
+   samm:description "ページング対応の予約一覧を含む出力"@ja ;
+   samm:characteristic :ListUaslReservationResponseCharacteristic .
+
+:getDetailRequest a samm:Property ;
+   samm:preferredName "Get Detail Request"@en ;
+   samm:preferredName "詳細取得リクエスト"@ja ;
+   samm:description "Input for retrieving reservation details"@en ;
+   samm:description "予約詳細取得のための入力"@ja ;
+   samm:characteristic :GetDetailRequestCharacteristic .
+
+:detailResponse a samm:Property ;
+   samm:preferredName "Reservation Detail Response"@en ;
+   samm:preferredName "予約詳細レスポンス"@ja ;
+   samm:description "Output containing detailed reservation information"@en ;
+   samm:description "詳細な予約情報を含む出力"@ja ;
+   samm:characteristic :UaslReservationDetailResponseCharacteristic .
+
+:uaslGetRequest a samm:Property ;
+   samm:preferredName "UASL Get Request"@en ;
+   samm:preferredName "航路取得リクエスト"@ja ;
+   samm:description "Request parameters for GET /uasl"@en ;
+   samm:description "GET /uaslのリクエストパラメータ"@ja ;
+   samm:characteristic :UaslGetRequestCharacteristic .
+
+:uaslGetResponse a samm:Property ;
+   samm:preferredName "UASL Get Response"@en ;
+   samm:preferredName "航路取得レスポンス"@ja ;
+   samm:description "Response payload for GET /uasl"@en ;
+   samm:description "GET /uaslのレスポンスペイロード"@ja ;
+   samm:characteristic :UaslTopCharacteristic .
+
+:uaslListGetRequest a samm:Property ;
+   samm:preferredName "UASL List Get Request"@en ;
+   samm:preferredName "航路一覧取得リクエスト"@ja ;
+   samm:description "Request parameters for GET /uasl-list"@en ;
+   samm:description "GET /uasl-listのリクエストパラメータ"@ja ;
+   samm:characteristic :UaslListGetRequestCharacteristic .
+
+:uaslListGetResponse a samm:Property ;
+   samm:preferredName "UASL List Get Response"@en ;
+   samm:preferredName "航路一覧取得レスポンス"@ja ;
+   samm:description "Response payload for GET /uasl-list"@en ;
+   samm:description "GET /uasl-listのレスポンスペイロード"@ja ;
+   samm:characteristic :UaslTopCharacteristic .
+
+:aircraftListRequest a samm:Property ;
+   samm:preferredName "Aircraft List Request"@en ;
+   samm:preferredName "機体一覧リクエスト"@ja ;
+   samm:description "Input for retrieving aircraft list"@en ;
+   samm:description "機体一覧取得のための入力"@ja ;
+   samm:characteristic :AircraftListRequestCharacteristic .
+
+:aircraftListResponse a samm:Property ;
+   samm:preferredName "Aircraft List Response"@en ;
+   samm:preferredName "機体一覧レスポンス"@ja ;
+   samm:description "Output containing paginated aircraft list"@en ;
+   samm:description "ページング対応の機体一覧を含む出力"@ja ;
+   samm:characteristic :AircraftListResponseCharacteristic .
+
+:aircraftDetailRequest a samm:Property ;
+   samm:preferredName "Aircraft Detail Request"@en ;
+   samm:preferredName "機体詳細リクエスト"@ja ;
+   samm:description "Input for retrieving aircraft detail"@en ;
+   samm:description "機体詳細取得のための入力"@ja ;
+   samm:characteristic :AircraftDetailRequestCharacteristic .
+
+:aircraftDetailResponse a samm:Property ;
+   samm:preferredName "Aircraft Detail Response"@en ;
+   samm:preferredName "機体詳細レスポンス"@ja ;
+   samm:description "Output containing detailed aircraft information"@en ;
+   samm:description "詳細な機体情報を含む出力"@ja ;
+   samm:characteristic :AircraftDetailResponseCharacteristic .
+
+:confirmRequest a samm:Property ;
+   samm:preferredName "Confirm UASL Reservation Request"@en ;
+   samm:preferredName "航路一括予約確定リクエスト"@ja ;
+   samm:description "Input for confirming a tentative reservation"@en ;
+   samm:description "仮押さえ予約確定のための入力"@ja ;
+   samm:characteristic :ConfirmUaslReservationRequestCharacteristic .
+
+:confirmResponse a samm:Property ;
+   samm:preferredName "Confirm UASL Reservation Response"@en ;
+   samm:preferredName "航路一括予約確定レスポンス"@ja ;
+   samm:description "Output containing the confirmed reservation details"@en ;
+   samm:description "確定された予約の詳細を含む出力"@ja ;
+   samm:characteristic :ConfirmUaslReservationResponseCharacteristic .
+
+# ==================== Operations ====================
+
+:CreateUaslReservation a samm:Operation ;
+   samm:preferredName "Create UASL Reservation"@en ;
+   samm:preferredName "航路一括予約を仮押さえする"@ja ;
+   samm:description "Creates a tentative combined reservation for UASL sections, vehicles, and ports. Validates against existing DIPS flight plans unless conflict is explicitly ignored."@en ;
+   samm:description "航路区間、機体、離着陸場の一括予約を仮押さえします。明示的に無視されない限り、既存のDIPS飛行計画に対して検証を行います。"@ja ;
+   samm:see <urn:openapi:path:/uaslReservations> ;
+   samm:input ( :createRequest ) ;
+   samm:output :createResponse .
+
+:GetUaslReservationsByOperator a samm:Operation ;
+   samm:preferredName "Get UASL Reservations By Operator"@en ;
+   samm:preferredName "運航事業者IDで航路一括予約一覧を取得"@ja ;
+   samm:description "Retrieves a paginated list of reservations filtered by operator ID. Returns summary information including associated vehicles and ports."@en ;
+   samm:description "事業者IDでフィルタされた予約のページング対応一覧を取得します。関連する機体と離着陸場を含むサマリー情報を返します。"@ja ;
+   samm:see <urn:openapi:path:/operator/%7BoperatorId%7D/uaslReservations> ;
+   samm:input ( :getByOperatorRequest ) ;
+   samm:output :listResponse .
+
+:GetUaslReservationDetail a samm:Operation ;
+   samm:preferredName "Get UASL Reservation Detail"@en ;
+   samm:preferredName "航路一括予約の詳細を取得する"@ja ;
+   samm:description "Retrieves detailed information about a specific reservation including all UASL sections, vehicle assignments, port reservations, and any conflicting flight plans."@en ;
+   samm:description "特定の予約に関する詳細情報を取得します。全ての航路区間、機体割り当て、離着陸場予約、干渉する飛行計画を含みます。"@ja ;
+   samm:see <urn:openapi:path:/uaslReservations/%7BrequestId%7D> ;
+   samm:input ( :getDetailRequest ) ;
+   samm:output :detailResponse .
+
+:GetUasl a samm:Operation ;
+   samm:preferredName "Get UASL"@en ;
+   samm:preferredName "航路情報取得"@ja ;
+   samm:description "Retrieves UASL route information by ID or filtered by optional search parameters. Returns route data including all points, sections, and associated drone information."@en ;
+   samm:description "IDまたはオプション検索パラメータでフィルタして航路情報を取得します。全ての点、区画、関連ドローン情報を含む航路データを返します。"@ja ;
+   samm:see <urn:openapi:path:/uasl> ;
+   samm:input ( :uaslGetRequest ) ;
+   samm:output :uaslGetResponse .
+
+:GetUaslList a samm:Operation ;
+   samm:preferredName "Get UASL List"@en ;
+   samm:preferredName "航路情報一覧取得"@ja ;
+   samm:description "Retrieves a list of UASL routes within a specified geographic area defined by 4 corner points. Returns an empty array if no routes are found in the specified area."@en ;
+   samm:description "4つの角点で定義された指定地理的範囲内の航路のリストを取得します。指定範囲内に航路がない場合は空配列を返します。"@ja ;
+   samm:see <urn:openapi:path:/uasl-list> ;
+   samm:input ( :uaslListGetRequest ) ;
+   samm:output :uaslListGetResponse .
+
+:GetAircraftList a samm:Operation ;
+   samm:preferredName "Get Aircraft List"@en ;
+   samm:preferredName "機体一覧取得"@ja ;
+   samm:description "Retrieves a paginated list of aircraft filtered by various search criteria"@en ;
+   samm:description "各種検索条件でフィルタされた機体のページング対応一覧を取得"@ja ;
+   samm:see <urn:openapi:path:/asset/api/aircraft/info/list> ;
+   samm:input ( :aircraftListRequest ) ;
+   samm:output :aircraftListResponse .
+
+:GetAircraftDetail a samm:Operation ;
+   samm:preferredName "Get Aircraft Detail"@en ;
+   samm:preferredName "機体詳細取得"@ja ;
+   samm:description "Retrieves detailed information about a specific aircraft"@en ;
+   samm:description "特定の機体に関する詳細情報を取得"@ja ;
+   samm:see <urn:openapi:path:/asset/api/aircraft/info/detail/%7BaircraftId%7D> ;
+   samm:input ( :aircraftDetailRequest ) ;
+   samm:output :aircraftDetailResponse .
+
+:GetDronePortList a samm:Operation ;
+   samm:preferredName "Get DronePort List"@en ;
+   samm:preferredName "離着陸場一覧取得"@ja ;
+   samm:description "Retrieves a paginated list of droneports filtered by various search criteria"@en ;
+   samm:description "各種検索条件でフィルタされた離着陸場のページング対応一覧を取得"@ja ;
+   samm:see <urn:openapi:path:/asset/api/droneport/info/list> ;
+   samm:input ( :dronePortListRequest ) ;
+   samm:output :dronePortListResponse .
+
+:GetDronePortEnvironment a samm:Operation ;
+   samm:preferredName "Get DronePort Environment"@en ;
+   samm:preferredName "離着陸場周辺情報取得"@ja ;
+   samm:description "Retrieves environmental information around a specific droneport"@en ;
+   samm:description "特定の離着陸場の周辺環境情報を取得"@ja ;
+   samm:see <urn:openapi:path:/asset/api/droneport/environment/%7BdronePortId%7D> ;
+   samm:input ( :dronePortEnvironmentRequest ) ;
+   samm:output :dronePortEnvironmentResponse .
+
+:ConfirmUaslReservation a samm:Operation ;
+   samm:preferredName "Confirm UASL Reservation"@en ;
+   samm:preferredName "航路一括予約の仮押さえを確定する"@ja ;
+   samm:description "Confirms a tentative reservation identified by requestId. Optionally updates vehicle and port assignments."@en ;
+   samm:description "requestIdで識別される仮押さえ予約を確定します。オプションで機体と離着陸場の割り当てを更新できます。"@ja ;
+   samm:see <urn:openapi:path:/uaslReservations/%7BrequestId%7D/confirm> ;
+   samm:input ( :getDetailRequest :confirmRequest ) ;
+   samm:output :confirmResponse .
+
+# ==================== Service Properties ====================
+
+:RequestUriCharacteristic a samm:Characteristic ;
+   samm:preferredName "Request URI Characteristic"@en ;
+   samm:preferredName "リクエストURI特性"@ja ;
+   samm:description "Characteristic for request URI properties"@en ;
+   samm:description "リクエストURIプロパティの特性"@ja ;
+   samm:dataType xsd:anyURI .
+
+:serviceProviderName a samm:Property ;
+   samm:preferredName "Service Provider Name"@en ;
+   samm:preferredName "サービス事業者名"@ja ;
+   samm:description "Name of the service provider"@en ;
+   samm:description "サービス提供事業者の名称"@ja ;
+   samm:characteristic samm-c:Text ;
+   samm:exampleValue "UASL Service Provider"^^xsd:string .
+
+:uaslGetRequestUri a samm:Property ;
+   samm:preferredName "UASL Get Request URI"@en ;
+   samm:preferredName "航路取得リクエストURI"@ja ;
+   samm:description "Request URI for GetUasl Operation"@en ;
+   samm:description "GetUasl OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetUasl ;
+   samm:exampleValue "https://localhost.com/v1/uasl"^^xsd:anyURI .
+
+:uaslListGetRequestUri a samm:Property ;
+   samm:preferredName "UASL List Get Request URI"@en ;
+   samm:preferredName "航路一覧取得リクエストURI"@ja ;
+   samm:description "Request URI for GetUaslList Operation"@en ;
+   samm:description "GetUaslList OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetUaslList ;
+   samm:exampleValue "https://localhost.com/v1/uasl-list"^^xsd:anyURI .
+
+:uaslReservationsPostRequestUri a samm:Property ;
+   samm:preferredName "UASL Reservations Post Request URI"@en ;
+   samm:preferredName "航路予約仮押さえリクエストURI"@ja ;
+   samm:description "Request URI for CreateUaslReservation Operation"@en ;
+   samm:description "CreateUaslReservation OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :CreateUaslReservation ;
+   samm:exampleValue "https://localhost.com/v1/uaslReservations"^^xsd:anyURI .
+
+:operatorUaslReservationsGetRequestUri a samm:Property ;
+   samm:preferredName "Operator UASL Reservations Get Request URI"@en ;
+   samm:preferredName "事業者別航路予約一覧取得リクエストURI"@ja ;
+   samm:description "Request URI for GetUaslReservationsByOperator Operation"@en ;
+   samm:description "GetUaslReservationsByOperator OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetUaslReservationsByOperator ;
+   samm:exampleValue "https://localhost.com/v1/operator/OP001/uaslReservations"^^xsd:anyURI .
+
+:uaslReservationDetailGetRequestUri a samm:Property ;
+   samm:preferredName "UASL Reservation Detail Get Request URI"@en ;
+   samm:preferredName "航路予約詳細取得リクエストURI"@ja ;
+   samm:description "Request URI for GetUaslReservationDetail Operation"@en ;
+   samm:description "GetUaslReservationDetail OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetUaslReservationDetail ;
+   samm:exampleValue "https://localhost.com/v1/uaslReservations/REQ001"^^xsd:anyURI .
+
+:aircraftListRequestUri a samm:Property ;
+   samm:preferredName "Aircraft List Request URI"@en ;
+   samm:preferredName "機体一覧リクエストURI"@ja ;
+   samm:description "Request URI for GetAircraftList Operation"@en ;
+   samm:description "GetAircraftList OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetAircraftList ;
+   samm:exampleValue "https://localhost.com/v1/asset/api/aircraft/info/list"^^xsd:anyURI .
+
+:aircraftDetailRequestUri a samm:Property ;
+   samm:preferredName "Aircraft Detail Request URI"@en ;
+   samm:preferredName "機体詳細リクエストURI"@ja ;
+   samm:description "Request URI for GetAircraftDetail Operation"@en ;
+   samm:description "GetAircraftDetail OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetAircraftDetail ;
+   samm:exampleValue "https://localhost.com/v1/asset/api/aircraft/info/detail/aircraftId"^^xsd:anyURI .
+
+:dronePortListRequestUri a samm:Property ;
+   samm:preferredName "DronePort List Request URI"@en ;
+   samm:preferredName "離着陸場一覧リクエストURI"@ja ;
+   samm:description "Request URI for GetDronePortList Operation"@en ;
+   samm:description "GetDronePortList OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetDronePortList ;
+   samm:exampleValue "https://localhost.com/v1/asset/api/droneport/info/list"^^xsd:anyURI .
+
+:dronePortEnvironmentRequestUri a samm:Property ;
+   samm:preferredName "DronePort Environment Request URI"@en ;
+   samm:preferredName "離着陸場周辺情報リクエストURI"@ja ;
+   samm:description "Request URI for GetDronePortEnvironment Operation"@en ;
+   samm:description "GetDronePortEnvironment OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :GetDronePortEnvironment ;
+   samm:exampleValue "https://localhost.com/v1/asset/api/droneport/environment/dronePortId"^^xsd:anyURI .
+
+:confirmUaslReservationPutRequestUri a samm:Property ;
+   samm:preferredName "Confirm UASL Reservation Put Request URI"@en ;
+   samm:preferredName "航路一括予約確定リクエストURI"@ja ;
+   samm:description "Request URI for ConfirmUaslReservation Operation"@en ;
+   samm:description "ConfirmUaslReservation OperationのリクエストURI"@ja ;
+   samm:characteristic :RequestUriCharacteristic ;
+   samm:see <http://www.w3.org/2011/http#requestURI> ;
+   samm:see :ConfirmUaslReservation ;
+   samm:exampleValue "https://localhost.com/v1/uaslReservations/REQ001/confirm"^^xsd:anyURI .
+
+# ==================== Main Aspect ====================
+
+:UaslService a samm:Aspect ;
+   samm:preferredName "Unified Service"@en ;
+   samm:preferredName "UASL統合サービス"@ja ;
+   samm:description "Unified service"@en ;
+   samm:description "統合サービス"@ja ;
+   samm:see <https://localhost.com/v1> ;
+   samm:properties (
+     :serviceProviderName
+     :uaslGetRequestUri
+     :uaslListGetRequestUri
+     :uaslReservationsPostRequestUri
+     :operatorUaslReservationsGetRequestUri
+     :uaslReservationDetailGetRequestUri
+     :confirmUaslReservationPutRequestUri
+     :aircraftListRequestUri
+     :aircraftDetailRequestUri
+     :dronePortListRequestUri
+     :dronePortEnvironmentRequestUri
+   ) ;
+   samm:operations (
+     :GetUasl
+     :GetUaslList
+     :CreateUaslReservation
+     :GetUaslReservationsByOperator
+     :GetUaslReservationDetail
+     :ConfirmUaslReservation
+     :GetAircraftList
+     :GetAircraftDetail
+     :GetDronePortList
+     :GetDronePortEnvironment
+   ) ;
+   samm:events ( ) .

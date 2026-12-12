@@ -184,19 +184,22 @@ const withEntries = (...lines) => mappingText.replace(/"entries": \[\n[\s\S]*\n 
 const entry = (asIs, standard, toBe) => '    ' + JSON.stringify({ asIs, standard, toBe });
 
 test('conflicting, duplicate, ambiguous or malformed mapping tables fail closed', () => {
-  assert.equal(parseMapping(withEntries(entry('part:A', 's:a', 'part:A'))).entries[0].line, 7);
+  assert.equal(parseMapping(withEntries(entry('part:A', 'std:a', 'part:A'))).entries[0].line, 7);
   const cases = {
-    duplicate: [entry('part:A', 's:a', 'part:A'), entry('part:A', 's:a', 'part:A')],
-    conflicting: [entry('part:A', 's:a', 'part:A'), entry('part:A', 's:b', 'part:B')],
-    ambiguous: [entry('part:A', 's:a', 'part:C'), entry('part:B', 's:b', 'part:C')],
-    standard: [entry('part:A', 's:a', 'part:A'), entry('part:B', 's:a', 'part:B')],
+    duplicate: [entry('part:A', 'std:a', 'part:A'), entry('part:A', 'std:a', 'part:A')],
+    conflicting: [entry('part:A', 'std:a', 'part:A'), entry('part:A', 'std:b', 'part:B')],
+    ambiguous: [entry('part:A', 'std:a', 'part:C'), entry('part:B', 'std:b', 'part:C')],
+    standard: [entry('part:A', 'std:a', 'part:A'), entry('part:B', 'std:a', 'part:B')],
   };
   for (const [name, lines] of Object.entries(cases)) {
     assert.throws(() => parseMapping(withEntries(...lines)), MappingError, name);
   }
-  assert.throws(() => parseMapping(withEntries('    {"asIs":"part:A","standard":"s:a"}')), MappingError);
-  assert.throws(() => parseMapping(withEntries('    ' + JSON.stringify({ asIs: 'part:A', standard: 's', toBe: 'part:A' }) + ', ' + JSON.stringify({ asIs: 'part:B', standard: 't', toBe: 'part:B' }))), MappingError);
+  assert.throws(() => parseMapping(withEntries('    {"asIs":"part:A","standard":"std:a"}')), MappingError);
+  assert.throws(() => parseMapping(withEntries('    ' + JSON.stringify({ asIs: 'part:A', standard: 'std:s', toBe: 'part:A' }) + ', ' + JSON.stringify({ asIs: 'part:B', standard: 'std:t', toBe: 'part:B' }))), MappingError);
   assert.throws(() => parseMapping('{'), MappingError);
+  for (const standard of ['std:a#xl', 'std:a::b', 'part:A']) {
+    assert.throws(() => parseMapping(withEntries(entry('part:A', standard, 'part:A'))), MappingError, standard);
+  }
   assert.equal(exitCodeFor(new MappingError('x')), EXIT.mapping);
   assert.equal(exitCodeFor(new UnresolvedError('x')), EXIT.unresolved);
   assert.equal(exitCodeFor(new DigestError('x')), EXIT.error);
@@ -204,11 +207,11 @@ test('conflicting, duplicate, ambiguous or malformed mapping tables fail closed'
 
 test('the CLI exits 3 on a conflicting mapping table and 2 on unresolved entries', () => {
   const conflicting = runCli('--comparison', COMPARISON.id, '--catalog', catalogWithMapping(withEntries(
-    entry('part:Bearing', 's:a', 'part:Bearing'), entry('part:Bearing', 's:b', 'part:Belt'),
+    entry('part:Bearing', 'std:a', 'part:Bearing'), entry('part:Bearing', 'std:b', 'part:Belt'),
   )));
   assert.equal(conflicting.status, 3, conflicting.stderr);
   assert.match(conflicting.stderr, /conflicting entries for AS-IS part:Bearing/);
-  const unknownPart = runCli('--comparison', COMPARISON.id, '--catalog', catalogWithMapping(withEntries(entry('part:Bearing', 's:a', 'part:Not There'))));
+  const unknownPart = runCli('--comparison', COMPARISON.id, '--catalog', catalogWithMapping(withEntries(entry('part:Bearing', 'std:a', 'part:Not There'))));
   assert.equal(unknownPart.status, 2, unknownPart.stderr);
   const missing = runCli('--comparison', COMPARISON.id, '--catalog', catalogWith((copy) => { copy.comparisons[0].mapping.path = 'ods/demo2/mappings/missing.json'; }));
   assert.equal(missing.status, 2, missing.stderr);
@@ -227,9 +230,20 @@ test('a digest mismatch on the mapping table, an organization input or the deriv
   assert.match(orgB.stderr, /digest mismatch: ods\/demo2\/datasets\/org-b\/farmbot.seed.json/);
   const derived = catalogWith((copy) => { copy.comparisons[0].derivedGraph.sha256 = '1'.repeat(64); });
   await assert.rejects(runStage2({ comparisonId: COMPARISON.id, catalogPath: derived }), /digest mismatch: the derived graph/);
-  // A mapping table that differs in one entry (correct catalog digest) changes the derived graph digest.
-  const edited = catalogWithMapping(mappingText.replace('"toBe":"part:Bearing"}', '"toBe":"part:Belt"}').replace('"toBe":"part:Belt"},', '"toBe":"part:Bearing"},'));
-  await assert.rejects(runStage2({ comparisonId: COMPARISON.id, catalogPath: edited }), DigestError);
+});
+
+test('the derived graph digest changes when one mapping entry changes and not otherwise', () => {
+  const a = org('org-a', [['part:X', 1], ['part:Z', 2]]);
+  const b = org('org-b', [['part:Y', 1], ['part:W', 3]]);
+  const base = buildDerivedGraph({ mapping: mapping(['part:X', 'part:Y'], ['part:Z', 'part:W']), asIs: a, toBe: b });
+  assert.equal(buildDerivedGraph({ mapping: mapping(['part:X', 'part:Y'], ['part:Z', 'part:W']), asIs: a, toBe: b }).sha256, base.sha256);
+  const swapped = buildDerivedGraph({ mapping: mapping(['part:X', 'part:W'], ['part:Z', 'part:Y']), asIs: a, toBe: b });
+  assert.notEqual(swapped.sha256, base.sha256);
+});
+
+test('a rule that reports the same part twice in one organization fails closed', () => {
+  const a = org('org-a', [['part:X', 1]], [finding('R3', 'part:X'), { ...finding('R3', 'part:X'), id: 'R3-again' }]);
+  assert.throws(() => buildDerivedGraph({ mapping: mapping(['part:X', 'part:Y']), asIs: a, toBe: org('org-b', [['part:Y', 1]]) }), /more than once/);
 });
 
 test('identical inputs give a byte-identical derived graph, digest, discrepancies and CLI output', async () => {

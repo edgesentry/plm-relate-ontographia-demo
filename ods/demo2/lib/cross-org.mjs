@@ -20,6 +20,8 @@ export const ABSENCE_RULES = Object.freeze(['R3', 'R4', 'R7', 'R8']);
  * names, so it is never carried across organizations. */
 export const PER_ORGANIZATION_ONLY_RULES = Object.freeze(['R1', 'R2', 'R5', 'R6', 'R9']);
 export const VARIANTS = Object.freeze(['standard', 'xl']);
+/** A standard id is used inside derived node ids, so it may not carry '#' or '::'. */
+const STANDARD_ID = /^std:[a-z0-9][a-z0-9._-]*$/;
 
 /** The mapping table is malformed, conflicting, duplicated or ambiguous. */
 export class MappingError extends Error {
@@ -63,6 +65,11 @@ export function parseMapping(text) {
       shapeErrors.push('entries[' + index + '] must have exactly the non-empty strings asIs, standard, toBe');
     }
   });
+  document.entries.forEach((entry, index) => {
+    if (shapeErrors.length === 0 && !STANDARD_ID.test(entry.standard)) {
+      shapeErrors.push('entries[' + index + '] standard ' + JSON.stringify(entry.standard) + ' must match ' + STANDARD_ID);
+    }
+  });
   if (shapeErrors.length) throw new MappingError('the mapping table has malformed entries', shapeErrors);
 
   const lines = text.split('\n');
@@ -71,6 +78,7 @@ export function parseMapping(text) {
   if (start >= 0) {
     for (let index = start + 1; index < lines.length; index += 1) {
       const trimmed = lines[index].trim().replace(/,$/, '');
+      if (trimmed.startsWith(']')) break;
       if (!trimmed.startsWith('{')) continue;
       try {
         located.push({ ...JSON.parse(trimmed), line: index + 1 });
@@ -129,6 +137,7 @@ export function absenceParts(findings) {
     if (!result.has(finding.rule)) continue;
     const parts = [...new Set(finding.evidence.filter((row) => row.role === 'part').map((row) => row.nodeId))];
     if (parts.length !== 1) throw new Error('finding ' + finding.id + ' does not name exactly one part');
+    if (result.get(finding.rule).has(parts[0])) throw new Error('rule ' + finding.rule + ' reports part ' + parts[0] + ' more than once');
     result.get(finding.rule).set(parts[0], finding);
   }
   return result;

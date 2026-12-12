@@ -173,9 +173,6 @@ the mapping-entry line, the evidence file and line and the executed Cypher of
 both organizations. Regenerate the data and pins with
 `node ods/demo2/scripts/build-stage2-data.mjs` (`--check` to verify).
 
-Stage 2 (two organizations joined only through an explicit part-ID mapping
-table) is not part of this stage.
-
 ## Tests
 
 ```bash

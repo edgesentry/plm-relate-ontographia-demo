@@ -87,6 +87,7 @@ export function deriveOrgB(seedA, partSourcesA) {
   for (const rename of SIMULATED_CHANGES.renames) {
     const node = need(rename.part);
     if (byId.has(rename.id)) throw new Error('organization A already has ' + rename.id);
+    if (typeof sources[rename.part] !== 'string') throw new Error(rename.part + ' has no part page path');
     renamed.set(rename.part, rename.id);
     node.id = rename.id;
     node.properties.name = rename.name;

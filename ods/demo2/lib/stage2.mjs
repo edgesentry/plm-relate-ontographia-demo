@@ -139,7 +139,10 @@ export async function runStage2(options) {
     const parts = new Map();
     for (const row of rows) {
       const properties = nodeProperties(row.part);
-      parts.set(String(properties.id), {
+      if (typeof properties.id !== 'string' || parts.has(properties.id)) {
+        throw new Error(data.entry.id + ': the parts query returned a missing or repeated part id ' + String(properties.id));
+      }
+      parts.set(properties.id, {
         name: String(properties.name), quantity_standard: properties.quantity_standard ?? null, quantity_xl: properties.quantity_xl ?? null,
       });
     }

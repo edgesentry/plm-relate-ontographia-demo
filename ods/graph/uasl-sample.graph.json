@@ -1,0 +1,127 @@
+{
+  "edges": [
+    {
+      "from": {
+        "class": "UaslReservationListItemEntity",
+        "property": "requestId",
+        "value": "0f9c2b8a-7d21-4b0f-9b6d-9c1a6d2e8a11"
+      },
+      "to": {
+        "class": "PortListElementEntity",
+        "property": "portId",
+        "value": "550e8400-e29b-41d4-a716-446655440021"
+      },
+      "type": "portListElements"
+    },
+    {
+      "from": {
+        "class": "UaslReservationListItemEntity",
+        "property": "requestId",
+        "value": "0f9c2b8a-7d21-4b0f-9b6d-9c1a6d2e8a11"
+      },
+      "to": {
+        "class": "PortListElementEntity",
+        "property": "portId",
+        "value": "550e8400-e29b-41d4-a716-446655440022"
+      },
+      "type": "portListElements"
+    },
+    {
+      "from": {
+        "class": "UaslReservationListItemEntity",
+        "property": "requestId",
+        "value": "2fd0a1c3-85b4-4e92-b1d6-9e3f7c8a5b23"
+      },
+      "to": {
+        "class": "PortListElementEntity",
+        "property": "portId",
+        "value": "550e8400-e29b-41d4-a716-446655440023"
+      },
+      "type": "portListElements"
+    },
+    {
+      "from": {
+        "class": "UaslReservationListItemEntity",
+        "property": "requestId",
+        "value": "3ab1f2c4-96d5-4a83-8c2e-7f4b9d6a8c35"
+      },
+      "to": {
+        "class": "PortListElementEntity",
+        "property": "portId",
+        "value": "550e8400-e29b-41d4-a716-446655440024"
+      },
+      "type": "portListElements"
+    }
+  ],
+  "format": "ods-uasl-sample-graph-v1",
+  "nodes": [
+    {
+      "class": "UaslReservationListItemEntity",
+      "properties": {
+        "flightPurpose": "Cargo delivery",
+        "operatorId": "60c895e5-321a-fe8a-af39-f005f3206efb",
+        "requestId": "0f9c2b8a-7d21-4b0f-9b6d-9c1a6d2e8a11",
+        "status": "RESERVED"
+      }
+    },
+    {
+      "class": "UaslReservationListItemEntity",
+      "properties": {
+        "flightPurpose": "Aerial inspection",
+        "operatorId": "60c895e5-321a-fe8a-af39-f005f3206efb",
+        "requestId": "2fd0a1c3-85b4-4e92-b1d6-9e3f7c8a5b23",
+        "status": "PENDING"
+      }
+    },
+    {
+      "class": "UaslReservationListItemEntity",
+      "properties": {
+        "flightPurpose": "Emergency medical transport",
+        "operatorId": "7d1e2f3a-4b5c-6d7e-8f9a-0b1c2d3e4f5a",
+        "requestId": "3ab1f2c4-96d5-4a83-8c2e-7f4b9d6a8c35",
+        "status": "RESERVED"
+      }
+    },
+    {
+      "class": "PortListElementEntity",
+      "properties": {
+        "amount": 300,
+        "name": "North Heliport",
+        "portId": "550e8400-e29b-41d4-a716-446655440021",
+        "reservationId": "99b5ffb2-fe45-4731-b548-cc177be91683",
+        "usageType": 1
+      }
+    },
+    {
+      "class": "PortListElementEntity",
+      "properties": {
+        "amount": 300,
+        "name": "South Heliport",
+        "portId": "550e8400-e29b-41d4-a716-446655440022",
+        "reservationId": "88a4eec1-ed34-4620-a437-bb266adf8f72",
+        "usageType": 2
+      }
+    },
+    {
+      "class": "PortListElementEntity",
+      "properties": {
+        "amount": 450,
+        "name": "East Rooftop Pad",
+        "portId": "550e8400-e29b-41d4-a716-446655440023",
+        "reservationId": "77c3ddb0-fc23-4519-9326-aa1559ce7e61",
+        "usageType": 2
+      }
+    },
+    {
+      "class": "PortListElementEntity",
+      "properties": {
+        "amount": 450,
+        "name": "West Rooftop Pad",
+        "portId": "550e8400-e29b-41d4-a716-446655440024",
+        "reservationId": "66b2cca9-fb12-4408-8215-990448bd6f50",
+        "usageType": 1
+      }
+    }
+  ],
+  "note": "Synthetic sample graph written for this repository, not real UASL service data. Its nodes, properties and relationships follow only what the pinned UASL Aspect Model (ods/fixtures/sdk-for-semantics/UASL_AspectModel/UASL_AspectModel.ttl) declares."
+}

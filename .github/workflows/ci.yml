@@ -45,6 +45,18 @@ jobs:
             ${{ runner.temp }}/farmbot-extract/farmbot.duckdb
             ${{ runner.temp }}/farmbot-extract/farmbot.duckdb.sha256
           retention-days: 90
+  ods:
+    runs-on: ubuntu-latest
+    steps:
+      # SHA-pinned (verify SHAs against upstream release tags before merge)
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Offline: committed ODS fixtures, sample graph and pinned SAMM-capable WASM only.
+      - run: npm run test:ods
   farmbot-smoke:
     runs-on: ubuntu-latest
     steps:

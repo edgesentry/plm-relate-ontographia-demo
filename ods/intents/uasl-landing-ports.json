@@ -1,0 +1,19 @@
+{
+  "start": { "class": "UaslReservationListItemEntity", "alias": "reservation" },
+  "traverse": [
+    {
+      "relationship": "portListElements",
+      "direction": "out",
+      "to": { "class": "PortListElementEntity", "alias": "port" }
+    }
+  ],
+  "filter": [
+    { "alias": "port", "property": "usageType", "op": "eq", "value": 2 }
+  ],
+  "return": [
+    { "alias": "reservation", "property": "requestId", "as_name": "reservation_id" },
+    { "alias": "port", "property": "portId", "as_name": "port_id" },
+    { "alias": "port", "property": "name", "as_name": "port_name" }
+  ],
+  "limit": 100
+}

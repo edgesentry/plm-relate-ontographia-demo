@@ -1,0 +1,62 @@
+# ==================== Web Service Instance ====================
+
+@prefix api: <https://localhost.com/v1/api#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix inst: <http://www.uasl.com/instance#> .
+@prefix ods: <https://github.com/open-dataspaces/SDK-for-semantics/> .
+@prefix service: <urn:samm:com.uasl.service:1.2.0#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+inst:UaslServiceProd a ods:DataExchangeService ;
+    dcterms:conformsTo api:UaslServiceWebService,
+        service:UaslService ;
+    ods:hasBaseEndpoint inst:myServiceBaseEndpoint ;
+    ods:hasEndpoint inst:aircraftDetailEndpoint,
+        inst:aircraftListEndpoint,
+        inst:confirmUaslReservationPutEndpoint,
+        inst:dronePortEnvironmentEndpoint,
+        inst:dronePortListEndpoint,
+        inst:operatorUaslReservationsGetEndpoint,
+        inst:uaslGetEndpoint,
+        inst:uaslListGetEndpoint,
+        inst:uaslReservationDetailGetEndpoint,
+        inst:uaslReservationsPostEndpoint ;
+    ods:hasSparqlEndpoint inst:myServiceSparqlEndpoint ;
+    service:serviceProviderName "Service Provider Name"^^xsd:string .
+
+inst:aircraftDetailEndpoint a ods:DataExchangeEndpoint ;
+    service:aircraftDetailRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:aircraftListEndpoint a ods:DataExchangeEndpoint ;
+    service:aircraftListRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:confirmUaslReservationPutEndpoint a ods:DataExchangeEndpoint ;
+    service:confirmUaslReservationPutRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:dronePortEnvironmentEndpoint a ods:DataExchangeEndpoint ;
+    service:dronePortEnvironmentRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:dronePortListEndpoint a ods:DataExchangeEndpoint ;
+    service:dronePortListRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:myServiceBaseEndpoint a ods:BaseEndpoint ;
+    ods:accessURL "https://example.com/api/v1"^^xsd:anyURI .
+
+inst:myServiceSparqlEndpoint a ods:SparqlEndpoint ;
+    ods:accessURL "https://example.com/sparql"^^xsd:anyURI .
+
+inst:operatorUaslReservationsGetEndpoint a ods:DataExchangeEndpoint ;
+    service:operatorUaslReservationsGetRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:uaslGetEndpoint a ods:DataExchangeEndpoint ;
+    service:uaslGetRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:uaslListGetEndpoint a ods:DataExchangeEndpoint ;
+    service:uaslListGetRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:uaslReservationDetailGetEndpoint a ods:DataExchangeEndpoint ;
+    service:uaslReservationDetailGetRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+
+inst:uaslReservationsPostEndpoint a ods:DataExchangeEndpoint ;
+    service:uaslReservationsPostRequestUri "https://example.com/api/v1/path"^^xsd:anyURI .
+

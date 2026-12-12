@@ -1,0 +1,203 @@
+@prefix api: <https://port.localhost.com/v1/api#> .
+@prefix port: <urn:samm:com.discovery.port:1.0.0#> .
+@prefix samm: <urn:samm:org.eclipse.esmf.samm:meta-model:2.1.0#> .
+@prefix hydra: <http://www.w3.org/ns/hydra/core#> .
+@prefix http: <http://www.w3.org/2011/http#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix ods: <https://w3id.org/ods#> .
+
+# API Service Definition
+api:PortDiscoveryServiceAPI a dcat:DataService ;
+   dcterms:title "Port Discovery Service API"@en ;
+   dcterms:description "JSON-RPC API for Port Discovery Service."@en ;
+   dcterms:conformsTo port:PortDiscoveryService ;
+   dcterms:conformsTo <https://www.jsonrpc.org/specification> ;
+   hydra:supportedOperation api:findResourceOp , api:registerDomainApplicationOp ,
+                            api:updateDomainApplicationOp , api:registerResourceOp ,
+                            api:findDomainApplicationOp , api:unregisterResourceOp ,
+                            api:unregisterDomainApplicationOp , api:updateResourceOp .
+
+# JSON-RPC Operations
+api:findResourceOp a hydra:Operation ;
+   rdfs:label "findResource"@en ;
+   rdfs:comment "Searches for resources based on criteria."@en ;
+   dcterms:identifier "findResource" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:FindResourceRequest ;
+   hydra:returns api:FindResourceResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:FindResourceRequest a hydra:Class ;
+   rdfs:label "Find Resource Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:criteria ;
+      hydra:required true ;
+      rdfs:comment "Search criteria for finding resources."@en
+   ] .
+
+api:FindResourceResponse a hydra:Class ;
+   rdfs:label "Find Resource Response"@en ;
+   hydra:supportedProperty [
+      hydra:property port:foundResources ;
+      hydra:required true ;
+      rdfs:comment "List of found resources."@en
+   ] .
+
+api:registerDomainApplicationOp a hydra:Operation ;
+   rdfs:label "registerDomainApplication"@en ;
+   rdfs:comment "Registers a new domain application."@en ;
+   dcterms:identifier "registerDomainApplication" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:RegisterDomainApplicationRequest ;
+   hydra:returns api:EmptyResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:RegisterDomainApplicationRequest a hydra:Class ;
+   rdfs:label "Register Domain Application Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:registerDomainAppInput ;
+      hydra:required true ;
+      rdfs:comment "Domain application registration information."@en
+   ] .
+
+api:updateDomainApplicationOp a hydra:Operation ;
+   rdfs:label "updateDomainApplication"@en ;
+   rdfs:comment "Updates an existing domain application."@en ;
+   dcterms:identifier "updateDomainApplication" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:UpdateDomainApplicationRequest ;
+   hydra:returns api:EmptyResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:UpdateDomainApplicationRequest a hydra:Class ;
+   rdfs:label "Update Domain Application Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:updateDomainAppInput ;
+      hydra:required true ;
+      rdfs:comment "Domain application update information."@en
+   ] .
+
+api:registerResourceOp a hydra:Operation ;
+   rdfs:label "registerResource"@en ;
+   rdfs:comment "Registers a new resource."@en ;
+   dcterms:identifier "registerResource" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:RegisterResourceRequest ;
+   hydra:returns api:RegisterResourceResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:RegisterResourceRequest a hydra:Class ;
+   rdfs:label "Register Resource Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:registerResourceInput ;
+      hydra:required true ;
+      rdfs:comment "Resource registration information."@en
+   ] .
+
+api:RegisterResourceResponse a hydra:Class ;
+   rdfs:label "Register Resource Response"@en ;
+   hydra:supportedProperty [
+      hydra:property port:resultResourceId ;
+      hydra:required true ;
+      rdfs:comment "Registered resource identifier."@en
+   ] .
+
+api:findDomainApplicationOp a hydra:Operation ;
+   rdfs:label "findDomainApplication"@en ;
+   rdfs:comment "Finds a domain application by ID."@en ;
+   dcterms:identifier "findDomainApplication" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:FindDomainApplicationRequest ;
+   hydra:returns api:FindDomainApplicationResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:FindDomainApplicationRequest a hydra:Class ;
+   rdfs:label "Find Domain Application Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:searchDomainAppId ;
+      hydra:required true ;
+      rdfs:comment "Domain application identifier."@en
+   ] .
+
+api:FindDomainApplicationResponse a hydra:Class ;
+   rdfs:label "Find Domain Application Response"@en ;
+   hydra:supportedProperty [
+      hydra:property port:foundDomainApp ;
+      hydra:required true ;
+      rdfs:comment "Found domain application."@en
+   ] .
+
+api:unregisterResourceOp a hydra:Operation ;
+   rdfs:label "unregisterResource"@en ;
+   rdfs:comment "Unregisters a resource."@en ;
+   dcterms:identifier "unregisterResource" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:UnregisterResourceRequest ;
+   hydra:returns api:EmptyResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:UnregisterResourceRequest a hydra:Class ;
+   rdfs:label "Unregister Resource Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:unregisterResourceId ;
+      hydra:required true ;
+      rdfs:comment "Resource identifier to unregister."@en
+   ] .
+
+api:unregisterDomainApplicationOp a hydra:Operation ;
+   rdfs:label "unregisterDomainApplication"@en ;
+   rdfs:comment "Unregisters a domain application."@en ;
+   dcterms:identifier "unregisterDomainApplication" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:UnregisterDomainApplicationRequest ;
+   hydra:returns api:EmptyResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:UnregisterDomainApplicationRequest a hydra:Class ;
+   rdfs:label "Unregister Domain Application Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:unregisterDomainAppId ;
+      hydra:required true ;
+      rdfs:comment "Domain application identifier to unregister."@en
+   ] .
+
+api:updateResourceOp a hydra:Operation ;
+   rdfs:label "updateResource"@en ;
+   rdfs:comment "Updates an existing resource."@en ;
+   dcterms:identifier "updateResource" ;
+   ods:parameterStyle "by-name" ;
+   hydra:method "POST" ;
+   hydra:expects api:UpdateResourceRequest ;
+   hydra:returns api:EmptyResponse ;
+   ods:possibleResponse ods:ParseError , ods:InvalidRequest , ods:MethodNotFound , 
+                        ods:InvalidParams , ods:InternalError .
+
+api:UpdateResourceRequest a hydra:Class ;
+   rdfs:label "Update Resource Request"@en ;
+   hydra:supportedProperty [
+      hydra:property port:updateResourceInput ;
+      hydra:required true ;
+      rdfs:comment "Resource update information."@en
+   ] .
+
+api:EmptyResponse a hydra:Class ;
+   rdfs:label "Empty Response"@en ;
+   rdfs:comment "Response with no result data."@en .

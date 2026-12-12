@@ -1,0 +1,14 @@
+{
+  "start": { "class": "UaslReservationListItemEntity", "alias": "reservation" },
+  "traverse": [
+    {
+      "relationship": "landsAt",
+      "direction": "out",
+      "to": { "class": "PortListElementEntity", "alias": "port" }
+    }
+  ],
+  "return": [
+    { "alias": "reservation", "property": "requestId", "as_name": "reservation_id" }
+  ],
+  "limit": 10
+}

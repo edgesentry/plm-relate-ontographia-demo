@@ -1,0 +1,21 @@
+# =====================================================================
+# Test fixture written for this repository (not an ODS-published file).
+# Valid SAMM-shaped Turtle that declares no samm:Aspect and no
+# samm:Entity, so loading it as an Aspect Model must fail with the
+# "loaded as an empty ontology" error instead of succeeding.
+# =====================================================================
+
+@prefix samm: <urn:samm:org.eclipse.esmf.samm:meta-model:2.1.0#> .
+@prefix samm-c: <urn:samm:org.eclipse.esmf.samm:characteristic:2.1.0#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix : <urn:samm:com.example.empty:1.0.0#> .
+
+:EmptyTextCharacteristic a samm-c:Characteristic ;
+   samm:preferredName "Empty Text"@en ;
+   samm:description "Declares vocabulary but no Aspect and no Entity."@en ;
+   samm:dataType xsd:string .
+
+:unusedText a samm:Property ;
+   samm:preferredName "Unused Text"@en ;
+   samm:description "Property that no Aspect or Entity references."@en ;
+   samm:characteristic :EmptyTextCharacteristic .

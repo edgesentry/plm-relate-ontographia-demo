@@ -1,0 +1,19 @@
+# =====================================================================
+# Test fixture written for this repository (not an ODS-published file).
+# Stand-in connection metadata for the deliberately unresolvable catalog
+# entry. It is recorded like a real *_API.ttl file but is never loaded as
+# an ontology and never passed to buildCypher.
+# =====================================================================
+
+@prefix api: <https://unresolved.example.com/v1/api#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix hydra: <http://www.w3.org/ns/hydra/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+api:UnresolvableServiceWebService a hydra:Resource ;
+    dcterms:title "Unresolvable test service"^^xsd:string ;
+    hydra:supportedOperation api:listOperation .
+
+api:listOperation a hydra:Operation ;
+    hydra:method "GET"^^xsd:string ;
+    hydra:returns "application/ld+json"^^xsd:anyURI .

@@ -1,0 +1,24 @@
+{
+  "format": "ods-static-catalog-v1",
+  "note": "Recorded Stage 1 catalog: a static list of ODS Data Exchange Services with their connection metadata. The instance and api paths are relative to ods/fixtures/. Resolution reads only the instance file; the api file is recorded connection metadata and is never loaded as an ontology. See ods/fixtures/sdk-for-semantics/PROVENANCE.md for the upstream source of the pinned files and ods/README.md for the resolution rules.",
+  "services": [
+    {
+      "serviceId": "http://www.uasl.com/instance#UaslServiceProd",
+      "title": "UASL Unified Service (production)",
+      "instance": "sdk-for-semantics/UASL_AspectModel/UASL_Instance.ttl",
+      "api": "sdk-for-semantics/UASL_AspectModel/UASL_API.ttl"
+    },
+    {
+      "serviceId": "http://www.example.com/myservice/instance#MyServiceProd",
+      "title": "Port Discovery Service (production)",
+      "instance": "sdk-for-semantics/DiscoveryService/PortDiscoveryService/PortDiscoveryService_Instance.ttl",
+      "api": "sdk-for-semantics/DiscoveryService/PortDiscoveryService/PortDiscoveryService_API.ttl"
+    },
+    {
+      "serviceId": "http://www.example.com/unresolved-instance#UnresolvableServiceProd",
+      "title": "Unresolvable test service (test fixture)",
+      "instance": "test/Unresolved_Instance.ttl",
+      "api": "test/Unresolved_API.ttl"
+    }
+  ]
+}

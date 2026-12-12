@@ -1,0 +1,278 @@
+{
+  "$comment": "Subset of the $defs in lplm-schema.json v1.1-draft, copied verbatim; see PROVENANCE.md.",
+  "$defs": {
+    "BaseEntity": {
+      "type": "object",
+      "description": "Common attributes shared by ALL entities (Table 88). These are omitted from individual entity tables in the specification but MUST be present in every instance.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Primary key — unique identifier for the entity instance"
+        },
+        "semanticId": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional globally unique semantic identifier (IRI) referencing an external concept dictionary (e.g., ECLASS, IEC CDD, AAS ConceptDescription). Enables cross-standard interoperability with AAS Submodels and Catena-X Aspect Models."
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the entity instance"
+        },
+        "classification": {
+          "type": "string",
+          "description": "Classification tag; may be used to define subclasses"
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the entity",
+          "enum": [
+            "draft",
+            "active",
+            "inactive",
+            "obsolete"
+          ],
+          "$comment": "TODO: Enumeration values are illustrative. Official code list to be defined by IVI governance."
+        },
+        "registered_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of initial registration"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of last update"
+        },
+        "created_by": {
+          "type": "string",
+          "description": "Name or ID of the creator"
+        },
+        "approved_by": {
+          "type": "string",
+          "description": "Name or ID of the approver"
+        },
+        "note": {
+          "type": "string",
+          "description": "Free-text remarks"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "ProductionItem": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseEntity"
+        }
+      ],
+      "type": "object",
+      "description": "§8.3 Production Item (生産品目) — Core BOM entity. A product, sub-assembly, or component that is manufactured or procured.",
+      "properties": {
+        "item_group_id": {
+          "type": "string",
+          "description": "FK → ItemGroup.id"
+        },
+        "document_id": {
+          "type": "string",
+          "description": "FK → ItemDocument.id — link to technical documentation"
+        },
+        "serial_number": {
+          "type": "string",
+          "description": "Individual serial number for unit-level traceability (aligns with Catena-X BOM-as-built / Digital Product Passport)"
+        },
+        "batch_id": {
+          "type": "string",
+          "description": "Batch or lot identifier for batch-level traceability (aligns with Catena-X Batch aspect model)"
+        },
+        "specification": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number",
+          "description": "Standard quantity or KPI baseline"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "ItemGroup": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseEntity"
+        }
+      ],
+      "type": "object",
+      "description": "§8.3 Item Group (品目グループ) — Groups production items by shared function or product family (series/variant management).",
+      "properties": {
+        "area_id": {
+          "type": "string",
+          "description": "FK → Area.id"
+        },
+        "specification": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      }
+    },
+    "ItemConfiguration": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseEntity"
+        }
+      ],
+      "type": "object",
+      "description": "§8.3 Item Configuration (品目構成) — Defines parent-child BOM structure. Corresponds to Bill of Materials.",
+      "properties": {
+        "parent_item_id": {
+          "type": "string",
+          "description": "FK → ProductionItem.id (parent)"
+        },
+        "child_item_id": {
+          "type": "string",
+          "description": "FK → ProductionItem.id (child component)"
+        },
+        "specification": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of child items per parent"
+        }
+      },
+      "required": [
+        "id",
+        "parent_item_id",
+        "child_item_id"
+      ]
+    },
+    "ItemDocument": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseEntity"
+        }
+      ],
+      "type": "object",
+      "description": "§8.2 Item Document (品目図書) — Technical documentation (drawings, specs, standards) linked to a production item.",
+      "properties": {
+        "production_item_id": {
+          "type": "string",
+          "description": "FK → ProductionItem.id"
+        },
+        "item_group_id": {
+          "type": "string"
+        },
+        "specification": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "file_ref": {
+          "type": "string",
+          "format": "uri",
+          "description": "URI reference to attached file (drawing, spec sheet, etc.)"
+        }
+      },
+      "required": [
+        "id",
+        "production_item_id"
+      ]
+    },
+    "ProductionProcess": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseEntity"
+        }
+      ],
+      "type": "object",
+      "description": "§8.6 Production Process (生産工程) — Core BOP entity. A technically defined production process applicable to an item group. Includes inspection.",
+      "properties": {
+        "item_group_id": {
+          "type": "string",
+          "description": "FK → ItemGroup.id — all items in this group are produced by this process"
+        },
+        "specification": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number",
+          "description": "Capacity or baseline metric for the process"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "ProductionStep": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BaseEntity"
+        }
+      ],
+      "type": "object",
+      "description": "§8.6 Production Step (生産手順) — An instantiation of a ProductionProcess for a specific item, with assigned equipment, line, and personnel. One step maps to one process.",
+      "properties": {
+        "production_process_id": {
+          "type": "string",
+          "description": "FK → ProductionProcess.id"
+        },
+        "equipment_group_id": {
+          "type": "string",
+          "description": "FK → EquipmentGroup.id — actual equipment selected from this group"
+        },
+        "production_line_id": {
+          "type": "string",
+          "description": "FK → ProductionLine.id"
+        },
+        "personnel_group_id": {
+          "type": "string",
+          "description": "FK → PersonnelGroup.id"
+        },
+        "sequence": {
+          "type": "string",
+          "description": "Ordering index within the process"
+        },
+        "specification": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "production_leadtime": {
+          "type": "number",
+          "description": "Required production time (man-hours or machine-hours)"
+        },
+        "days_to_finish": {
+          "type": "number",
+          "description": "Calendar days required, counted backwards from process completion"
+        }
+      },
+      "required": [
+        "id",
+        "production_process_id"
+      ]
+    }
+  }
+}

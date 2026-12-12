@@ -93,6 +93,51 @@ digest mismatch exits `1`. `ODS_DISCOVERY_PORT` and `ODS_FIXTURES_PORT`
 change the host ports (8085, 8086). The database password in the compose file
 is the upstream sample value for a local demo only.
 
+## Demo 2 Stage 1: one organization's BOM/BOP documents (Issue #150)
+
+Demo 2 extends the discover -> retrieve -> query pattern to datasets that
+organizations publish. Stage 1 covers one organization. The data is simulated
+from the public FarmBot Genesis v1.7 documents; it is not shipbuilding data.
+
+```bash
+npm run ods:demo2 -- --dataset org-a-farmbot          # add --json for JSON
+npm run ods:demo2 -- --dataset org-unpublished        # exits 2 (unresolved)
+```
+
+The run (`ods/demo2/lib/run.mjs`):
+
+1. **Find** the dataset in the recorded organization catalog
+   (`ods/demo2/catalog/organizations.json`, no TTL needed). An unknown id or a
+   listed file that does not exist is reported as unresolved (exit `2`).
+2. **Retrieve** the graph (`farmbot/dist/farmbot.seed.json`), the part page
+   paths (`farmbot.part-sources.json`) and the Lean PLM style export
+   (`ods/demo2/datasets/org-a/farmbot.lplm.json`); each must match the
+   SHA-256 the catalog records (exit `1` otherwise).
+3. **Validate** the export in two layers: the demo JSON Schema
+   (`ods/demo2/schema/exchange.schema.json`) checks the envelope and the
+   evidence sidecar (evidence URI, source file and line, change history), and
+   the vendored `lplm-schema.json` `$defs` subset
+   (`ods/demo2/vendor/lplm/`) checks every `ProductionItem`, `ItemGroup`,
+   `ItemConfiguration`, `ItemDocument` and `ProductionProcess` payload. The
+   export must name the same graph and part-source digests.
+4. **Check** the graph with the existing FarmBot document mismatch rules
+   (R1-R9). Every finding keeps its evidence file and line and the executed
+   Cypher. The output is identical to `farmbot/dist/farmbot.findings.json`
+   for the same data. The tool lists where documents disagree; it does not
+   decide which document is correct.
+
+Export mapping: parts become `ProductionItem`s grouped by BOM category;
+`AssemblyChapter` (constructed EBOM grouping) and `PreAssembly` / `Kit` /
+`Bag` / `Carton` (constructed MBOM groupings) become `ProductionItem`s;
+usage lines that resolve to an item become `ItemConfiguration`s with their
+quantity when stated. Assembly chapters and pre-assemblies are document
+structure, not factory routings, so they appear as `ProductionProcess`
+containers and no `ProductionStep` or step order is exported. Regenerate the
+export and catalog digests with `node ods/demo2/scripts/export-lplm.mjs`.
+
+Stage 2 (two organizations joined only through an explicit part-ID mapping
+table) is not part of this stage.
+
 ## Tests
 
 ```bash

@@ -1,0 +1,50 @@
+{
+  "format": "ods-demo2-org-catalog-v1",
+  "description": "Recorded static list of organization datasets for ODS Demo 2. Data is simulated from the public FarmBot Genesis documents.",
+  "datasets": [
+    {
+      "id": "org-a-farmbot",
+      "title": "FarmBot Genesis v1.7 BOM and process documents",
+      "organization": {
+        "id": "org-a",
+        "name": "Organization A (simulated from the public FarmBot Genesis v1.7 documents)"
+      },
+      "distributions": {
+        "export": {
+          "path": "ods/demo2/datasets/org-a/farmbot.lplm.json",
+          "sha256": "9c201517292a6b3e3b3587e0b41cf9c8c2b54a420aaf60f61b1cda7fb21ecb36"
+        },
+        "graph": {
+          "path": "farmbot/dist/farmbot.seed.json",
+          "sha256": "d747ee0c794fc01ea0a3baa578d8c57b64301d04907383e1b85f4eb2fbe0d71f"
+        },
+        "partSources": {
+          "path": "farmbot/dist/farmbot.part-sources.json",
+          "sha256": "9b32b0589eaedc30bec7487399338ce145a29d4128ff19fb045ef760b2c59a2b"
+        }
+      }
+    },
+    {
+      "id": "org-unpublished",
+      "title": "Dataset listed without a retrievable graph",
+      "organization": {
+        "id": "org-x",
+        "name": "Organization X (deliberately unresolvable entry)"
+      },
+      "distributions": {
+        "export": {
+          "path": "ods/demo2/datasets/org-x/missing.lplm.json",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "graph": {
+          "path": "ods/demo2/datasets/org-x/missing.seed.json",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "partSources": {
+          "path": "ods/demo2/datasets/org-x/missing.part-sources.json",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    }
+  ]
+}

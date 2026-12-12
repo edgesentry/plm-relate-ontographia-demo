@@ -1,0 +1,7 @@
+{
+  "repository": "https://github.com/ivi-lplm/doc",
+  "path": "lplm-schema.json",
+  "commit": "779854fd877c6e5637d438df8d23d75e1095ee2b",
+  "sha256": "8f3a37cdf3aff02d5dfd0eb3e68464db5445279104af08560135e77fa517afb1",
+  "schemaVersion": "v1.1-draft"
+}

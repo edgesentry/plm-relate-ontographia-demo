@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ods-demo2-lplm-exchange-v1",
+  "title": "ODS Demo 2 exchange envelope and evidence sidecar",
+  "description": "Demo-defined envelope around Lean PLM style BOM/BOP entity payloads and an evidence sidecar. Entity payloads are checked against this demo's own export profile; the upstream draft schema is only checked at run time (see ods/demo2/upstream/PROVENANCE.md).",
+  "type": "object",
+  "required": [
+    "format",
+    "dataset",
+    "organization",
+    "source",
+    "lplm",
+    "entities",
+    "notExported",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "ods-demo2-lplm-exchange-v1"
+    },
+    "dataset": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "organization": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "graph",
+        "partSources",
+        "upstream"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "graph": {
+          "$ref": "#/$defs/fileRef"
+        },
+        "partSources": {
+          "$ref": "#/$defs/fileRef"
+        },
+        "upstream": {
+          "type": "object",
+          "required": [
+            "repository",
+            "commit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "repository": {
+              "type": "string",
+              "format": "uri"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
+          }
+        }
+      }
+    },
+    "lplm": {
+      "type": "object",
+      "required": [
+        "pin",
+        "schemaVersion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pin": {
+          "type": "object",
+          "required": [
+            "commit",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "schemaVersion": {
+          "const": "v1.1-draft"
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "required": [
+        "ItemConfiguration",
+        "ItemDocument",
+        "ItemGroup",
+        "ProductionItem",
+        "ProductionProcess"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ItemConfiguration": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/itemConfiguration"
+          }
+        },
+        "ItemDocument": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/itemDocument"
+          }
+        },
+        "ItemGroup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/itemGroup"
+          }
+        },
+        "ProductionItem": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/productionItem"
+          }
+        },
+        "ProductionProcess": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/productionProcess"
+          }
+        }
+      }
+    },
+    "notExported": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entity",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fileRef": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "required": [
+        "nodeId",
+        "sourceFile",
+        "line",
+        "evidenceUri"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceFile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "evidenceUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "section": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "entity",
+        "id",
+        "nodeId",
+        "sourceFile",
+        "line",
+        "evidenceUri",
+        "history"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "enum": [
+            "ItemConfiguration",
+            "ItemDocument",
+            "ItemGroup",
+            "ProductionItem",
+            "ProductionProcess"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceFile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "evidenceUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        }
+      }
+    },
+    "productionItem": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "classification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item_group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "itemGroup": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "classification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "itemConfiguration": {
+      "type": "object",
+      "required": [
+        "id",
+        "parent_item_id",
+        "child_item_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "parent_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "child_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "itemDocument": {
+      "type": "object",
+      "required": [
+        "id",
+        "production_item_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "production_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file_ref": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "productionProcess": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "classification",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

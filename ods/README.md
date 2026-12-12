@@ -1,4 +1,4 @@
-# ODS Demo 1 — Stage 1 (offline, Node CLI)
+# ODS Demo 1 — Stage 1 (offline) and Stage 2 (local Discovery Service)
 
 This directory is Demo 1 of the ODS sequence for Issue #149: answering a
 question about a published ODS service with deterministic, validated,
@@ -8,9 +8,9 @@ Model instead of a hand-written ontology file.
 Stage 1 runs fully offline on recorded fixtures: a static catalog of
 services, the public ODS `SDK-for-semantics` Turtle files, a synthetic sample
 graph, and the pinned Ontographia engine. No ODS L2/L3 service, Discovery
-Service, Keycloak, or network access is involved. Stage 2 (optional, not
-built here) would find the service through a locally running Discovery
-Service and must return the same answer.
+Service, Keycloak, or network access is involved. Stage 2 (below) finds the
+same service through a locally running ODS L4 Discovery Service in containers
+and returns the same answer rows and executed Cypher.
 
 ## One command
 
@@ -58,6 +58,41 @@ npm run ods:demo -- --service "http://www.uasl.com/instance#UaslServiceProd" \
   --intent ods/intents/uasl-unknown-term.json            # exits 3, names 'landsAt'
 ```
 
+## Stage 2: discovery through a local ODS L4 Discovery Service
+
+Stage 2 replaces step 1 only. With `--discovery-url`, the CLI asks the
+Discovery Service for the service (JSON-RPC `findDomainApplication` on
+`POST /api/v1/uasl/operations`), reads the registration's JSON-LD
+(`domainAppRdf`), retrieves the instance file (`rdfs:isDefinedBy`) and the
+API file (`dcat:endpointDescription`), takes the `urn:samm:` values of the
+service's `dcterms:conformsTo`, and downloads the single registered
+`dcat:distribution` whose `dcterms:conformsTo` is that URN. Every download
+must be http(s) and match its registered sha256; the Aspect Model must declare
+the URN `a samm:Aspect`. Anything that does not match exactly is reported as
+unresolved. Steps 2–4 are unchanged, so the rows, executed Cypher and model
+digest equal Stage 1; only the reported model source is the URL.
+
+`ods/docker/compose.yaml` runs, on Mac or Linux with Docker:
+`open-dataspaces/L4-discovery-service` (`discovery-service/uasl`, built from
+commit `69c8600f5089d7b4ce6d83489d538acea8d0c92e`) with its MySQL database, a
+read-only server for `ods/fixtures/*.ttl` (`ods/docker/serve-fixtures.mjs`),
+and a one-shot `seed` job (`ods/docker/seed.mjs`) that registers every
+static-catalog service. Ports bind to `127.0.0.1` only.
+
+```bash
+docker compose -f ods/docker/compose.yaml up -d --build
+docker compose -f ods/docker/compose.yaml logs seed     # "seeded 3 services ..."
+npm run ods:demo -- --discovery-url http://localhost:8085 \
+  --service "http://www.uasl.com/instance#UaslServiceProd" \
+  --intent ods/intents/uasl-landing-ports.json          # same rows as Stage 1
+docker compose -f ods/docker/compose.yaml down -v
+```
+
+Exit codes are the same; an unreachable Discovery Service, an HTTP error or a
+digest mismatch exits `1`. `ODS_DISCOVERY_PORT` and `ODS_FIXTURES_PORT`
+change the host ports (8085, 8086). The database password in the compose file
+is the upstream sample value for a local demo only.
+
 ## Tests
 
 ```bash
@@ -69,7 +104,11 @@ pinned services, the deliberately unresolvable entry, unknown ids, ambiguous
 declarations), Aspect Model loading through the vendored engine (class lists
 for both models, the no-Aspect/Entity error, the digest check), the valid
 and rejected Intents end to end, the CLI exit codes, and the sample-graph
-sidecar and deterministic rebuild.
+sidecar and deterministic rebuild. Stage 2 tests (`ods/test/discovery.test.mjs`)
+seed a local mock of the Discovery Service HTTP contract
+(`ods/test/mock-discovery.mjs`) with the real seed script and require the
+Stage 1 rows, Cypher and digests, plus the unresolved, rejected, unreachable,
+HTTP-error, digest-mismatch and compose-file cases.
 
 ## Layout
 

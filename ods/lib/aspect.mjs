@@ -87,10 +87,35 @@ export function loadAspectModel(engine, path) {
     throw new Error(`Aspect Model file not found: ${displayPath(absolutePath)}`);
   }
 
-  const bytes = readFileSync(absolutePath);
-  const text = bytes.toString('utf8');
+  const loaded = loadAspectModelBytes(engine, readFileSync(absolutePath), {
+    path: displayPath(absolutePath),
+    hint: basename(absolutePath),
+  });
+  return loaded;
+}
+
+/**
+ * Load Aspect Model bytes that did not come from a pinned file (for example a
+ * Stage 2 download) with the same digest and empty-ontology guard.
+ *
+ * @param {object} engine A loaded Ontographia engine, as for `loadAspectModel`.
+ * @param {Uint8Array} bytes The Aspect Model Turtle bytes.
+ * @param {{ path: string, hint: string }} source `path` is reported as the
+ *   source (a repo-relative path or a URL); `hint` is the file name passed to
+ *   `buildCypher`.
+ * @returns {{ path: string, sha256: string, text: string, hint: string, classes: string[] }}
+ * @throws {Error} When the bytes load as an empty ontology.
+ */
+export function loadAspectModelBytes(engine, bytes, source) {
+  if (typeof engine?.buildCypher !== 'function') {
+    throw new Error('loadAspectModelBytes requires an Ontographia engine');
+  }
+  const { path, hint } = source ?? {};
+  if (typeof path !== 'string' || path === '' || typeof hint !== 'string' || hint === '') {
+    throw new Error('loadAspectModelBytes requires a source path and hint');
+  }
+  const text = Buffer.from(bytes).toString('utf8');
   const sha256 = createHash('sha256').update(bytes).digest('hex');
-  const hint = basename(absolutePath);
 
   const classes = [];
   for (const className of declaredClasses(text)) {
@@ -105,12 +130,12 @@ export function loadAspectModel(engine, path) {
     }
   }
   if (classes.length === 0) {
-    throw new Error(`Aspect Model loaded as an empty ontology: ${displayPath(absolutePath)}`);
+    throw new Error(`Aspect Model loaded as an empty ontology: ${path}`);
   }
   classes.sort();
 
   return {
-    path: displayPath(absolutePath),
+    path,
     sha256,
     text,
     hint,

@@ -1,0 +1,83 @@
+# ODS Demo 1 Stage 2: a local ODS L4 Discovery Service in containers.
+#
+#   docker compose -f ods/docker/compose.yaml up -d --build
+#
+# - mysql:    the database the upstream service uses (same image and settings
+#             as its own docker-compose.yml; local demo credentials only).
+# - uasl:     open-dataspaces/L4-discovery-service, discovery-service/uasl,
+#             built from the pinned upstream commit below.
+# - fixtures: read-only HTTP server for ods/fixtures/*.ttl.
+# - seed:     one-shot job registering the static-catalog services (exits 0).
+#
+# Ports bind to 127.0.0.1 only. See ods/README.md for the demo commands.
+name: ods-demo1-stage2
+
+services:
+  mysql:
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: uasl_discovery
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  uasl:
+    build:
+      context: https://github.com/open-dataspaces/L4-discovery-service.git#69c8600f5089d7b4ce6d83489d538acea8d0c92e
+      dockerfile: discovery-service/uasl/Dockerfile
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: uasl_discovery
+      DB_USER: root
+      DB_PASSWORD: password
+      PORT: 8085
+      LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:${ODS_DISCOVERY_PORT:-8085}:8085"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8085/api/v1/uasl"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  fixtures:
+    image: node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+    working_dir: /repo
+    volumes:
+      - ../:/repo/ods:ro
+    command: ["node", "ods/docker/serve-fixtures.mjs", "--port", "8086", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:${ODS_FIXTURES_PORT:-8086}:8086"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8086/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  seed:
+    image: node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498
+    working_dir: /repo
+    volumes:
+      - ../:/repo/ods:ro
+    command:
+      - node
+      - ods/docker/seed.mjs
+      - --discovery-url
+      - http://uasl:8085
+      - --fixtures-base-url
+      - http://localhost:${ODS_FIXTURES_PORT:-8086}/fixtures/
+    depends_on:
+      uasl:
+        condition: service_healthy
+      fixtures:
+        condition: service_healthy
+    restart: "no"

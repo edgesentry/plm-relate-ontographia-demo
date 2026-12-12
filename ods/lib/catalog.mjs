@@ -40,6 +40,52 @@ export function loadCatalog(path = CATALOG_PATH) {
 }
 
 /**
+ * The expanded IRIs of every subject a Turtle document declares
+ * `a samm:Aspect`.
+ *
+ * @param {string} text Aspect Model Turtle text.
+ * @returns {string[]} Declaration order.
+ */
+export function declaredAspectUrns(text) {
+  const prefixes = parsePrefixes(text);
+  const aspectUrns = [];
+  for (const statement of parseDocument(text)) {
+    const types = statement.types.map((token) => expandTerm(token, prefixes));
+    if (types.includes(SAMM_ASPECT_TYPE) && statement.subjectIri) {
+      aspectUrns.push(statement.subjectIri);
+    }
+  }
+  return aspectUrns;
+}
+
+/**
+ * The expanded `dcterms:conformsTo` values an instance document states for
+ * one service subject.
+ *
+ * @param {string} text Instance Turtle text.
+ * @param {string} serviceId The service instance IRI.
+ * @returns {{ described: boolean, conformsTo: string[] }} `described` is
+ *   false when the document has no statement about `serviceId`.
+ */
+export function serviceConformsTo(text, serviceId) {
+  const prefixes = parsePrefixes(text);
+  const statements = parseDocument(text).filter(
+    (statement) => statement.subjectIri === serviceId,
+  );
+  const conformsTo = new Set();
+  for (const statement of statements) {
+    for (const [predicate, objects] of statement.objectsByPredicate) {
+      if (expandTerm(predicate, prefixes) !== CONFORMS_TO) continue;
+      for (const token of objects) {
+        const iri = expandTerm(token, prefixes);
+        if (iri !== null) conformsTo.add(iri);
+      }
+    }
+  }
+  return { described: statements.length > 0, conformsTo: [...conformsTo] };
+}
+
+/**
  * Every pinned `*_AspectModel.ttl` under `fixturesRoot`, with the aspect URNs
  * it declares. Files under a top-level `test` directory are test fixtures,
  * not pinned Aspect Models, and are skipped.
@@ -59,15 +105,7 @@ export function findPinnedAspectModels(fixturesRoot) {
         continue;
       }
       if (!entry.name.endsWith('_AspectModel.ttl')) continue;
-      const text = readFileSync(entryPath, 'utf8');
-      const prefixes = parsePrefixes(text);
-      const aspectUrns = [];
-      for (const statement of parseDocument(text)) {
-        const types = statement.types.map((token) => expandTerm(token, prefixes));
-        if (types.includes(SAMM_ASPECT_TYPE) && statement.subjectIri) {
-          aspectUrns.push(statement.subjectIri);
-        }
-      }
+      const aspectUrns = declaredAspectUrns(readFileSync(entryPath, 'utf8'));
       models.push({ path: entryPath, aspectUrns });
     }
   };
@@ -130,12 +168,8 @@ export function resolveService(catalog, serviceId, fixturesRoot = FIXTURES_ROOT)
     };
   }
 
-  const text = readFileSync(instancePath, 'utf8');
-  const prefixes = parsePrefixes(text);
-  const serviceStatements = parseDocument(text).filter(
-    (statement) => statement.subjectIri === serviceId,
-  );
-  if (serviceStatements.length === 0) {
+  const described = serviceConformsTo(readFileSync(instancePath, 'utf8'), serviceId);
+  if (!described.described) {
     return {
       status: 'unresolved',
       serviceId,
@@ -143,16 +177,7 @@ export function resolveService(catalog, serviceId, fixturesRoot = FIXTURES_ROOT)
     };
   }
 
-  const aspectUrns = new Set();
-  for (const statement of serviceStatements) {
-    for (const [predicate, objects] of statement.objectsByPredicate) {
-      if (expandTerm(predicate, prefixes) !== CONFORMS_TO) continue;
-      for (const token of objects) {
-        const iri = expandTerm(token, prefixes);
-        if (iri !== null && iri.startsWith('urn:samm:')) aspectUrns.add(iri);
-      }
-    }
-  }
+  const aspectUrns = new Set(described.conformsTo.filter((iri) => iri.startsWith('urn:samm:')));
   if (aspectUrns.size === 0) {
     return {
       status: 'unresolved',

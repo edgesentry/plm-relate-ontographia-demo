@@ -14,8 +14,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadAspectModel } from './aspect.mjs';
+import { loadAspectModel, loadAspectModelBytes } from './aspect.mjs';
 import { loadCatalog, resolveService } from './catalog.mjs';
+import { resolveServiceViaDiscovery } from './discovery.mjs';
 import { loadRelate, loadVendoredOntographia } from './engine.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -144,8 +145,13 @@ function canonicalRow(row) {
  *   intentPath: string,
  *   root?: string,
  *   graphPath?: string,
+ *   discoveryUrl?: string,
  * }} options `intentPath` is repo-relative or absolute. `graphPath` overrides
  *   the per-aspect pinned sample graph (repo-relative or absolute).
+ *   `discoveryUrl` switches step 1 to Stage 2: the service is found through
+ *   that ODS L4 Discovery Service and the Aspect Model is retrieved through
+ *   the registered connection metadata (`ods/lib/discovery.mjs`); every later
+ *   step is the same, and `aspectModelPath` is then the retrieved URL.
  * @returns {Promise<object>} One of:
  *   - `{ status: 'ok', serviceId, aspectUrn, aspectModelPath, aspectModelSha256,
  *      classes, intentPath, executedCypher, params, columns, rows, graphPath,
@@ -162,6 +168,7 @@ export async function runDemo(options) {
     intentPath,
     root = REPO_ROOT,
     graphPath = null,
+    discoveryUrl = null,
   } = options ?? {};
   if (typeof serviceId !== 'string' || serviceId === '') {
     throw new Error('runDemo requires a serviceId');
@@ -170,19 +177,30 @@ export async function runDemo(options) {
     throw new Error('runDemo requires an intentPath');
   }
 
-  // 1. Catalog resolve: which Aspect Model declares this service's vocabulary?
-  const catalog = loadCatalog(join(root, CATALOG_RELPATH));
-  const resolution = resolveService(catalog, serviceId, join(root, 'ods', 'fixtures'));
+  // 1. Resolve: which Aspect Model declares this service's vocabulary?
+  //    Stage 1 reads the recorded static catalog; Stage 2 asks a Discovery
+  //    Service and follows the registered connection metadata.
+  const resolution = discoveryUrl
+    ? await resolveServiceViaDiscovery(discoveryUrl, serviceId)
+    : resolveService(loadCatalog(join(root, CATALOG_RELPATH)), serviceId, join(root, 'ods', 'fixtures'));
   if (resolution.status === 'unresolved') {
     return { status: 'unresolved', serviceId, reason: resolution.reason };
   }
 
   // 2. Aspect Model load, through the vendored SAMM-capable engine.
   const engine = await loadVendoredOntographia(root);
-  const aspectModelPath = isAbsolute(resolution.aspectModelPath)
-    ? resolution.aspectModelPath
-    : join(root, resolution.aspectModelPath);
-  const aspect = loadAspectModel(engine, aspectModelPath);
+  let aspect;
+  if (discoveryUrl) {
+    aspect = loadAspectModelBytes(engine, resolution.bytes, {
+      path: resolution.aspectModelUrl,
+      hint: decodeURIComponent(new URL(resolution.aspectModelUrl).pathname.split('/').pop() ?? ''),
+    });
+  } else {
+    const aspectModelPath = isAbsolute(resolution.aspectModelPath)
+      ? resolution.aspectModelPath
+      : join(root, resolution.aspectModelPath);
+    aspect = loadAspectModel(engine, aspectModelPath);
+  }
 
   const resolvedIntentPath = isAbsolute(intentPath) ? intentPath : join(root, intentPath);
   const intentRelPath = (() => {
@@ -258,5 +276,8 @@ export async function runDemo(options) {
         ? graphFromRoot.split('\\').join('/')
         : sample.path,
     graphSha256: sample.sha256,
+    ...(discoveryUrl
+      ? { discovery: { url: discoveryUrl, instanceUrl: resolution.instanceUrl, apiUrl: resolution.apiUrl } }
+      : {}),
   };
 }

@@ -68,7 +68,7 @@ function displayPath(path) {
  *
  * @param {{ abiVersion: number, buildCypher: (ontology: string, intent: object,
  *   options?: { dialect?: string, ontologyPathHint?: string }) => { query: string, params: object } }} engine
- *   A loaded Ontographia engine (the vendored SAMM-capable build).
+ *   A loaded Ontographia engine (the published SAMM-capable build).
  * @param {string} path Repo-relative (or absolute) `*_AspectModel.ttl` path.
  * @returns {{ path: string, sha256: string, text: string, hint: string, classes: string[] }}
  *   `path` is repo-relative, `sha256` is the file digest, `hint` is the file

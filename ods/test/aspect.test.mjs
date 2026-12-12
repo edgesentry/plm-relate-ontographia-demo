@@ -1,16 +1,15 @@
-// Aspect Model loading through the vendored SAMM-capable WASM: both pinned
-// models yield their classes, a SAMM file with no Aspect/Entity is an error,
-// and the vendored-module digest is verified before use.
+// Aspect Model loading through the published SAMM-capable WASM in
+// node_modules: both pinned models yield their classes, and a SAMM file with
+// no Aspect/Entity is an error.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { loadAspectModel } from '../lib/aspect.mjs';
 import {
-  ONTOGRAPHIA_WASM_SHA256,
-  loadVendoredOntographia,
-  verifyVendoredOntographia,
+  ONTOGRAPHIA_WASM_RELPATH,
+  loadOntographiaEngine,
 } from '../lib/engine.mjs';
 import {
   PORT_DISCOVERY_ASPECT_MODEL,
@@ -19,29 +18,21 @@ import {
   sha256File,
 } from './helpers.mjs';
 
-const engine = await loadVendoredOntographia();
+const engine = await loadOntographiaEngine();
 
-test('the vendored Ontographia module matches its pinned digest and ABI', async () => {
-  assert.equal(verifyVendoredOntographia(ROOT), ONTOGRAPHIA_WASM_SHA256);
-  // The digest must also be the one the vendored provenance note records.
-  const provenance = readFileSync(
-    join(ROOT, 'ods/vendor/ontographia-wasm/PROVENANCE.md'),
-    'utf8',
+test('the engine loads published @edgesentry/ontographia-wasm from node_modules', () => {
+  assert.equal(
+    ONTOGRAPHIA_WASM_RELPATH,
+    'node_modules/@edgesentry/ontographia-wasm/ontographia_wasm.wasm',
   );
-  assert.ok(provenance.includes(ONTOGRAPHIA_WASM_SHA256));
+  assert.ok(!ONTOGRAPHIA_WASM_RELPATH.includes('ods/vendor/ontographia-wasm'));
+  assert.equal(existsSync(join(ROOT, ONTOGRAPHIA_WASM_RELPATH)), true);
+  assert.equal(existsSync(join(ROOT, 'ods/vendor/ontographia-wasm')), false);
+  const pkg = JSON.parse(
+    readFileSync(join(ROOT, 'node_modules/@edgesentry/ontographia-wasm/package.json'), 'utf8'),
+  );
+  assert.equal(pkg.name, '@edgesentry/ontographia-wasm');
   assert.equal(engine.abiVersion, 1);
-});
-
-test('the vendored-wasm digest check fails on a wrong digest', async () => {
-  const wrongDigest = '0'.repeat(64);
-  await assert.rejects(
-    () => loadVendoredOntographia(ROOT, wrongDigest),
-    /vendored Ontographia WASM digest mismatch/,
-  );
-  assert.throws(
-    () => verifyVendoredOntographia(ROOT, wrongDigest),
-    /vendored Ontographia WASM digest mismatch/,
-  );
 });
 
 test('the UASL Aspect Model loads with its full class list', () => {

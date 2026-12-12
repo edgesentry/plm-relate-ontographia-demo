@@ -12,7 +12,7 @@
       "distributions": {
         "export": {
           "path": "ods/demo2/datasets/org-a/farmbot.lplm.json",
-          "sha256": "9c201517292a6b3e3b3587e0b41cf9c8c2b54a420aaf60f61b1cda7fb21ecb36"
+          "sha256": "e07a6fc93d06291f5884088fbecb917ec306f418070766682390b4bff94e440e"
         },
         "graph": {
           "path": "farmbot/dist/farmbot.seed.json",

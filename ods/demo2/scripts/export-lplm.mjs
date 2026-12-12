@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { canonicalJson } from '../../../src/farmbot/agent/canonical.mjs';
+import { canonicalize } from '../../../src/farmbot/agent/canonical.mjs';
 import { buildExport } from '../lib/lplm-export.mjs';
 import { ORG_CATALOG_PATH, REPO_ROOT, sha256 } from '../lib/run.mjs';
 
@@ -51,7 +51,9 @@ export function buildOrgAExport() {
     lplmDefinitions: { path: ORG_A.lplmDefinitions, sha256: sha256(definitions) },
     upstreamCommit: genesisPin(),
   });
-  const text = canonicalJson(envelope);
+  // Compact, key-sorted JSON on one line keeps the committed file small and
+  // byte-stable.
+  const text = `${JSON.stringify(canonicalize(envelope))}\n`;
   const catalog = JSON.parse(readFileSync(ORG_CATALOG_PATH, 'utf8'));
   const entry = catalog.datasets.find((item) => item.id === ORG_A.dataset);
   entry.distributions = {

@@ -55,7 +55,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Offline: committed ODS fixtures, sample graph and pinned SAMM-capable WASM only.
+      # Offline: committed ODS fixtures, sample graph and npm-pinned @edgesentry/ontographia-wasm only.
       - run: npm run test:ods
   farmbot-smoke:
     runs-on: ubuntu-latest

@@ -181,8 +181,8 @@ npm run test:ods
 
 The suite runs offline on the committed fixtures: catalog resolution (both
 pinned services, the deliberately unresolvable entry, unknown ids, ambiguous
-declarations), Aspect Model loading through the vendored engine (class lists
-for both models, the no-Aspect/Entity error, the digest check), the valid
+declarations), Aspect Model loading through the published `@edgesentry/ontographia-wasm`
+engine (class lists for both models, the no-Aspect/Entity error), the valid
 and rejected Intents end to end, the CLI exit codes, and the sample-graph
 sidecar and deterministic rebuild. Stage 2 tests (`ods/test/discovery.test.mjs`)
 seed a local mock of the Discovery Service HTTP contract
@@ -195,7 +195,7 @@ HTTP-error, digest-mismatch and compose-file cases.
 - `ods/catalog/static-catalog.json` — the recorded static catalog.
 - `ods/lib/catalog.mjs` — service resolution; `ods/lib/aspect.mjs` — Aspect
   Model loading with the empty-ontology guard; `ods/lib/run.mjs` — the shared
-  pipeline; `ods/lib/engine.mjs` — engine loading with digest verification;
+  pipeline; `ods/lib/engine.mjs` — engine loading from `node_modules`;
   `ods/lib/turtle.mjs` — the minimal Turtle reader these fixtures need.
 - `ods/intents/` — the preset Intent JSON files.
 - `ods/graph/` — the synthetic sample graph and its SHA-256 sidecar,
@@ -204,11 +204,6 @@ HTTP-error, digest-mismatch and compose-file cases.
 - `ods/fixtures/sdk-for-semantics/` — public ODS fixtures, byte-for-byte;
   see `ods/fixtures/sdk-for-semantics/PROVENANCE.md` (upstream repository,
   commit, per-file digests, MIT license).
-- `ods/vendor/ontographia-wasm/` — the pinned SAMM-capable Ontographia WASM
-  build used until a released `@edgesentry/ontographia-wasm` includes the
-  SAMM adapter; see `ods/vendor/ontographia-wasm/PROVENANCE.md` (source
-  commit, toolchain, digest, Apache-2.0). `ods/lib/engine.mjs` verifies the
-  digest before every use.
 - `ods/fixtures/test/` — small fixtures written for this repository (the
   deliberately unresolvable service and a SAMM file with no Aspect/Entity).
 

@@ -14,7 +14,7 @@ import { promisify } from 'node:util';
 import { parse } from 'yaml';
 import { loadAspectModelBytes } from '../lib/aspect.mjs';
 import { buildDomainApplication, L4_DISCOVERY_COMMIT } from '../lib/discovery.mjs';
-import { loadVendoredOntographia } from '../lib/engine.mjs';
+import { loadOntographiaEngine } from '../lib/engine.mjs';
 import { runDemo } from '../lib/run.mjs';
 import { createFixtureServer } from '../docker/serve-fixtures.mjs';
 import { startMockDiscovery } from './mock-discovery.mjs';
@@ -176,7 +176,7 @@ test('an Aspect Model digest mismatch is an operational error', async (t) => {
 });
 
 test('retrieved bytes that load as an empty ontology are an error', async () => {
-  const engine = await loadVendoredOntographia(ROOT);
+  const engine = await loadOntographiaEngine(ROOT);
   const bytes = readFileSync(join(ROOT, 'ods', 'fixtures', 'test', 'Empty_AspectModel.ttl'));
   assert.throws(
     () => loadAspectModelBytes(engine, bytes, { path: 'http://127.0.0.1/x/Empty_AspectModel.ttl', hint: 'Empty_AspectModel.ttl' }),

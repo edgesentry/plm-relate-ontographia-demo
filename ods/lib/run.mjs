@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { loadAspectModel, loadAspectModelBytes } from './aspect.mjs';
 import { loadCatalog, resolveService } from './catalog.mjs';
 import { resolveServiceViaDiscovery } from './discovery.mjs';
-import { loadRelate, loadVendoredOntographia } from './engine.mjs';
+import { loadOntographiaEngine, loadRelate } from './engine.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..', '..');
@@ -187,8 +187,8 @@ export async function runDemo(options) {
     return { status: 'unresolved', serviceId, reason: resolution.reason };
   }
 
-  // 2. Aspect Model load, through the vendored SAMM-capable engine.
-  const engine = await loadVendoredOntographia(root);
+  // 2. Aspect Model load, through the published SAMM-capable engine.
+  const engine = await loadOntographiaEngine(root);
   let aspect;
   if (discoveryUrl) {
     aspect = loadAspectModelBytes(engine, resolution.bytes, {

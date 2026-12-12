@@ -24,9 +24,27 @@ export class UpstreamError extends Error {}
 
 /** Raw GitHub URL of the pinned file. */
 export function pinnedSchemaUrl(pin = UPSTREAM_PIN) {
-  const match = /^https:\/\/github\.com\/([^/]+\/[^/]+)$/.exec(pin.repository);
+  const match = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/.exec(pin.repository);
   if (!match) throw new UpstreamError('the pin names no GitHub repository: ' + pin.repository);
+  if (!/^[0-9a-f]{40}$/.test(pin.commit)) throw new UpstreamError('the pin has no 40-hex commit: ' + pin.commit);
+  if (!/^[A-Za-z0-9_.-]+$/.test(pin.path) || pin.path.startsWith('.')) {
+    throw new UpstreamError('the pin path is not a plain file name: ' + pin.path);
+  }
   return 'https://raw.githubusercontent.com/' + match[1] + '/' + pin.commit + '/' + pin.path;
+}
+
+/** Read a response body, stopping as soon as it exceeds MAX_BYTES. */
+async function readLimited(response) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of response.body ?? []) {
+    total += chunk.length;
+    if (total > MAX_BYTES) {
+      throw new UpstreamError('upstream schema is larger than ' + MAX_BYTES + ' bytes');
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 }
 
 /**
@@ -47,12 +65,11 @@ export async function fetchUpstreamSchema(options = {}) {
     if (response.status !== 200) {
       throw new UpstreamError('upstream schema fetch failed: HTTP ' + response.status + ' from ' + url);
     }
-    bytes = Buffer.from(await response.arrayBuffer());
+    bytes = await readLimited(response);
   } catch (error) {
     if (error instanceof UpstreamError) throw error;
     throw new UpstreamError('upstream schema fetch failed: ' + url + ': ' + (error.cause?.code ?? error.message));
   }
-  if (bytes.length > MAX_BYTES) throw new UpstreamError('upstream schema is larger than ' + MAX_BYTES + ' bytes');
   const actual = createHash('sha256').update(bytes).digest('hex');
   if (actual !== expected) {
     throw new UpstreamError('digest mismatch: the upstream schema is sha256 ' + actual + ', the pin records ' + expected);
@@ -63,8 +80,9 @@ export async function fetchUpstreamSchema(options = {}) {
   } catch {
     throw new UpstreamError('the upstream schema is not valid JSON');
   }
-  if (definitions === null || typeof definitions !== 'object' || typeof definitions.$defs !== 'object') {
-    throw new UpstreamError('the upstream schema has no $defs');
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  if (!isObject(definitions) || !isObject(definitions.$defs)) {
+    throw new UpstreamError('the upstream schema has no $defs object');
   }
   return { definitions, sha256: actual, url };
 }

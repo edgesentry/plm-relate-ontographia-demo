@@ -260,7 +260,8 @@ test('run-time upstream check: matching digest and valid entities pass', async (
   const fetched = await fetchUpstreamSchema(upstreamOptions(base, body));
   assert.equal(fetched.sha256, sha256(body));
   const result = await runStage1({ datasetId: ORG_A.dataset, verifyUpstream: upstreamOptions(base, body) });
-  assert.deepEqual(result.export.upstreamSchema, { commit: UPSTREAM_PIN.commit, sha256: sha256(body) });
+  assert.deepEqual(result.export.upstreamSchema,
+    { commit: UPSTREAM_PIN.commit, sha256: sha256(body), url: base + '/schema.json' });
   assert.equal(result.findings.findings.length, JSON.parse(read('farmbot/dist/farmbot.findings.json')).findings.length);
   const offline = await runStage1({ datasetId: ORG_A.dataset });
   assert.equal(offline.export.upstreamSchema, null);
@@ -287,7 +288,18 @@ test('run-time upstream check fails closed on a non-200 status, a dead server an
   const notJson = 'not json';
   const other = await serve({ '/x': [200, notJson], '/y': [200, '{}'] });
   await assert.rejects(fetchUpstreamSchema(upstreamOptions(other, notJson, '/x')), /not valid JSON/);
-  await assert.rejects(fetchUpstreamSchema(upstreamOptions(other, '{}', '/y')), /no \$defs/);
+  await assert.rejects(fetchUpstreamSchema(upstreamOptions(other, '{}', '/y')), /no \$defs object/);
+  for (const text of ['{"$defs":null}', '{"$defs":[]}']) {
+    const bad = await serve({ '/z': [200, text] });
+    await assert.rejects(fetchUpstreamSchema(upstreamOptions(bad, text, '/z')), /no \$defs object/);
+  }
+  const huge = 'x'.repeat(5 * 1024 * 1024 + 1);
+  const big = await serve({ '/big': [200, huge] });
+  await assert.rejects(fetchUpstreamSchema(upstreamOptions(big, huge, '/big')), /larger than/);
+  for (const pin of [{ ...UPSTREAM_PIN, commit: '../main' }, { ...UPSTREAM_PIN, path: '../x.json' },
+    { ...UPSTREAM_PIN, repository: 'https://example.org/a/b' }]) {
+    assert.throws(() => pinnedSchemaUrl(pin), UpstreamError);
+  }
 });
 
 test('run-time upstream check fails closed when an entity violates the fetched definitions', async () => {

@@ -195,7 +195,7 @@ export async function runStage1(options) {
     if (upstreamErrors.length > 0) {
       throw new InvalidExportError('an entity fails the upstream lplm-schema.json definitions', upstreamErrors);
     }
-    upstreamSchema = { commit: UPSTREAM_PIN.commit, sha256: fetched.sha256 };
+    upstreamSchema = { commit: UPSTREAM_PIN.commit, sha256: fetched.sha256, url: fetched.url };
   }
   for (const kind of ['graph', 'partSources']) {
     if (envelope.source[kind].sha256 !== files[kind].sha256) {

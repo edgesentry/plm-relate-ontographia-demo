@@ -64,7 +64,7 @@ function printReport(result) {
   console.log(`lean plm:      ${result.export.path} sha256:${result.export.sha256}`);
   console.log('  validated:   demo schema (envelope, entities, evidence sidecar); references and evidence coverage');
   console.log(result.export.upstreamSchema
-    ? `  upstream:    entities match the fetched lplm-schema.json (commit ${result.export.upstreamSchema.commit}, sha256:${result.export.upstreamSchema.sha256})`
+    ? `  upstream:    entities match the fetched lplm-schema.json (commit ${result.export.upstreamSchema.commit}, sha256:${result.export.upstreamSchema.sha256}, fetched from ${result.export.upstreamSchema.url})`
     : '  upstream:    not checked (offline; add --verify-upstream-schema)');
   console.log(`  entities:    ${counts.join(', ')}; evidence ${result.export.evidenceCount}`);
   console.log(`  not exported: ${result.export.notExported.join(', ')}`);

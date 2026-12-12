@@ -14,6 +14,7 @@
     "test:ods": "node --test 'ods/test/*.test.mjs'",
     "ods:demo": "node ods/scripts/ods-demo.mjs",
     "ods:demo2": "node ods/demo2/scripts/ods-demo2.mjs",
+    "ods:demo2:stage2": "node ods/demo2/scripts/ods-demo2-stage2.mjs",
     "ods:seed": "node ods/docker/seed.mjs",
     "ods:fixtures": "node ods/docker/serve-fixtures.mjs",
     "test:worker": "node --experimental-strip-types --test 'worker/test/*.test.mjs'",

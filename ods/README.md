@@ -101,6 +101,7 @@ from the public FarmBot Genesis v1.7 documents; it is not shipbuilding data.
 
 ```bash
 npm run ods:demo2 -- --dataset org-a-farmbot          # add --json for JSON
+npm run ods:demo2 -- --dataset org-a-farmbot --verify-upstream-schema   # needs network
 npm run ods:demo2 -- --dataset org-unpublished        # exits 2 (unresolved)
 ```
 
@@ -113,13 +114,16 @@ The run (`ods/demo2/lib/run.mjs`):
    paths (`farmbot.part-sources.json`) and the Lean PLM style export
    (`ods/demo2/datasets/org-a/farmbot.lplm.json`); each must match the
    SHA-256 the catalog records (exit `1` otherwise).
-3. **Validate** the export in two layers: the demo JSON Schema
-   (`ods/demo2/schema/exchange.schema.json`) checks the envelope and the
-   evidence sidecar (evidence URI, source file and line, change history), and
-   the vendored `lplm-schema.json` `$defs` subset
-   (`ods/demo2/vendor/lplm/`) checks every `ProductionItem`, `ItemGroup`,
-   `ItemConfiguration`, `ItemDocument` and `ProductionProcess` payload. The
-   export must name the same graph and part-source digests.
+3. **Validate** the export offline with the demo's own JSON Schema
+   (`ods/demo2/schema/exchange.schema.json`): the envelope, each entity
+   payload and the evidence sidecar (evidence URI, source file and line,
+   change history), plus references and evidence coverage. The export must
+   name the same graph and part-source digests. The upstream Lean PLM draft
+   schema is not stored in this repository. `--verify-upstream-schema` fetches
+   it at run time from the pinned commit, checks its SHA-256 against
+   `ods/demo2/upstream/lplm-pin.json` and validates every entity against it;
+   a failed fetch, a digest mismatch or a violation exits `1`
+   (`ods/demo2/upstream/PROVENANCE.md`).
 4. **Check** the graph with the existing FarmBot document mismatch rules
    (R1-R9). Every finding keeps its evidence file and line and the executed
    Cypher. The output is identical to `farmbot/dist/farmbot.findings.json`

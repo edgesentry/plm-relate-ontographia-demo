@@ -1,8 +1,8 @@
 // A small JSON Schema checker for the keywords the Demo 2 schemas use.
 //
-// It covers the demo exchange schema (ods/demo2/schema/) and the vendored
-// Lean PLM entity definitions (ods/demo2/vendor/lplm/). Any keyword it does
-// not implement throws, so a schema change can never be skipped silently.
+// It covers the demo exchange schema (ods/demo2/schema/) and the upstream
+// Lean PLM definitions fetched at run time (lib/upstream.mjs). Any keyword it
+// does not implement throws, so a schema change can never be skipped silently.
 
 const ANNOTATIONS = new Set([
   '$schema', '$id', '$comment', '$defs', 'title', 'description', 'examples', 'default',
@@ -145,15 +145,19 @@ function assertSupported(schema, path) {
  *
  * @param {object | boolean} schema
  * @param {unknown} value
- * @param {{ root?: object, path?: string }} [options] `root` holds the
- *   `$defs` that `$ref` points into; defaults to `schema`.
+ * @param {{ root?: object, path?: string, checkAll?: boolean }} [options] `root`
+ *   holds the `$defs` that `$ref` points into; defaults to `schema`. By
+ *   default every keyword in `root` is checked, visited or not; `checkAll:
+ *   false` checks only the schemas the value reaches.
  * @returns {string[]} One message per violation; empty when the value passes.
  */
 export function schemaErrors(schema, value, options = {}) {
   const errors = [];
   const root = options.root ?? schema;
-  assertSupported(root, '#');
-  if (root !== schema) assertSupported(schema, '$');
+  if (options.checkAll !== false) {
+    assertSupported(root, '#');
+    if (root !== schema) assertSupported(schema, '$');
+  }
   check(schema, value, root, options.path ?? '$', errors);
   return errors;
 }

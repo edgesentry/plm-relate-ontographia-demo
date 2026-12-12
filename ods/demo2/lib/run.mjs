@@ -2,9 +2,10 @@
 //
 // Pipeline: recorded organization catalog -> resolve one dataset entry ->
 // retrieve its graph, part page paths and Lean PLM export (each checked
-// against the SHA-256 the catalog records) -> validate the export (demo
-// envelope schema, then each entity against the vendored lplm-schema.json
-// $defs subset) -> require the export to name the same graph digest -> run
+// against the SHA-256 the catalog records) -> validate the export (the demo's
+// own schema, then references and evidence; with verifyUpstream also every
+// entity against the pinned upstream schema fetched at run time) -> require
+// the export to name the same graph digest -> run
 // the existing FarmBot document mismatch checks on that graph. Findings keep
 // their evidence file and line and the executed Cypher; the tool reports
 // where documents disagree and does not decide which one is correct.
@@ -22,6 +23,7 @@ import { collectFindings } from '../../../src/farmbot/agent/index.mjs';
 import { parseRelationshipEndpoints } from '../../../src/farmbot/ontology-relationships.mjs';
 import { buildSeedStatements, loadSeed } from '../../../src/farmbot/seed-load.mjs';
 import { schemaErrors } from './schema-check.mjs';
+import { fetchUpstreamSchema, UPSTREAM_PIN, upstreamEntityErrors } from './upstream.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(HERE, '..', '..', '..');
@@ -32,8 +34,6 @@ const CHECKS_DIR = join(REPO_ROOT, 'farmbot/checks');
 const ONTOGRAPHIA_WASM = join(REPO_ROOT, 'node_modules/@edgesentry/ontographia-wasm/ontographia_wasm.wasm');
 const RELATE_WASM = join(REPO_ROOT, 'node_modules/@relate/relate-wasm/relate_bg.wasm');
 const SEED_FORMAT = 'farmbot-graph-v1';
-/** The only Lean PLM definitions file an export may name. */
-export const LPLM_DEFINITIONS_PATH = 'ods/demo2/vendor/lplm/lplm-defs.json';
 const PART_SOURCES_FORMAT = 'farmbot-part-sources-v1';
 const ENTITY_TYPES = ['ItemConfiguration', 'ItemDocument', 'ItemGroup', 'ProductionItem', 'ProductionProcess'];
 
@@ -41,7 +41,7 @@ const ENTITY_TYPES = ['ItemConfiguration', 'ItemDocument', 'ItemGroup', 'Product
 export class UnresolvedError extends Error {}
 /** A retrieved file does not match the digest the catalog or export records. */
 export class DigestError extends Error {}
-/** The Lean PLM export fails the envelope schema or the entity definitions. */
+/** The Lean PLM export fails the demo schema, the references or the upstream schema. */
 export class InvalidExportError extends Error {
   /** @param {string} message @param {string[]} errors */
   constructor(message, errors) {
@@ -108,15 +108,15 @@ export function resolveDataset(datasetId, options = {}) {
 }
 
 /**
- * Validate an export: the demo envelope schema first, then every entity
- * payload against its Lean PLM definition, then the references between
- * entities and the evidence sidecar.
+ * Validate an export offline: the demo schema (envelope, entity payloads and
+ * evidence sidecar), then the references between entities and the evidence
+ * sidecar.
  *
  * @param {object} envelope
- * @param {{ lplmDefinitions: object, exchangeSchema?: object }} options
+ * @param {{ exchangeSchema?: object }} [options]
  * @returns {{ entityCounts: Record<string, number>, evidenceCount: number }}
  */
-export function validateExport(envelope, options) {
+export function validateExport(envelope, options = {}) {
   const exchangeSchema = options.exchangeSchema
     ?? JSON.parse(readFileSync(EXCHANGE_SCHEMA_PATH, 'utf8'));
   const envelopeErrors = schemaErrors(exchangeSchema, envelope);
@@ -127,16 +127,13 @@ export function validateExport(envelope, options) {
   const ids = new Map();
   for (const type of ENTITY_TYPES) {
     envelope.entities[type].forEach((entity, index) => {
-      entityErrors.push(...schemaErrors({ $ref: `#/$defs/${type}` }, entity, {
-        root: options.lplmDefinitions, path: `$.entities.${type}[${index}]`,
-      }));
       const key = `${type}|${entity.id}`;
       if (ids.has(key)) entityErrors.push(`$.entities.${type}[${index}]: duplicate id ${entity.id}`);
       ids.set(key, entity);
     });
   }
   if (entityErrors.length > 0) {
-    throw new InvalidExportError('an entity fails the lplm-schema.json definitions', entityErrors);
+    throw new InvalidExportError('the export has duplicate entity ids', entityErrors);
   }
   const has = (type, id) => ids.has(`${type}|${id}`);
   const referenceErrors = [];
@@ -179,24 +176,27 @@ let relateReady = null;
 /**
  * Run Stage 1 for one organization dataset.
  *
- * @param {{ datasetId: string, catalogPath?: string }} options
+ * @param {{ datasetId: string, catalogPath?: string,
+ *   verifyUpstream?: boolean | { url?: string, sha256?: string, fetchImpl?: typeof fetch } }} options
+ *   `verifyUpstream` fetches the pinned upstream schema at run time and
+ *   validates every entity against it; any failure throws before checks run.
  */
 export async function runStage1(options) {
   const { entry, files } = resolveDataset(options.datasetId, { catalogPath: options.catalogPath });
   const envelope = JSON.parse(files.export.bytes.toString('utf8'));
-  const definitionsRef = envelope?.lplm?.definitions;
-  if (definitionsRef?.path !== LPLM_DEFINITIONS_PATH || !/^[0-9a-f]{64}$/.test(definitionsRef?.sha256 ?? '')) {
-    throw new InvalidExportError('the export envelope fails the demo exchange schema', [
-      '$.lplm.definitions must name ' + LPLM_DEFINITIONS_PATH + ' with a sha256 digest',
-    ]);
+  const validation = validateExport(envelope);
+  let upstreamSchema = null;
+  if (options.verifyUpstream) {
+    if (envelope.lplm.pin.commit !== UPSTREAM_PIN.commit || envelope.lplm.pin.sha256 !== UPSTREAM_PIN.sha256) {
+      throw new DigestError('digest mismatch: the export names a different upstream schema pin than the pinned one');
+    }
+    const fetched = await fetchUpstreamSchema(options.verifyUpstream === true ? {} : options.verifyUpstream);
+    const upstreamErrors = upstreamEntityErrors(envelope.entities, fetched.definitions);
+    if (upstreamErrors.length > 0) {
+      throw new InvalidExportError('an entity fails the upstream lplm-schema.json definitions', upstreamErrors);
+    }
+    upstreamSchema = { commit: UPSTREAM_PIN.commit, sha256: fetched.sha256 };
   }
-  const definitionsBytes = readFileSync(join(REPO_ROOT, LPLM_DEFINITIONS_PATH));
-  if (sha256(definitionsBytes) !== definitionsRef.sha256) {
-    throw new DigestError(`digest mismatch: ${definitionsRef.path} does not match the sha256 the export records`);
-  }
-  const validation = validateExport(envelope, {
-    lplmDefinitions: JSON.parse(definitionsBytes.toString('utf8')),
-  });
   for (const kind of ['graph', 'partSources']) {
     if (envelope.source[kind].sha256 !== files[kind].sha256) {
       throw new DigestError(`digest mismatch: the export was made from a different ${kind} (${envelope.source[kind].sha256}) than the retrieved ${files[kind].path} (${files[kind].sha256})`);
@@ -240,7 +240,7 @@ export async function runStage1(options) {
     partSources: { path: files.partSources.path, sha256: files.partSources.sha256 },
     export: {
       path: files.export.path, sha256: files.export.sha256,
-      lplmDefinitions: definitionsRef, ...validation,
+      upstreamSchema, ...validation,
       notExported: envelope.notExported.map((item) => item.entity),
     },
     findings,

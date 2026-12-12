@@ -46,7 +46,7 @@ const byId = (left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 
  *   organization: { id: string, name: string },
  *   source: { graph: { path: string, sha256: string },
  *             partSources: { path: string, sha256: string } },
- *   lplmDefinitions: { path: string, sha256: string },
+ *   lplmPin: { commit: string, sha256: string },
  *   upstreamCommit: string,
  * }} input
  */
@@ -165,7 +165,7 @@ export function buildExport(input) {
     dataset: input.dataset,
     organization: input.organization,
     source: { ...input.source, upstream: { repository: UPSTREAM_REPOSITORY, commit: upstreamCommit } },
-    lplm: { definitions: input.lplmDefinitions, schemaVersion: 'v1.1-draft' },
+    lplm: { pin: input.lplmPin, schemaVersion: 'v1.1-draft' },
     entities: {
       ItemConfiguration: configurations.sort(byId),
       ItemDocument: documents.sort(byId),

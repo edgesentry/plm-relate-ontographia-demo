@@ -14,13 +14,13 @@ import { fileURLToPath } from 'node:url';
 import { canonicalize } from '../../../src/farmbot/agent/canonical.mjs';
 import { buildExport } from '../lib/lplm-export.mjs';
 import { ORG_CATALOG_PATH, REPO_ROOT, sha256 } from '../lib/run.mjs';
+import { UPSTREAM_PIN } from '../lib/upstream.mjs';
 
 export const ORG_A = Object.freeze({
   dataset: 'org-a-farmbot',
   organization: { id: 'org-a', name: 'Organization A (simulated from the public FarmBot Genesis v1.7 documents)' },
   graph: 'farmbot/dist/farmbot.seed.json',
   partSources: 'farmbot/dist/farmbot.part-sources.json',
-  lplmDefinitions: 'ods/demo2/vendor/lplm/lplm-defs.json',
   export: 'ods/demo2/datasets/org-a/farmbot.lplm.json',
 });
 
@@ -39,7 +39,6 @@ function genesisPin() {
 export function buildOrgAExport() {
   const graph = readRepo(ORG_A.graph);
   const partSources = readRepo(ORG_A.partSources);
-  const definitions = readRepo(ORG_A.lplmDefinitions);
   const envelope = buildExport({
     seed: JSON.parse(graph.toString('utf8')),
     partSources: JSON.parse(partSources.toString('utf8')),
@@ -49,7 +48,7 @@ export function buildOrgAExport() {
       graph: { path: ORG_A.graph, sha256: sha256(graph) },
       partSources: { path: ORG_A.partSources, sha256: sha256(partSources) },
     },
-    lplmDefinitions: { path: ORG_A.lplmDefinitions, sha256: sha256(definitions) },
+    lplmPin: { commit: UPSTREAM_PIN.commit, sha256: UPSTREAM_PIN.sha256 },
     upstreamCommit: genesisPin(),
   });
   // Compact, key-sorted JSON on one line keeps the committed file small and

@@ -8,7 +8,8 @@
 // differ, without writing.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { canonicalize } from '../../../src/farmbot/agent/canonical.mjs';
 import { buildExport } from '../lib/lplm-export.mjs';
@@ -56,6 +57,7 @@ export function buildOrgAExport() {
   const text = `${JSON.stringify(canonicalize(envelope))}\n`;
   const catalog = JSON.parse(readFileSync(ORG_CATALOG_PATH, 'utf8'));
   const entry = catalog.datasets.find((item) => item.id === ORG_A.dataset);
+  if (!entry) throw new Error('the organization catalog has no ' + ORG_A.dataset + ' entry');
   entry.distributions = {
     export: { path: ORG_A.export, sha256: sha256(text) },
     graph: { path: ORG_A.graph, sha256: sha256(graph) },
@@ -64,7 +66,7 @@ export function buildOrgAExport() {
   return { text, catalogText: `${JSON.stringify(catalog, null, 2)}\n` };
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const { text, catalogText } = buildOrgAExport();
   if (process.argv.includes('--check')) {
     const same = readFileSync(join(REPO_ROOT, ORG_A.export), 'utf8') === text

@@ -53,6 +53,11 @@ const byId = (left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 
 export function buildExport(input) {
   const { seed, partSources, upstreamCommit } = input;
   const nodes = new Map(seed.nodes.map((node) => [node.id, node]));
+  const nodeAt = (id, edgeType) => {
+    const node = nodes.get(id);
+    if (!node) throw new Error('the graph has a ' + edgeType + ' edge to missing node ' + id);
+    return node;
+  };
   const outgoing = (from, type) => seed.edges
     .filter((edge) => edge.from === from && edge.type === type)
     .map((edge) => edge.to);
@@ -81,7 +86,7 @@ export function buildExport(input) {
   const changes = new Map();
   for (const edge of seed.edges) {
     if (edge.type !== 'AFFECTS_PART') continue;
-    const change = nodes.get(edge.from);
+    const change = nodeAt(edge.from, 'AFFECTS_PART');
     const path = String(change.properties.path);
     const line = Number.isInteger(change.properties.line) ? change.properties.line : null;
     const list = changes.get(edge.to) ?? [];
@@ -100,7 +105,7 @@ export function buildExport(input) {
       if (category) {
         const groupId = `itemgroup:${category}`;
         item.item_group_id = groupId;
-        const categoryNode = nodes.get(category);
+        const categoryNode = nodeAt(category, 'IN_CATEGORY');
         if (!groups.has(groupId)) {
           groups.set(groupId, {
             id: groupId, name: String(categoryNode.properties.title),
@@ -112,7 +117,7 @@ export function buildExport(input) {
       const path = partSources.sources[node.id];
       if (path) item.document_id = addDocument(node.id, path);
       items.push(item);
-      const history = (changes.get(node.id) ?? []).sort((a, b) => (a.nodeId < b.nodeId ? -1 : 1));
+      const history = (changes.get(node.id) ?? []).sort((a, b) => byId({ id: a.nodeId }, { id: b.nodeId }));
       if (!path) throw new Error('part ' + node.id + ' has no part page path');
       addEvidence('ProductionItem', node.id, node.id, path, null, history);
       continue;
@@ -137,7 +142,7 @@ export function buildExport(input) {
       addEvidence('ProductionProcess', processId, node.id, path, null);
     }
     for (const usageId of outgoing(node.id, 'HAS_USAGE')) {
-      const usage = nodes.get(usageId);
+      const usage = nodeAt(usageId, 'HAS_USAGE');
       for (const child of outgoing(usageId, 'USES_ITEM')) {
         if (!nodes.get(child)?.labels.includes('Item')) continue;
         const configuration = {

@@ -32,6 +32,8 @@ const CHECKS_DIR = join(REPO_ROOT, 'farmbot/checks');
 const ONTOGRAPHIA_WASM = join(REPO_ROOT, 'node_modules/@edgesentry/ontographia-wasm/ontographia_wasm.wasm');
 const RELATE_WASM = join(REPO_ROOT, 'node_modules/@relate/relate-wasm/relate_bg.wasm');
 const SEED_FORMAT = 'farmbot-graph-v1';
+/** The only Lean PLM definitions file an export may name. */
+export const LPLM_DEFINITIONS_PATH = 'ods/demo2/vendor/lplm/lplm-defs.json';
 const PART_SOURCES_FORMAT = 'farmbot-part-sources-v1';
 const ENTITY_TYPES = ['ItemConfiguration', 'ItemDocument', 'ItemGroup', 'ProductionItem', 'ProductionProcess'];
 
@@ -157,6 +159,7 @@ export function validateExport(envelope, options) {
   for (const row of envelope.evidence) {
     const key = `${row.entity}|${row.id}`;
     if (!ids.has(key)) referenceErrors.push(`evidence for ${key} names no exported entity`);
+    if (covered.has(key)) referenceErrors.push(`evidence for ${key} is listed more than once`);
     covered.add(key);
   }
   for (const key of ids.keys()) {
@@ -182,10 +185,12 @@ export async function runStage1(options) {
   const { entry, files } = resolveDataset(options.datasetId, { catalogPath: options.catalogPath });
   const envelope = JSON.parse(files.export.bytes.toString('utf8'));
   const definitionsRef = envelope?.lplm?.definitions;
-  if (!definitionsRef || typeof definitionsRef.path !== 'string') {
-    throw new InvalidExportError('the export envelope fails the demo exchange schema', ['$.lplm.definitions is missing']);
+  if (definitionsRef?.path !== LPLM_DEFINITIONS_PATH || !/^[0-9a-f]{64}$/.test(definitionsRef?.sha256 ?? '')) {
+    throw new InvalidExportError('the export envelope fails the demo exchange schema', [
+      '$.lplm.definitions must name ' + LPLM_DEFINITIONS_PATH + ' with a sha256 digest',
+    ]);
   }
-  const definitionsBytes = readFileSync(repoPath(definitionsRef.path));
+  const definitionsBytes = readFileSync(join(REPO_ROOT, LPLM_DEFINITIONS_PATH));
   if (sha256(definitionsBytes) !== definitionsRef.sha256) {
     throw new DigestError(`digest mismatch: ${definitionsRef.path} does not match the sha256 the export records`);
   }

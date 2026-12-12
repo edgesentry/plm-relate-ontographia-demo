@@ -71,6 +71,10 @@ test('the schema checker reports type, required, enum, additionalProperties and 
 test('the schema checker throws on a keyword it does not implement', () => {
   assert.throws(() => schemaErrors({ oneOf: [] }, 1), /unsupported JSON Schema keyword oneOf/);
   assert.throws(() => schemaErrors({ $ref: '#/$defs/Missing' }, 1), /unresolvable/);
+  // A keyword in a branch the value never reaches still fails closed.
+  assert.throws(() => schemaErrors({ type: 'string', properties: { a: { oneOf: [] } } }, 1),
+    /unsupported JSON Schema keyword oneOf/);
+  assert.throws(() => schemaErrors({ format: 'email' }, 1), /unsupported format email/);
 });
 
 test('the vendored Lean PLM definitions keep the pinned BOM/BOP entities', () => {
@@ -166,6 +170,9 @@ test('dangling references and entities without evidence are rejected', () => {
   const uncovered = clone(envelope);
   uncovered.evidence = uncovered.evidence.filter((row) => row.entity !== 'ProductionProcess');
   assert.throws(() => validateExport(uncovered, { lplmDefinitions: definitions }), /has no evidence entry/);
+  const duplicated = clone(envelope);
+  duplicated.evidence.push(clone(duplicated.evidence[0]));
+  assert.throws(() => validateExport(duplicated, { lplmDefinitions: definitions }), /listed more than once/);
 });
 
 test('catalog resolution retrieves one organization and reports unresolved entries', () => {
@@ -209,6 +216,13 @@ test('Stage 1 refuses an invalid export before running any check', async () => {
   delete invalid.entities.ItemConfiguration[0].parent_item_id;
   await assert.rejects(runStage1({ datasetId: ORG_A.dataset, catalogPath: catalogWithExport(canonicalJson(invalid)) }),
     InvalidExportError);
+});
+
+test('Stage 1 reads Lean PLM definitions only from the pinned path', async () => {
+  const elsewhere = clone(envelope);
+  elsewhere.lplm.definitions.path = 'package.json';
+  await assert.rejects(runStage1({ datasetId: ORG_A.dataset, catalogPath: catalogWithExport(canonicalJson(elsewhere)) }),
+    (error) => error instanceof InvalidExportError && /must name ods\/demo2\/vendor\/lplm\/lplm-defs.json/.test(error.message));
 });
 
 test('the CLI exits 0 with JSON findings, 2 when unresolved and 1 on a digest mismatch', () => {

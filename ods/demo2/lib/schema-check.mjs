@@ -100,7 +100,7 @@ function check(schema, value, root, path, errors) {
     }
   }
   if (actual === 'string') {
-    if (schema.minLength !== undefined && value.length < schema.minLength) {
+    if (schema.minLength !== undefined && [...value].length < schema.minLength) {
       errors.push(`${path}: shorter than ${schema.minLength}`);
     }
     if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) {
@@ -116,6 +116,30 @@ function check(schema, value, root, path, errors) {
   }
 }
 
+/** Reject unsupported keywords anywhere in a schema, visited or not. */
+function assertSupported(schema, path) {
+  if (typeof schema === 'boolean') return;
+  if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) {
+    throw new Error('schema at ' + path + ' is not an object or boolean');
+  }
+  for (const [key, item] of Object.entries(schema)) {
+    if (!SUPPORTED.has(key) && !ANNOTATIONS.has(key)) {
+      throw new Error('unsupported JSON Schema keyword ' + key + ' at ' + path);
+    }
+    if (key === 'properties' || key === '$defs') {
+      for (const [name, sub] of Object.entries(item)) assertSupported(sub, path + '.' + key + '.' + name);
+    } else if (key === 'allOf') {
+      item.forEach((sub, index) => assertSupported(sub, path + '.allOf[' + index + ']'));
+    } else if (key === 'items' || key === 'additionalProperties') {
+      assertSupported(item, path + '.' + key);
+    } else if (key === 'format' && item !== 'uri' && item !== 'date-time') {
+      throw new Error('unsupported format ' + item + ' at ' + path);
+    } else if (key === 'pattern') {
+      new RegExp(item, 'u');
+    }
+  }
+}
+
 /**
  * Check a value against a schema.
  *
@@ -128,6 +152,8 @@ function check(schema, value, root, path, errors) {
 export function schemaErrors(schema, value, options = {}) {
   const errors = [];
   const root = options.root ?? schema;
+  assertSupported(root, '#');
+  if (root !== schema) assertSupported(schema, '$');
   check(schema, value, root, options.path ?? '$', errors);
   return errors;
 }

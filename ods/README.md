@@ -139,8 +139,39 @@ structure, not factory routings, so they appear as `ProductionProcess`
 containers and no `ProductionStep` or step order is exported. Regenerate the
 export and catalog digests with `node ods/demo2/scripts/export-lplm.mjs`.
 
-Stage 2 (two organizations joined only through an explicit part-ID mapping
-table) is not part of this stage.
+## Demo 2 Stage 2: two organizations and an explicit part-ID mapping (Issue #155)
+
+Stage 2 compares two organizations' BOM/BOP documents. Organization B
+(`ods/demo2/datasets/org-b/`) is simulated: it is derived deterministically
+from organization A's FarmBot Genesis v1.7 graph with the differences listed in
+`ods/demo2/lib/org-b.mjs` (changed part quantities, two parts under other ids
+and names, removed assembly-chapter usage lines, and one part left out of the
+mapping). It is not shipbuilding data.
+
+```bash
+npm run ods:demo2:stage2 -- --comparison org-a-vs-org-b          # add --json (and --full) for JSON
+```
+
+Exit codes: `0` ok; `1` digest mismatch on any input or on the derived graph,
+invalid export or bad arguments; `2` unresolved catalog entry, file or mapped
+part; `3` malformed, conflicting, duplicated or ambiguous mapping table.
+
+The run (`ods/demo2/lib/stage2.mjs`) resolves the comparison entry in the
+catalog, retrieves and validates both organizations like Stage 1, checks the
+mapping table (`ods/demo2/mappings/org-a-to-org-b.parts.json`, AS-IS ->
+standard -> TO-BE, one entry per line) against its pinned SHA-256, runs the
+FarmBot checks and one parts query on each organization's own graph, and builds
+a derived graph (`ods/demo2/lib/cross-org.mjs`). The derived graph is an
+application-layer artifact, separate from the Ontographia ontology and the
+Cypher 25 checks: part ids are copied under organization namespaces
+(`org-a::part:...`), joins come only from mapping entries, and comparison
+nodes (`QuantityDifference`, `AbsenceDifference`, `UnmappedPart`) are new
+nodes. Its SHA-256 must match the catalog pin. Absence rules R3, R4, R7 and R8
+run per organization and are compared through the mapping; R6 name-based
+inference and the other rules stay per organization. Every discrepancy keeps
+the mapping-entry line, the evidence file and line and the executed Cypher of
+both organizations. Regenerate the data and pins with
+`node ods/demo2/scripts/build-stage2-data.mjs` (`--check` to verify).
 
 ## Tests
 

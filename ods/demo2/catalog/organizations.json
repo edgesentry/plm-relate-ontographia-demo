@@ -25,6 +25,28 @@
       }
     },
     {
+      "id": "org-b-farmbot",
+      "title": "FarmBot Genesis v1.7 BOM and process documents, second organization copy (simulated)",
+      "organization": {
+        "id": "org-b",
+        "name": "Organization B (simulated from the public FarmBot Genesis v1.7 documents, with documented differences)"
+      },
+      "distributions": {
+        "export": {
+          "path": "ods/demo2/datasets/org-b/farmbot.lplm.json",
+          "sha256": "975a6e227c6e76eadb76f6f2c2d71602fc392f7d66cbe8bde3608d1b04e77f9f"
+        },
+        "graph": {
+          "path": "ods/demo2/datasets/org-b/farmbot.seed.json",
+          "sha256": "66feb9da68d1bd6f2b2e1aa4e472aa4849cde129d2b9126a3e50f975f2655f99"
+        },
+        "partSources": {
+          "path": "ods/demo2/datasets/org-b/farmbot.part-sources.json",
+          "sha256": "d74fade11d0ac2fb180ef85b2e14ff667f206a458e5d72b87ff7adf5cb24efb9"
+        }
+      }
+    },
+    {
       "id": "org-unpublished",
       "title": "Dataset listed without a retrievable graph",
       "organization": {
@@ -44,6 +66,21 @@
           "path": "ods/demo2/datasets/org-x/missing.part-sources.json",
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "org-a-vs-org-b",
+      "title": "Cross-organization BOM/BOP comparison of organization A and organization B (simulated)",
+      "asIs": "org-a-farmbot",
+      "toBe": "org-b-farmbot",
+      "mapping": {
+        "path": "ods/demo2/mappings/org-a-to-org-b.parts.json",
+        "sha256": "8bbff6e8185cf862a3e84ee2c27f97b92e4461119d1246d471cae05d136b88d9"
+      },
+      "derivedGraph": {
+        "sha256": "b4e20c78fd7e2814484af8a30f2d3861b27fe90118338c1bdf3ae57004f4aebf"
       }
     }
   ]

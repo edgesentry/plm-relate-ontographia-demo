@@ -452,3 +452,32 @@ test('Demo 2 Stage 1 and Stage 2 handlers mutually clear the opposite stage stat
     'runDemo2Stage2 must clear demo2Stage1 state before running',
   );
 });
+
+test('ODS page title, heading, and subtitle present Ontographia & Priora as independent OSS without restricted terms', () => {
+  const html = readFileSync(join(REPO_ROOT, 'ods/index.html'), 'utf8');
+  const appSource = readFileSync(join(REPO_ROOT, 'src/ods/App.tsx'), 'utf8');
+
+  assert.match(html, /Ontographia/);
+  assert.match(html, /Priora/);
+  assert.match(appSource, /Ontographia/);
+  assert.match(appSource, /Priora/);
+  assert.match(appSource, /Independent OSS/);
+  assert.match(appSource, /work alongside/);
+  assert.match(appSource, /aria-label="Ontographia and Priora Demos"/);
+
+  for (const [label, content] of [
+    ['ods/index.html', html],
+    ['src/ods/App.tsx', appSource],
+  ]) {
+    assert.doesNotMatch(
+      content,
+      /ODS Showcase/,
+      `${label} must not contain "ODS Showcase"`,
+    );
+    assert.doesNotMatch(
+      content,
+      /\b(?:based on|compliant|conformant|certified)\b/i,
+      `${label} must not contain restricted ODS FAQ terms`,
+    );
+  }
+});

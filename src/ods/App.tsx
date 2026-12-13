@@ -3,7 +3,12 @@ import { loadOntographia, type Ontographia } from '../lib/ontographia';
 import { INTENT_FILES } from '../farmbot/agent/checks.mjs';
 import { runDemo1Browser } from './demo1-runner.mjs';
 import { runDemo2Stage1Browser, runDemo2Stage2Browser } from './demo2-runner.mjs';
-import { searchCatalogBrowser, verifySnapshotBrowser } from './demo3-runner.mjs';
+import {
+  DEFAULT_LIVE_POINTER_URL,
+  runDemo3LiveBrowser,
+  searchCatalogBrowser,
+  verifySnapshotBrowser,
+} from './demo3-runner.mjs';
 
 type TabId = 'demo1' | 'demo2' | 'demo3';
 
@@ -56,6 +61,8 @@ interface Demo2Stage2State {
   }>;
 }
 
+type Demo3Mode = 'offline' | 'live';
+
 interface Demo3CatalogEntry {
   id: string;
   title: string;
@@ -63,10 +70,13 @@ interface Demo3CatalogEntry {
   publisher: { id?: string; name: string };
   license: string;
   retrievedAt: string;
+  source?: 'offline' | 'live';
+  pointerUrl?: string;
   snapshot: {
     dir: string;
     manifest: string;
     manifestSha256: string;
+    baseUrl?: string;
   };
 }
 
@@ -96,6 +106,16 @@ interface Demo3QueryRow {
 interface Demo3StaticArtifact {
   intentPath: string;
   queryResult: Demo3QueryRow[];
+}
+
+interface Demo3LiveStats {
+  totalNodes: number;
+  totalEdges: number;
+  conflictsSummary: {
+    totalGroups: number;
+    unresolvedCount: number;
+    resolvedCount: number;
+  };
 }
 
 function errorText(error: unknown): string {
@@ -161,6 +181,7 @@ export function App() {
   const [demo2Error, setDemo2Error] = useState<string | null>(null);
 
   // Demo 3 state
+  const [demo3Mode, setDemo3Mode] = useState<Demo3Mode>('offline');
   const [demo3Query, setDemo3Query] = useState('SO-101');
   const [demo3SearchedQuery, setDemo3SearchedQuery] = useState('SO-101');
   const [demo3Busy, setDemo3Busy] = useState(false);
@@ -169,6 +190,8 @@ export function App() {
   const [demo3NotFound, setDemo3NotFound] = useState<string | null>(null);
   const [demo3Verify, setDemo3Verify] = useState<Demo3VerifyResult | null>(null);
   const [demo3Artifact, setDemo3Artifact] = useState<Demo3StaticArtifact | null>(null);
+  const [demo3LiveRows, setDemo3LiveRows] = useState<Demo3QueryRow[] | null>(null);
+  const [demo3LiveStats, setDemo3LiveStats] = useState<Demo3LiveStats | null>(null);
   const [demo3Error, setDemo3Error] = useState<string | null>(null);
 
   // Load Ontographia WASM after first paint. Relate WASM stays lazy on click.
@@ -392,19 +415,59 @@ export function App() {
     }
   }, [engineState, loadRelateLazy]);
 
+  const clearDemo3Output = useCallback(() => {
+    setDemo3Error(null);
+    setDemo3NotFound(null);
+    setDemo3CatalogEntry(null);
+    setDemo3Verify(null);
+    setDemo3Artifact(null);
+    setDemo3LiveRows(null);
+    setDemo3LiveStats(null);
+  }, []);
+
+  const switchDemo3Mode = useCallback(
+    (nextMode: Demo3Mode) => {
+      setDemo3Mode(nextMode);
+      clearDemo3Output();
+    },
+    [clearDemo3Output],
+  );
+
   const runDemo3 = useCallback(
-    async (queryOverride?: string, tamperOverride?: boolean) => {
+    async (queryOverride?: string, tamperOverride?: boolean, modeOverride?: Demo3Mode) => {
       const q = queryOverride ?? demo3Query;
+      const mode = modeOverride ?? demo3Mode;
       setDemo3SearchedQuery(q);
       const tamper = tamperOverride ?? demo3Tamper;
       setDemo3Busy(true);
-      setDemo3Error(null);
-      setDemo3NotFound(null);
-      setDemo3CatalogEntry(null);
-      setDemo3Verify(null);
-      setDemo3Artifact(null);
+      clearDemo3Output();
 
       try {
+        if (mode === 'live') {
+          const live = await runDemo3LiveBrowser({
+            query: q,
+            pointerUrl: DEFAULT_LIVE_POINTER_URL,
+            fetchBytes,
+            tamperFile: tamper ? 'nodes.parquet' : null,
+          });
+          if (!live.ok) {
+            if (live.entry) setDemo3CatalogEntry(live.entry as Demo3CatalogEntry);
+            if (live.stage === 'not-found') {
+              setDemo3NotFound(live.reason ?? 'Snapshot not found.');
+            } else if (live.verification) {
+              setDemo3Verify(live.verification as Demo3VerifyResult);
+            } else {
+              setDemo3Error(live.message ?? 'Live snapshot retrieval failed.');
+            }
+            return;
+          }
+          setDemo3CatalogEntry(live.entry as Demo3CatalogEntry);
+          setDemo3Verify(live.verification as Demo3VerifyResult);
+          setDemo3LiveRows((live.queryResult ?? []) as Demo3QueryRow[]);
+          setDemo3LiveStats((live.stats ?? null) as Demo3LiveStats | null);
+          return;
+        }
+
         const catalog = await fetchJson<Record<string, unknown>>(
           './fixtures/demo3/catalog.json',
         );
@@ -438,7 +501,7 @@ export function App() {
         setDemo3Busy(false);
       }
     },
-    [demo3Query, demo3Tamper],
+    [clearDemo3Output, demo3Mode, demo3Query, demo3Tamper],
   );
 
   return (
@@ -450,7 +513,8 @@ export function App() {
             Independent OSS by EdgeSentry (Ontographia and Priora) designed to work alongside Open
             Data Spaces and Lean PLM concepts, covering SAMM vocabulary guardrails, single- and
             two-organization BOM/BOP checks, and checksum-verified Priora snapshot queries. All
-            computation runs locally in your browser with zero backend calls.
+            verification and query computation runs locally in your browser; Demo 3 also supports
+            live HTTPS retrieval of static public snapshots from <code>snapshots.edgesentry.io</code>.
           </p>
         </div>
         <nav className="ods-nav" aria-label="Site navigation">
@@ -807,18 +871,70 @@ export function App() {
           className="ods-panel"
         >
           <div className="ods-badge-row">
-            <span className="ods-badge">Live in browser: Catalog search &amp; Web Crypto SHA-256</span>
-            <span className="ods-badge ods-badge-static">
-              Query output: Pre-generated by real priora v0.1.8
-            </span>
+            {demo3Mode === 'live' ? (
+              <>
+                <span className="ods-badge">
+                  Live in browser: HTTPS pointer &amp; Web Crypto SHA-256
+                </span>
+                <span className="ods-badge">
+                  Local Parquet query: verified in-memory snapshot
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="ods-badge">
+                  Live in browser: Catalog search &amp; Web Crypto SHA-256
+                </span>
+                <span className="ods-badge ods-badge-static">
+                  Query output: Pre-generated by real priora v0.1.8
+                </span>
+              </>
+            )}
           </div>
           <h2>Demo 3 — Priora Public Snapshot Discovery &amp; Verification</h2>
           <p>
-            Searches the committed Demo 3 snapshot catalog live in the browser, fetches the actual{' '}
-            <code>manifest.json</code> and <code>.parquet</code> snapshot files, and verifies every
-            SHA-256 checksum with the Web Crypto API (<code>crypto.subtle.digest</code>) before
-            displaying the query result.
+            {demo3Mode === 'live' ? (
+              <>
+                Fetches the live pointer manifest from{' '}
+                <code>{DEFAULT_LIVE_POINTER_URL}</code> over HTTPS, retrieves the referenced{' '}
+                <code>manifest.json</code> and <code>.parquet</code> snapshot files, verifies every
+                SHA-256 checksum with the Web Crypto API (<code>crypto.subtle.digest</code>), and
+                queries the verified Parquet tables locally in your browser.
+              </>
+            ) : (
+              <>
+                Searches the committed Demo 3 snapshot catalog live in the browser, fetches the
+                actual <code>manifest.json</code> and <code>.parquet</code> snapshot files, and
+                verifies every SHA-256 checksum with the Web Crypto API (
+                <code>crypto.subtle.digest</code>) before displaying the query result.
+              </>
+            )}
           </p>
+
+          <div
+            className="ods-mode-group"
+            role="group"
+            aria-label="Demo 3 snapshot source mode"
+          >
+            <button
+              type="button"
+              className="ods-mode-btn"
+              aria-pressed={demo3Mode === 'offline'}
+              disabled={demo3Busy}
+              onClick={() => switchDemo3Mode('offline')}
+            >
+              Offline Fixture (CI)
+            </button>
+            <button
+              type="button"
+              className="ods-mode-btn"
+              aria-pressed={demo3Mode === 'live'}
+              disabled={demo3Busy}
+              onClick={() => switchDemo3Mode('live')}
+            >
+              Live Public Snapshot (snapshots.edgesentry.io)
+            </button>
+          </div>
 
           <form
             className="ods-search-row"
@@ -894,11 +1010,17 @@ export function App() {
 
           {demo3CatalogEntry && (
             <div>
-              <h3>Catalog Metadata (Live Search)</h3>
+              <h3>
+                {demo3CatalogEntry.source === 'live'
+                  ? 'Catalog Metadata (Live HTTPS Pointer)'
+                  : 'Catalog Metadata (Live Search)'}
+              </h3>
               <dl className="ods-meta">
                 <div>
                   <dt>Snapshot ID</dt>
-                  <dd>{demo3CatalogEntry.id}</dd>
+                  <dd>
+                    <code>{demo3CatalogEntry.id}</code>
+                  </dd>
                 </div>
                 <div>
                   <dt>Publisher</dt>
@@ -912,13 +1034,25 @@ export function App() {
                   <dt>Retrieved At</dt>
                   <dd>{demo3CatalogEntry.retrievedAt}</dd>
                 </div>
+                {demo3CatalogEntry.pointerUrl && (
+                  <div>
+                    <dt>Pointer Manifest</dt>
+                    <dd>
+                      <code>{demo3CatalogEntry.pointerUrl}</code>
+                    </dd>
+                  </div>
+                )}
               </dl>
             </div>
           )}
 
           {demo3Verify && !demo3Verify.ok && (
             <div className="ods-alert ods-alert-error" role="alert">
-              <strong>Web Crypto SHA-256 verification rejected (results withheld):</strong>{' '}
+              <strong>
+                {demo3Verify.stage === 'manifest-error'
+                  ? 'Manifest verification rejected (results withheld):'
+                  : 'Web Crypto SHA-256 verification rejected (results withheld):'}
+              </strong>{' '}
               {demo3Verify.message}
               {demo3Verify.expected && demo3Verify.actual && (
                 <dl className="ods-meta">
@@ -970,6 +1104,51 @@ export function App() {
                         <td>{file.rows ?? '—'}</td>
                         <td>
                           <code>{file.sha256}</code>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {demo3Verify?.ok && demo3LiveRows && (
+            <div>
+              <div className="ods-alert ods-alert-ok">
+                <strong>Live local Parquet query (verified in-memory snapshot):</strong> Queried{' '}
+                {demo3LiveRows.length} dataset link{demo3LiveRows.length === 1 ? '' : 's'} for{' '}
+                <code>{demo3CatalogEntry?.robot ?? 'SO-101'}</code> locally from verified Parquet
+                buffers
+                {demo3LiveStats
+                  ? ` (${demo3LiveStats.totalNodes} nodes, ${demo3LiveStats.totalEdges} edges, ${demo3LiveStats.conflictsSummary.unresolvedCount} unresolved / ${demo3LiveStats.conflictsSummary.resolvedCount} resolved conflicts)`
+                  : ''}
+                .
+              </div>
+              <div className="ods-table-wrap">
+                <table className="ods-table">
+                  <thead>
+                    <tr>
+                      <th>Dataset ID</th>
+                      <th>License (SPDX)</th>
+                      <th>Asserting Source</th>
+                      <th>Unresolved Conflicts</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {demo3LiveRows.map((row) => (
+                      <tr key={row.id}>
+                        <td>
+                          <code>{row.id}</code>
+                        </td>
+                        <td>{row.license}</td>
+                        <td>
+                          <code>{row.asserting_source}</code>
+                        </td>
+                        <td>
+                          {row.unresolved_conflict_ids.length > 0
+                            ? row.unresolved_conflict_ids.join(', ')
+                            : 'none'}
                         </td>
                       </tr>
                     ))}

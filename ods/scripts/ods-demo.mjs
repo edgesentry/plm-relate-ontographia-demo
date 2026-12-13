@@ -19,7 +19,7 @@
 
 import { runDemo } from '../lib/run.mjs';
 
-const USAGE = `Usage: npm run ods:demo -- --service <serviceId> --intent <intentFile> [--json]
+const USAGE = `Usage: npm run ods:samm-query -- --service <serviceId> --intent <intentFile> [--json]
          [--discovery-url <url>]
 
   --service <serviceId>  Service instance IRI from ods/catalog/static-catalog.json
@@ -31,7 +31,7 @@ const USAGE = `Usage: npm run ods:demo -- --service <serviceId> --intent <intent
                           instead of the static catalog
 
 Example:
-  npm run ods:demo -- --service "http://www.uasl.com/instance#UaslServiceProd" \\
+  npm run ods:samm-query -- --service "http://www.uasl.com/instance#UaslServiceProd" \\
     --intent ods/intents/uasl-landing-ports.json`;
 
 function parseArgs(argv) {

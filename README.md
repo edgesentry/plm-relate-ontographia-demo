@@ -7,6 +7,7 @@ Static, in-browser PLM graph audit with Ontographia and **Relate, Neo4j's lightw
 ## Live demo
 
 - **FarmBot PLM Audit (primary):** <https://demo.edgesentry.io/farmbot/> (cross-document inconsistency checks over FarmBot Genesis v1.7 with process-lane diagrams, executed Cypher provenance, and deterministic claim verification).
+- **ODS Showcase (Demos 1–3):** <https://demo.edgesentry.io/ods/> (in-browser SAMM Aspect Model Intent compilation, single- and two-organization BOM/BOP discrepancy checks, and Web Crypto verified Priora snapshot discovery; local CLI scripts `ods:samm-query`, `ods:bom-check`, `ods:bom-check:two-org`, and `ods:priora-query` documented in [`ods/README.md`](ods/README.md)).
 - **Desk-fan fixture (secondary / pre-contest):** <https://demo.edgesentry.io/> (static EOL / ECO Intent-compilation screen at `/`).
 
 ## Use case

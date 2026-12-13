@@ -1,0 +1,257 @@
+/* ODS Showcase styles layered on top of src/styles.css. */
+
+.ods-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ods-nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ods-nav a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.ods-subtitle {
+  color: var(--muted);
+  margin: 0.25rem 0 0;
+  max-width: 58rem;
+}
+
+.ods-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.65rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.ods-tab {
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ods-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.ods-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.ods-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.ods-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #b7cdf0;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ods-badge-static {
+  border-color: #e4c799;
+  background: var(--highlight-soft);
+  color: var(--highlight);
+}
+
+.ods-badge-error {
+  border-color: #e6b3ae;
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.ods-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.ods-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ods-btn-primary:hover:not(:disabled) {
+  background: #174c9b;
+}
+
+.ods-btn-danger {
+  border-color: var(--error);
+  background: var(--error-soft);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.ods-btn-danger-active {
+  border-color: var(--error);
+  background: var(--error);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ods-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.55rem 1rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fafbfd;
+}
+
+.ods-meta dt {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.ods-meta dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ods-alert {
+  padding: 0.8rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  margin: 0.75rem 0 1rem;
+}
+
+.ods-alert-error {
+  border-color: #e6b3ae;
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.ods-alert-ok {
+  border-color: #b7d7c2;
+  background: #eef8f1;
+  color: #1b5e34;
+}
+
+.ods-alert-note {
+  border-color: #e4c799;
+  background: var(--highlight-soft);
+  color: var(--hint);
+}
+
+.ods-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0.5rem 0 1rem;
+}
+
+.ods-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.ods-table th,
+.ods-table td {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.ods-table th {
+  background: #f0f3f7;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ods-cli-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f0f3f7;
+  margin: 0.45rem 0;
+}
+
+.ods-cli-box code {
+  flex: 1 1 20rem;
+  word-break: break-all;
+}
+
+.ods-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.ods-search-input {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  min-width: 15rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.ods-muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.ods-rule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.ods-rule-chip {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #f7f9fc;
+  font-size: 0.82rem;
+}

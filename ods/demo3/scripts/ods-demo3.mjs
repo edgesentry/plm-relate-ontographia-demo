@@ -12,7 +12,7 @@
 import { canonicalJson } from '../../../src/farmbot/agent/canonical.mjs';
 import { NotFoundError, runDemo3 } from '../lib/run.mjs';
 
-const USAGE = `Usage: npm run ods:demo3 -- [--query <term> | --snapshot <id>] [--intent <path>] [--catalog <path>] [--json]
+const USAGE = `Usage: npm run ods:priora-query -- [--query <term> | --snapshot <id>] [--intent <path>] [--catalog <path>] [--json]
 
   --query <term>     Search the snapshot catalog (e.g. SO-101)
   --snapshot <id>    Select an exact snapshot id from the catalog (e.g. so101-public)

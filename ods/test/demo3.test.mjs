@@ -148,7 +148,7 @@ test('retrieval rejects a manifest missing a required table', () => {
   }
 });
 
-test('end-to-end ods:demo3 CLI executes real priora query and returns asserting_source, unresolved conflicts, SPDX license, and catalog metadata', () => {
+test('end-to-end ods:priora-query CLI executes real priora query and returns asserting_source, unresolved conflicts, SPDX license, and catalog metadata', () => {
   const stdout = execFileSync(
     process.execPath,
     [CLI_PATH, '--query', 'SO-101', '--json'],

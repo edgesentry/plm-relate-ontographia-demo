@@ -200,11 +200,6 @@
   white-space: nowrap;
 }
 
-.ods-table td {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
 .ods-table td code {
   overflow-wrap: anywhere;
   word-break: break-all;
@@ -213,12 +208,6 @@
 .ods-panel pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 640px) {
-  .ods-table th {
-    white-space: normal;
-  }
 }
 
 .ods-cli-box {

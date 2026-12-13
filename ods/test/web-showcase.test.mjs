@@ -397,3 +397,58 @@ test('/ods/ Vite build emits dist/ods/index.html and byte-identical static fixtu
     rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+test('ODS stylesheet limits aggressive word-breaking to long-token code/pre elements and keeps table headers single-line', () => {
+  const css = readFileSync(join(REPO_ROOT, 'src/ods/styles.css'), 'utf8');
+
+  const thRule = css.match(/\.ods-table\s+th\s*\{([^}]*)\}/);
+  assert.ok(thRule, 'expected .ods-table th rule in src/ods/styles.css');
+  assert.match(thRule[1], /white-space:\s*nowrap/);
+  assert.doesNotMatch(
+    css,
+    /@media[^{]*\{[\s\S]*?\.ods-table\s+th\s*\{[^}]*white-space:\s*normal/,
+    'mobile media query must not override .ods-table th to white-space: normal',
+  );
+
+  for (const tdRule of css.matchAll(/(?:^|\n)\s*\.ods-table\s+td\s*\{([^}]*)\}/g)) {
+    assert.doesNotMatch(
+      tdRule[1],
+      /overflow-wrap:\s*anywhere|word-break:\s*break-(?:all|word)/,
+      '.ods-table td must not apply aggressive wrapping to all cells',
+    );
+  }
+
+  const tdCodeRule = css.match(/\.ods-table\s+td\s+code\s*\{([^}]*)\}/);
+  assert.ok(tdCodeRule, 'expected .ods-table td code rule in src/ods/styles.css');
+  assert.match(tdCodeRule[1], /overflow-wrap:\s*anywhere/);
+  assert.match(tdCodeRule[1], /word-break:\s*break-all/);
+
+  const preRule = css.match(/\.ods-panel\s+pre\s*\{([^}]*)\}/);
+  assert.ok(preRule, 'expected .ods-panel pre rule in src/ods/styles.css');
+  assert.match(preRule[1], /white-space:\s*pre-wrap/);
+  assert.match(preRule[1], /overflow-wrap:\s*anywhere/);
+});
+
+test('Demo 2 Stage 1 and Stage 2 handlers mutually clear the opposite stage state', () => {
+  const appSource = readFileSync(join(REPO_ROOT, 'src/ods/App.tsx'), 'utf8');
+
+  const stage1Match = appSource.match(
+    /const\s+runDemo2Stage1\s*=\s*useCallback\(async\s*\(\)\s*=>\s*\{([\s\S]*?)try\s*\{/,
+  );
+  assert.ok(stage1Match, 'expected runDemo2Stage1 handler preamble in src/ods/App.tsx');
+  assert.match(
+    stage1Match[1],
+    /setDemo2Stage2\(null\)/,
+    'runDemo2Stage1 must clear demo2Stage2 state before running',
+  );
+
+  const stage2Match = appSource.match(
+    /const\s+runDemo2Stage2\s*=\s*useCallback\(async\s*\(\)\s*=>\s*\{([\s\S]*?)try\s*\{/,
+  );
+  assert.ok(stage2Match, 'expected runDemo2Stage2 handler preamble in src/ods/App.tsx');
+  assert.match(
+    stage2Match[1],
+    /setDemo2Stage1\(null\)/,
+    'runDemo2Stage2 must clear demo2Stage1 state before running',
+  );
+});

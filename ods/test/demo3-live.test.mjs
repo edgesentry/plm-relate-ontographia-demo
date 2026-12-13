@@ -201,6 +201,104 @@ test('public/_headers CSP connect-src allows https://snapshots.edgesentry.io for
   );
 });
 
+test('groupConflicts and querySnapshotTables group by (conflict_id, subject) across multiple subjects', async () => {
+  const { groupConflicts, querySnapshotTables } = await import(
+    '../../src/ods/demo3-runner.mjs'
+  );
+
+  const conflicts = [
+    {
+      conflict_id: 'dataset-robot-type',
+      subject: 'robot type of dataset-a',
+      status: 'unresolved',
+      claim_source_url: 'https://example.org/datasets/a',
+    },
+    {
+      conflict_id: 'dataset-robot-type',
+      subject: 'robot type of dataset-a',
+      status: 'unresolved',
+      claim_source_url: 'https://example.org/datasets/a/info.json',
+    },
+    {
+      conflict_id: 'dataset-robot-type',
+      subject: 'robot type of dataset-b',
+      status: 'unresolved',
+      claim_source_url: 'https://example.org/datasets/b',
+    },
+    {
+      conflict_id: 'dataset-robot-type',
+      subject: 'robot type of dataset-b',
+      status: 'unresolved',
+      claim_source_url: 'https://example.org/datasets/b/info.json',
+    },
+  ];
+
+  const groups = groupConflicts(conflicts);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(
+    groups.map((g) => ({ id: g.id, subject: g.subject, claimCount: g.claims.length })),
+    [
+      { id: 'dataset-robot-type', subject: 'robot type of dataset-a', claimCount: 2 },
+      { id: 'dataset-robot-type', subject: 'robot type of dataset-b', claimCount: 2 },
+    ],
+  );
+
+  const nodes = [
+    { kind: 'Robot', id: 'SO-101', label: 'SO-101' },
+    {
+      kind: 'Dataset',
+      id: 'dataset-a',
+      label: 'Dataset A',
+      license: 'Apache-2.0',
+      source_url: 'https://example.org/datasets/a',
+      info_json_url: 'https://example.org/datasets/a/info.json',
+    },
+    {
+      kind: 'Dataset',
+      id: 'dataset-b',
+      label: 'Dataset B',
+      license: 'MIT',
+      source_url: 'https://example.org/datasets/b',
+      info_json_url: 'https://example.org/datasets/b/info.json',
+    },
+  ];
+  const edges = [
+    {
+      relation: 'uses',
+      from: 'dataset-a',
+      to: 'SO-101',
+      asserting_source: 'https://example.org/datasets/a',
+    },
+    {
+      relation: 'uses',
+      from: 'dataset-b',
+      to: 'SO-101',
+      asserting_source: 'https://example.org/datasets/b',
+    },
+  ];
+
+  const out = querySnapshotTables({ nodes, edges, conflicts, robotId: 'SO-101' });
+  assert.deepEqual(out.conflictsSummary, {
+    totalGroups: 2,
+    unresolvedCount: 2,
+    resolvedCount: 0,
+  });
+  assert.deepEqual(
+    out.rows.map((r) => ({ id: r.id, unresolved_conflict_ids: r.unresolved_conflict_ids })),
+    [
+      { id: 'dataset-a', unresolved_conflict_ids: ['dataset-robot-type'] },
+      { id: 'dataset-b', unresolved_conflict_ids: ['dataset-robot-type'] },
+    ],
+  );
+});
+
+test('src/ods/App.tsx distinguishes manifest-error heading from SHA-256 mismatch heading', () => {
+  const appSource = readFileSync(join(REPO_ROOT, 'src/ods/App.tsx'), 'utf8');
+  assert.match(appSource, /demo3Verify\.stage === 'manifest-error'/);
+  assert.match(appSource, /Manifest verification rejected \(results withheld\):/);
+  assert.match(appSource, /Web Crypto SHA-256 verification rejected \(results withheld\):/);
+});
+
 test('Demo 3 source files and stylesheet contain zero restricted wording terms', () => {
   const restricted =
     /\b(?:based on|compliant|conformant|certified)\b|準拠|認証|ODS Showcase|ODS Demo/i;

@@ -403,26 +403,28 @@ function toArrayBuffer(bytes) {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 
-function groupConflicts(conflictRows) {
-  const byId = new Map();
+export function groupConflicts(conflictRows) {
+  const byKey = new Map();
   for (const row of conflictRows) {
     const id = row.conflict_id;
     if (typeof id !== 'string' || id === '') continue;
-    let group = byId.get(id);
+    const subject = typeof row.subject === 'string' ? row.subject : '';
+    const key = JSON.stringify([id, subject]);
+    let group = byKey.get(key);
     if (!group) {
       group = {
         id,
-        subject: typeof row.subject === 'string' ? row.subject : '',
+        subject,
         status: typeof row.status === 'string' ? row.status : 'unresolved',
         claims: [],
       };
-      byId.set(id, group);
+      byKey.set(key, group);
     }
     if (typeof row.claim_source_url === 'string' && row.claim_source_url !== '') {
       group.claims.push({ sourceUrl: row.claim_source_url });
     }
   }
-  return Array.from(byId.values());
+  return Array.from(byKey.values());
 }
 
 function findDisputedNodeId(nodes, group) {
@@ -440,31 +442,20 @@ function findDisputedNodeId(nodes, group) {
 }
 
 /**
- * Query verified in-memory Parquet buffers (`nodes.parquet`, `edges.parquet`,
- * `conflicts.parquet`) locally using `hyparquet`.
+ * Query decoded snapshot tables (`nodes`, `edges`, `conflicts`) locally.
  *
  * Mirrors `ods/demo3/fixtures/intents/so101-datasets.json`: finds Dataset nodes
  * linked via outgoing `uses` edges to `robotId`, returning evidence URLs
  * (`asserting_source`), SPDX-normalized `license`, and `unresolved_conflict_ids`.
  *
  * @param {{
- *   verifiedBuffers: Record<string, Uint8Array>,
+ *   nodes: Array<Record<string, any>>,
+ *   edges: Array<Record<string, any>>,
+ *   conflicts: Array<Record<string, any>>,
  *   robotId: string,
  * }} options
  */
-export async function queryVerifiedSnapshotBrowser({ verifiedBuffers, robotId }) {
-  for (const required of REQUIRED_TABLES) {
-    if (!(verifiedBuffers?.[required] instanceof Uint8Array)) {
-      throw new Error(`Verified buffer missing required table ${required}.`);
-    }
-  }
-
-  const [nodes, edges, conflicts] = await Promise.all([
-    parquetReadObjects({ file: toArrayBuffer(verifiedBuffers['nodes.parquet']) }),
-    parquetReadObjects({ file: toArrayBuffer(verifiedBuffers['edges.parquet']) }),
-    parquetReadObjects({ file: toArrayBuffer(verifiedBuffers['conflicts.parquet']) }),
-  ]);
-
+export function querySnapshotTables({ nodes, edges, conflicts, robotId }) {
   const groups = groupConflicts(conflicts);
   const unresolvedByNodeId = new Map();
   let unresolvedCount = 0;
@@ -521,6 +512,31 @@ export async function queryVerifiedSnapshotBrowser({ verifiedBuffers, robotId })
       resolvedCount,
     },
   };
+}
+
+/**
+ * Query verified in-memory Parquet buffers (`nodes.parquet`, `edges.parquet`,
+ * `conflicts.parquet`) locally using `hyparquet`.
+ *
+ * @param {{
+ *   verifiedBuffers: Record<string, Uint8Array>,
+ *   robotId: string,
+ * }} options
+ */
+export async function queryVerifiedSnapshotBrowser({ verifiedBuffers, robotId }) {
+  for (const required of REQUIRED_TABLES) {
+    if (!(verifiedBuffers?.[required] instanceof Uint8Array)) {
+      throw new Error(`Verified buffer missing required table ${required}.`);
+    }
+  }
+
+  const [nodes, edges, conflicts] = await Promise.all([
+    parquetReadObjects({ file: toArrayBuffer(verifiedBuffers['nodes.parquet']) }),
+    parquetReadObjects({ file: toArrayBuffer(verifiedBuffers['edges.parquet']) }),
+    parquetReadObjects({ file: toArrayBuffer(verifiedBuffers['conflicts.parquet']) }),
+  ]);
+
+  return querySnapshotTables({ nodes, edges, conflicts, robotId });
 }
 
 /**

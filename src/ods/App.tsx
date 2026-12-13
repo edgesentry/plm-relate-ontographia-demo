@@ -1048,7 +1048,11 @@ export function App() {
 
           {demo3Verify && !demo3Verify.ok && (
             <div className="ods-alert ods-alert-error" role="alert">
-              <strong>Web Crypto SHA-256 verification rejected (results withheld):</strong>{' '}
+              <strong>
+                {demo3Verify.stage === 'manifest-error'
+                  ? 'Manifest verification rejected (results withheld):'
+                  : 'Web Crypto SHA-256 verification rejected (results withheld):'}
+              </strong>{' '}
               {demo3Verify.message}
               {demo3Verify.expected && demo3Verify.actual && (
                 <dl className="ods-meta">

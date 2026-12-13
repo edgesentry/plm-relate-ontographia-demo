@@ -445,11 +445,12 @@ export function App() {
     <main>
       <header className="app-header">
         <div>
-          <h1>ODS Showcase — Demos 1–3</h1>
+          <h1>Ontographia &amp; Priora — Deterministic Guardrails Demo</h1>
           <p className="ods-subtitle">
-            Static browser showcase for SAMM Aspect Model Intent compilation, single- and
-            two-organization BOM/BOP discrepancy checks, and verified Priora public snapshot
-            discovery. All computation runs locally in your browser with zero backend calls.
+            Independent OSS by EdgeSentry (Ontographia and Priora) designed to work alongside Open
+            Data Spaces and Lean PLM concepts, covering SAMM vocabulary guardrails, single- and
+            two-organization BOM/BOP checks, and checksum-verified Priora snapshot queries. All
+            computation runs locally in your browser with zero backend calls.
           </p>
         </div>
         <nav className="ods-nav" aria-label="Site navigation">
@@ -464,7 +465,7 @@ export function App() {
         </div>
       )}
 
-      <div className="ods-tabs" role="tablist" aria-label="ODS Demos">
+      <div className="ods-tabs" role="tablist" aria-label="Ontographia and Priora Demos">
         <button
           id="tab-demo1"
           type="button"

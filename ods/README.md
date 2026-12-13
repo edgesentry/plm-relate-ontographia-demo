@@ -15,7 +15,7 @@ and returns the same answer rows and executed Cypher.
 ## One command
 
 ```bash
-npm run ods:demo -- \
+npm run ods:samm-query -- \
   --service "http://www.uasl.com/instance#UaslServiceProd" \
   --intent ods/intents/uasl-landing-ports.json
 ```
@@ -52,9 +52,9 @@ operational error (bad arguments, digest mismatch, missing file).
 Try the failure paths:
 
 ```bash
-npm run ods:demo -- --service "http://www.example.com/unresolved-instance#UnresolvableServiceProd" \
+npm run ods:samm-query -- --service "http://www.example.com/unresolved-instance#UnresolvableServiceProd" \
   --intent ods/intents/uasl-landing-ports.json          # exits 2
-npm run ods:demo -- --service "http://www.uasl.com/instance#UaslServiceProd" \
+npm run ods:samm-query -- --service "http://www.uasl.com/instance#UaslServiceProd" \
   --intent ods/intents/uasl-unknown-term.json            # exits 3, names 'landsAt'
 ```
 
@@ -82,7 +82,7 @@ static-catalog service. Ports bind to `127.0.0.1` only.
 ```bash
 docker compose -f ods/docker/compose.yaml up -d --build
 docker compose -f ods/docker/compose.yaml logs seed     # "seeded 3 services ..."
-npm run ods:demo -- --discovery-url http://localhost:8085 \
+npm run ods:samm-query -- --discovery-url http://localhost:8085 \
   --service "http://www.uasl.com/instance#UaslServiceProd" \
   --intent ods/intents/uasl-landing-ports.json          # same rows as Stage 1
 docker compose -f ods/docker/compose.yaml down -v
@@ -100,9 +100,9 @@ organizations publish. Stage 1 covers one organization. The data is simulated
 from the public FarmBot Genesis v1.7 documents; it is not shipbuilding data.
 
 ```bash
-npm run ods:demo2 -- --dataset org-a-farmbot          # add --json for JSON
-npm run ods:demo2 -- --dataset org-a-farmbot --verify-upstream-schema   # needs network
-npm run ods:demo2 -- --dataset org-unpublished        # exits 2 (unresolved)
+npm run ods:bom-check -- --dataset org-a-farmbot          # add --json for JSON
+npm run ods:bom-check -- --dataset org-a-farmbot --verify-upstream-schema   # needs network
+npm run ods:bom-check -- --dataset org-unpublished        # exits 2 (unresolved)
 ```
 
 The run (`ods/demo2/lib/run.mjs`):
@@ -149,7 +149,7 @@ and names, removed assembly-chapter usage lines, and one part left out of the
 mapping). It is not shipbuilding data.
 
 ```bash
-npm run ods:demo2:stage2 -- --comparison org-a-vs-org-b          # add --json (and --full) for JSON
+npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b          # add --json (and --full) for JSON
 ```
 
 Exit codes: `0` ok; `1` digest mismatch on any input or on the derived graph,
@@ -179,8 +179,8 @@ Demo 3 applies the discover -> retrieve -> query pattern to a public `priora`
 snapshot fixture (`ods/demo3/fixtures/`):
 
 ```bash
-npm run ods:demo3 -- --query SO-101 --json
-npm run ods:demo3 -- --query unknown-robot   # exits 2 (not found)
+npm run ods:priora-query -- --query SO-101 --json
+npm run ods:priora-query -- --query unknown-robot   # exits 2 (not found)
 ```
 
 1. **Search** `ods/demo3/fixtures/catalog.json` for a matching snapshot entry
@@ -192,6 +192,12 @@ npm run ods:demo3 -- --query unknown-robot   # exits 2 (not found)
    `priora` on `PATH`) and return the catalog metadata, verification digests,
    and unchanged `priora query` JSON rows (`asserting_source`,
    `unresolved_conflict_ids`, and SPDX-normalized `license`).
+
+## Static Web showcase (`/ods/`)
+
+`ods/index.html` builds to `dist/ods/index.html` and serves Demos 1–3 on Cloudflare Workers Assets with zero Worker changes:
+- Demo 1 and Demo 2 run `@edgesentry/ontographia-wasm` and lazy `@relate/relate-wasm` in the browser over the committed fixtures.
+- Demo 3 runs live catalog search and Web Crypto SHA-256 verification (with an in-memory tamper toggle) over the fetched `manifest.json` and `.parquet` files, and displays the committed `priora v0.1.8` query artifact (`ods/demo3/fixtures/so101-query-result.json`), which CI drift-checks against `ods:priora-query`.
 
 ## Tests
 

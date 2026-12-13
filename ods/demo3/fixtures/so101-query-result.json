@@ -1,0 +1,67 @@
+{
+  "catalogEntry": {
+    "id": "so101-public",
+    "license": "Apache-2.0",
+    "publisher": {
+      "id": "edgesentry-priora",
+      "name": "EdgeSentry Priora Public Snapshot (fixture)"
+    },
+    "retrievedAt": "2026-12-12T00:00:00Z",
+    "robot": "SO-101",
+    "snapshot": {
+      "dir": "ods/demo3/fixtures/snapshots/so101-public",
+      "manifest": "ods/demo3/fixtures/snapshots/so101-public/manifest.json",
+      "manifestSha256": "dfe93ba239977e1a48ee23e88c6e5f0d237dd4487598713471d696f7ad8e2f07"
+    },
+    "title": "SO-101 public robot metadata snapshot (fixture)"
+  },
+  "intentPath": "ods/demo3/fixtures/intents/so101-datasets.json",
+  "queryResult": [
+    {
+      "asserting_source": "https://huggingface.co/datasets/1006labs/so101-table-clean-mujoco/blob/32491ac9aa4953fa031dce03bd3764ccad203518/meta/info.json",
+      "id": "1006labs/so101-table-clean-mujoco",
+      "label": "1006labs/so101-table-clean-mujoco dataset",
+      "license": "MIT",
+      "unresolved_conflict_ids": [
+        "conflict:so101-table-clean-mujoco-fps"
+      ]
+    },
+    {
+      "asserting_source": "https://huggingface.co/datasets/arash2060/so101-generalist-pretrain-v1/blob/d9fd943b692b8c10ad07017377f65162a9d3d661/meta/info.json",
+      "id": "arash2060/so101-generalist-pretrain-v1",
+      "label": "arash2060/so101-generalist-pretrain-v1 dataset",
+      "license": "Apache-2.0",
+      "unresolved_conflict_ids": []
+    }
+  ],
+  "verification": {
+    "dataFormatMajor": "1",
+    "files": {
+      "conflicts.parquet": {
+        "path": "conflicts.parquet",
+        "rows": 2,
+        "sha256": "58e7aafe09d81f0255b3afaa5241af51aafd70076a5474dd7341ac580e5553af"
+      },
+      "edges.parquet": {
+        "path": "edges.parquet",
+        "rows": 2,
+        "sha256": "3a7295a512246b59c4516bf12d2cbfc9396e48fbbd1d8370c975df6c2d55405f"
+      },
+      "nodes.parquet": {
+        "path": "nodes.parquet",
+        "rows": 3,
+        "sha256": "1196980a6ab7fb949ec1a76b4aa51f1d96387630bb5dd32d1fd06a8aa228abb8"
+      },
+      "search-index.parquet": {
+        "path": "search-index.parquet",
+        "rows": 3,
+        "sha256": "9a2ded936a33aa62c7710efce37b3de691bb681be3e8d1b04d7173896d46da74"
+      }
+    },
+    "format": "priora-snapshot",
+    "manifestSha256": "dfe93ba239977e1a48ee23e88c6e5f0d237dd4487598713471d696f7ad8e2f07",
+    "minPrioraVersion": "0.1.5",
+    "schemaVersion": "schema-sha256:82cf3662a795b3421a47076e5c57d887f097c3fab57e9342c1a3752f57eb1238",
+    "snapshotId": "so101-public-fixture"
+  }
+}

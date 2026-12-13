@@ -74,5 +74,5 @@ test('a rejected Intent prints "rejected: ..." naming the term and exits 3', () 
 test('missing arguments print usage and exit 1', () => {
   const run = runCli([]);
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /Usage: npm run ods:demo/);
+  assert.match(run.stderr, /Usage: npm run ods:samm-query/);
 });

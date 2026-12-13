@@ -16,7 +16,7 @@ import { canonicalJson } from '../../../src/farmbot/agent/canonical.mjs';
 import { runStage1, UnresolvedError } from '../lib/run.mjs';
 import { pinnedSchemaUrl } from '../lib/upstream.mjs';
 
-const USAGE = `Usage: npm run ods:demo2 -- --dataset <id> [--json] [--catalog <path>]
+const USAGE = `Usage: npm run ods:bom-check -- --dataset <id> [--json] [--catalog <path>]
                        [--verify-upstream-schema [--upstream-schema-url <url>]]
 
   --dataset <id>    Dataset id from ods/demo2/catalog/organizations.json,

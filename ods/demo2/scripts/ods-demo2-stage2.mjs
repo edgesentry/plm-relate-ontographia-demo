@@ -16,7 +16,7 @@
 import { canonicalJson } from '../../../src/farmbot/agent/canonical.mjs';
 import { exitCodeFor, EXIT, runStage2 } from '../lib/stage2.mjs';
 
-const USAGE = 'Usage: npm run ods:demo2:stage2 -- --comparison <id> [--json [--full]] [--catalog <path>]\n\n'
+const USAGE = 'Usage: npm run ods:bom-check:two-org -- --comparison <id> [--json [--full]] [--catalog <path>]\n\n'
   + '  --comparison <id>  Comparison id from ods/demo2/catalog/organizations.json, e.g. org-a-vs-org-b\n'
   + '  --json             Print the result as JSON (digests only for the derived graph and per-organization findings)\n'
   + '  --full             With --json, also print the derived graph body and both organizations\' findings\n'

@@ -914,6 +914,7 @@ expectDirective('connect-src', [
   `https://${modelHost}`,
   'https://us.aws.cdn.hf.co',
   `https://${modelLibHost}`,
+  'https://snapshots.edgesentry.io',
 ]);
 expectDirective('worker-src', ["'self'", 'blob:']);
 expectDirective('style-src', ["'self'"]);

@@ -1,4 +1,4 @@
-/* ODS Showcase styles layered on top of src/styles.css. */
+/* Ontographia & Priora demo styles layered on top of src/styles.css. */
 
 .ods-nav {
   display: flex;
@@ -264,4 +264,27 @@
   border: 1px solid var(--line);
   background: #f7f9fc;
   font-size: 0.82rem;
+}
+
+.ods-mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.ods-mode-btn {
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ods-mode-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
 }

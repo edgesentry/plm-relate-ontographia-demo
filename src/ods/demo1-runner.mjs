@@ -83,15 +83,38 @@ export function loadDemo1SampleGraph(db, executeWire, graph) {
 }
 
 /**
+ * Verify the sample graph bytes against the sidecar digest text.
+ *
+ * @param {Uint8Array} bytes
+ * @param {string} sidecarText
+ * @returns {Promise<{ graph: any, sha256: string }>}
+ */
+export async function verifySampleGraphBytes(bytes, sidecarText) {
+  const match = /sha256:([0-9a-f]{64})/.exec(sidecarText ?? '');
+  if (!match) {
+    throw new Error('sample graph digest sidecar is malformed');
+  }
+  const expected = match[1];
+  const actual = await sha256Hex(bytes);
+  if (actual !== expected) {
+    throw new Error(`sample graph digest mismatch: sidecar says ${expected}, found ${actual}`);
+  }
+  return { graph: JSON.parse(new TextDecoder().decode(bytes)), sha256: actual };
+}
+
+/**
  * Compile a Demo 1 Intent against a SAMM Aspect Model using Ontographia WASM,
  * and (when compiled and `relate` is provided) execute it on the sample graph.
+ * When `sampleGraphBytes` and `relate` are provided, the bytes are verified
+ * against `sampleGraphSidecar` before compiling or opening Relate.
  *
  * @param {{
  *   engine: { buildCypher: (ontology: string, intent: object | string, options?: object) => { query: string, params: Record<string, unknown> } },
  *   aspectTtl: string,
  *   aspectHint?: string,
  *   intent: object,
- *   sampleGraph?: any,
+ *   sampleGraphBytes?: Uint8Array,
+ *   sampleGraphSidecar?: string,
  *   relate?: { openRelateDb: () => any, executeWire: (db: any, query: string, params: Record<string, unknown> | null) => any },
  * }} options
  */
@@ -101,9 +124,18 @@ export async function runDemo1Browser(options) {
     aspectTtl,
     aspectHint = 'UASL_AspectModel.ttl',
     intent,
-    sampleGraph = null,
+    sampleGraphBytes = null,
+    sampleGraphSidecar = null,
     relate = null,
   } = options;
+
+  let sampleGraph = null;
+  let sampleGraphSha256 = null;
+  if (sampleGraphBytes && relate) {
+    const verified = await verifySampleGraphBytes(sampleGraphBytes, sampleGraphSidecar);
+    sampleGraph = verified.graph;
+    sampleGraphSha256 = verified.sha256;
+  }
 
   const aspectModelSha256 = await sha256Hex(TEXT_ENCODER.encode(aspectTtl));
 
@@ -147,6 +179,7 @@ export async function runDemo1Browser(options) {
   return {
     status: 'ok',
     aspectModelSha256,
+    sampleGraphSha256,
     executedCypher: compiled.query,
     params: compiled.params,
     columns,

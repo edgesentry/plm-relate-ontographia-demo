@@ -81,6 +81,16 @@ export const ODS_ASSET_FILES = [
     contentType: 'application/json; charset=utf-8',
   },
   {
+    source: 'ods/demo2/datasets/org-a/farmbot.lplm.json',
+    output: 'ods/fixtures/demo2/org-a/farmbot.lplm.json',
+    contentType: 'application/json; charset=utf-8',
+  },
+  {
+    source: 'ods/demo2/datasets/org-b/farmbot.lplm.json',
+    output: 'ods/fixtures/demo2/org-b/farmbot.lplm.json',
+    contentType: 'application/json; charset=utf-8',
+  },
+  {
     source: 'ods/demo2/mappings/org-a-to-org-b.parts.json',
     output: 'ods/fixtures/demo2/org-a-to-org-b.parts.json',
     contentType: 'application/json; charset=utf-8',

@@ -46,13 +46,16 @@ async function requireDigest(bytes, expectedSha256, label) {
  *   checks: Record<string, any>,
  *   seedBytes: Uint8Array,
  *   expectedSeedSha256: string,
- *   partSources: { format?: string, sources: Record<string, string> },
+ *   partSourcesBytes: Uint8Array,
+ *   expectedPartSourcesSha256: string,
  * }} options
  */
 export async function runDemo2Stage1Browser(options) {
-  const { engine, relate, ontology, checks, seedBytes, expectedSeedSha256, partSources } = options;
+  const { engine, relate, ontology, checks, seedBytes, expectedSeedSha256, partSourcesBytes, expectedPartSourcesSha256 } = options;
   const seedSha256 = await requireDigest(seedBytes, expectedSeedSha256, 'org-a seed');
   const seed = JSON.parse(TEXT_DECODER.decode(seedBytes));
+  await requireDigest(partSourcesBytes, expectedPartSourcesSha256, 'org-a part-sources');
+  const partSources = JSON.parse(TEXT_DECODER.decode(partSourcesBytes));
 
   const db = relate.openRelateDb();
   try {
@@ -90,8 +93,8 @@ export async function runDemo2Stage1Browser(options) {
  *   ontology: string,
  *   checks: Record<string, any>,
  *   partsIntent: any,
- *   orgA: { id: string, dataset: string, seedBytes: Uint8Array, expectedSeedSha256: string, partSources: { sources: Record<string, string> }, partSourcesSha256: string, exportSha256: string },
- *   orgB: { id: string, dataset: string, seedBytes: Uint8Array, expectedSeedSha256: string, partSources: { sources: Record<string, string> }, partSourcesSha256: string, exportSha256: string },
+ *   orgA: { id: string, dataset: string, seedBytes: Uint8Array, expectedSeedSha256: string, partSourcesBytes: Uint8Array, partSourcesSha256: string, exportBytes: Uint8Array, exportSha256: string },
+ *   orgB: { id: string, dataset: string, seedBytes: Uint8Array, expectedSeedSha256: string, partSourcesBytes: Uint8Array, partSourcesSha256: string, exportBytes: Uint8Array, exportSha256: string },
  *   mappingPath: string,
  *   mappingBytes: Uint8Array,
  *   expectedMappingSha256: string,
@@ -124,6 +127,9 @@ export async function runDemo2Stage2Browser(options) {
   };
 
   const runOrg = async (org) => {
+    const partSourcesSha256 = await requireDigest(org.partSourcesBytes, org.partSourcesSha256, `${org.id} part-sources`);
+    const exportSha256 = await requireDigest(org.exportBytes, org.exportSha256, `${org.id} export`);
+    const partSources = JSON.parse(TEXT_DECODER.decode(org.partSourcesBytes));
     const graphSha = await requireDigest(org.seedBytes, org.expectedSeedSha256, `${org.id} seed`);
     const seed = JSON.parse(TEXT_DECODER.decode(org.seedBytes));
     const db = relate.openRelateDb();
@@ -140,7 +146,7 @@ export async function runDemo2Stage2Browser(options) {
         checks,
         execute,
         seed: { bytes: org.seedBytes.byteLength, digest: `${SEED_FORMAT} sha256:${graphSha}` },
-        sources: org.partSources.sources,
+        sources: partSources.sources,
       });
       const rows = execute(partsQuery.cypher, partsQuery.params);
       const parts = new Map();
@@ -172,12 +178,12 @@ export async function runDemo2Stage2Browser(options) {
         dataset: org.dataset,
         digests: {
           graph: graphSha,
-          partSources: org.partSourcesSha256,
-          export: org.exportSha256,
+          partSources: partSourcesSha256,
+          export: exportSha256,
           findings: findingsSha,
         },
         parts,
-        sources: org.partSources.sources,
+        sources: partSources.sources,
         partsQuery,
         ruleQueries,
         findings,

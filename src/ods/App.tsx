@@ -162,6 +162,7 @@ export function App() {
 
   // Demo 3 state
   const [demo3Query, setDemo3Query] = useState('SO-101');
+  const [demo3SearchedQuery, setDemo3SearchedQuery] = useState('SO-101');
   const [demo3Busy, setDemo3Busy] = useState(false);
   const [demo3Tamper, setDemo3Tamper] = useState(false);
   const [demo3CatalogEntry, setDemo3CatalogEntry] = useState<Demo3CatalogEntry | null>(null);
@@ -203,15 +204,19 @@ export function App() {
       if (engineState.status !== 'ready') return;
       setDemo1Busy(true);
       setDemo1Error(null);
+      setDemo1Result(null);
       try {
         const intentFile =
           kind === 'valid' ? 'uasl-landing-ports.json' : 'uasl-unknown-term.json';
-        const [aspectTtl, intent, sampleGraph] = await Promise.all([
+        const [aspectTtl, intent, sampleGraphBytes, sampleGraphSidecar] = await Promise.all([
           fetchText('./fixtures/demo1/UASL_AspectModel.ttl'),
           fetchJson<Record<string, unknown>>(`./fixtures/demo1/${intentFile}`),
           kind === 'valid'
-            ? fetchJson<Record<string, unknown>>('./fixtures/demo1/uasl-sample.graph.json')
-            : Promise.resolve(null),
+            ? fetchBytes('./fixtures/demo1/uasl-sample.graph.json')
+            : Promise.resolve(undefined),
+          kind === 'valid'
+            ? fetchText('./fixtures/demo1/uasl-sample.graph.json.sha256')
+            : Promise.resolve(undefined),
         ]);
         const relate = kind === 'valid' ? await loadRelateLazy() : null;
         const result = await runDemo1Browser({
@@ -219,7 +224,8 @@ export function App() {
           aspectTtl,
           aspectHint: 'UASL_AspectModel.ttl',
           intent,
-          sampleGraph: sampleGraph ?? undefined,
+          sampleGraphBytes,
+          sampleGraphSidecar,
           relate: relate ?? undefined,
         });
         setDemo1Result({
@@ -227,6 +233,7 @@ export function App() {
           intentLabel: intentFile,
         });
       } catch (error) {
+        setDemo1Result(null);
         setDemo1Error(errorText(error));
       } finally {
         setDemo1Busy(false);
@@ -239,17 +246,16 @@ export function App() {
     if (engineState.status !== 'ready') return;
     setDemo2Busy('stage1');
     setDemo2Error(null);
+    setDemo2Stage1(null);
     try {
-      const [catalog, ontology, seedBytes, partSources, relate, ...checkJsons] =
+      const [catalog, ontology, seedBytes, partSourcesBytes, relate, ...checkJsons] =
         await Promise.all([
           fetchJson<{ datasets: Array<{ id: string; distributions: Record<string, { sha256: string }> }> }>(
             './fixtures/demo2/organizations.json',
           ),
           fetchText('./fixtures/demo2/farmbot.native.yaml'),
           fetchBytes('./fixtures/demo2/org-a/farmbot.seed.json'),
-          fetchJson<{ sources: Record<string, string> }>(
-            './fixtures/demo2/org-a/farmbot.part-sources.json',
-          ),
+          fetchBytes('./fixtures/demo2/org-a/farmbot.part-sources.json'),
           loadRelateLazy(),
           ...INTENT_FILES.map((file) =>
             fetchJson<Record<string, unknown>>(`./fixtures/demo2/checks/${file}`),
@@ -268,7 +274,8 @@ export function App() {
         checks,
         seedBytes,
         expectedSeedSha256: orgA.distributions.graph.sha256,
-        partSources,
+        partSourcesBytes,
+        expectedPartSourcesSha256: orgA.distributions.partSources.sha256,
       });
       setDemo2Stage1({
         seedSha256: out.seedSha256,
@@ -277,6 +284,8 @@ export function App() {
         findings: out.findings.findings as Demo2Stage1State['findings'],
       });
     } catch (error) {
+      setDemo2Stage1(null);
+      setDemo2Stage2(null);
       setDemo2Error(errorText(error));
     } finally {
       setDemo2Busy('idle');
@@ -287,15 +296,18 @@ export function App() {
     if (engineState.status !== 'ready') return;
     setDemo2Busy('stage2');
     setDemo2Error(null);
+    setDemo2Stage2(null);
     try {
       const [
         catalog,
         ontology,
         partsIntent,
         orgASeedBytes,
-        orgAPartSources,
+        orgAPartSourcesBytes,
+        orgAExportBytes,
         orgBSeedBytes,
-        orgBPartSources,
+        orgBPartSourcesBytes,
+        orgBExportBytes,
         mappingBytes,
         relate,
         ...checkJsons
@@ -315,13 +327,11 @@ export function App() {
         fetchText('./fixtures/demo2/farmbot.native.yaml'),
         fetchJson<Record<string, unknown>>('./fixtures/demo2/stage2-parts.json'),
         fetchBytes('./fixtures/demo2/org-a/farmbot.seed.json'),
-        fetchJson<{ sources: Record<string, string> }>(
-          './fixtures/demo2/org-a/farmbot.part-sources.json',
-        ),
+        fetchBytes('./fixtures/demo2/org-a/farmbot.part-sources.json'),
+        fetchBytes('./fixtures/demo2/org-a/farmbot.lplm.json'),
         fetchBytes('./fixtures/demo2/org-b/farmbot.seed.json'),
-        fetchJson<{ sources: Record<string, string> }>(
-          './fixtures/demo2/org-b/farmbot.part-sources.json',
-        ),
+        fetchBytes('./fixtures/demo2/org-b/farmbot.part-sources.json'),
+        fetchBytes('./fixtures/demo2/org-b/farmbot.lplm.json'),
         fetchBytes('./fixtures/demo2/org-a-to-org-b.parts.json'),
         loadRelateLazy(),
         ...INTENT_FILES.map((file) =>
@@ -350,8 +360,9 @@ export function App() {
           dataset: orgAEntry.id,
           seedBytes: orgASeedBytes,
           expectedSeedSha256: orgAEntry.distributions.graph.sha256,
-          partSources: orgAPartSources,
+          partSourcesBytes: orgAPartSourcesBytes,
           partSourcesSha256: orgAEntry.distributions.partSources.sha256,
+          exportBytes: orgAExportBytes,
           exportSha256: orgAEntry.distributions.export.sha256,
         },
         orgB: {
@@ -359,8 +370,9 @@ export function App() {
           dataset: orgBEntry.id,
           seedBytes: orgBSeedBytes,
           expectedSeedSha256: orgBEntry.distributions.graph.sha256,
-          partSources: orgBPartSources,
+          partSourcesBytes: orgBPartSourcesBytes,
           partSourcesSha256: orgBEntry.distributions.partSources.sha256,
+          exportBytes: orgBExportBytes,
           exportSha256: orgBEntry.distributions.export.sha256,
         },
         mappingPath: comparison.mapping.path,
@@ -370,6 +382,8 @@ export function App() {
       });
       setDemo2Stage2(out as Demo2Stage2State);
     } catch (error) {
+      setDemo2Stage1(null);
+      setDemo2Stage2(null);
       setDemo2Error(errorText(error));
     } finally {
       setDemo2Busy('idle');
@@ -379,6 +393,7 @@ export function App() {
   const runDemo3 = useCallback(
     async (queryOverride?: string, tamperOverride?: boolean) => {
       const q = queryOverride ?? demo3Query;
+      setDemo3SearchedQuery(q);
       const tamper = tamperOverride ?? demo3Tamper;
       setDemo3Busy(true);
       setDemo3Error(null);
@@ -852,7 +867,7 @@ export function App() {
                 const next = !demo3Tamper;
                 setDemo3Tamper(next);
                 if (demo3CatalogEntry) {
-                  runDemo3(demo3Query, next);
+                  runDemo3(demo3SearchedQuery, next);
                 }
               }}
             >

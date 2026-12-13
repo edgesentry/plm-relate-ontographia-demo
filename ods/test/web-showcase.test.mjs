@@ -77,8 +77,12 @@ test('Demo 1 browser runner compiles valid SAMM Intent and rejects unknown-term 
     join(REPO_ROOT, 'ods/fixtures/sdk-for-semantics/UASL_AspectModel/UASL_AspectModel.ttl'),
     'utf8',
   );
-  const sampleGraph = JSON.parse(
-    readFileSync(join(REPO_ROOT, 'ods/graph/uasl-sample.graph.json'), 'utf8'),
+  const sampleGraphBytes = new Uint8Array(
+    readFileSync(join(REPO_ROOT, 'ods/graph/uasl-sample.graph.json')),
+  );
+  const sampleGraphSidecar = readFileSync(
+    join(REPO_ROOT, 'ods/graph/uasl-sample.graph.json.sha256'),
+    'utf8',
   );
   const validIntent = JSON.parse(
     readFileSync(join(REPO_ROOT, 'ods/intents/uasl-landing-ports.json'), 'utf8'),
@@ -92,11 +96,13 @@ test('Demo 1 browser runner compiles valid SAMM Intent and rejects unknown-term 
     aspectTtl,
     aspectHint: 'UASL_AspectModel.ttl',
     intent: validIntent,
-    sampleGraph,
+    sampleGraphBytes,
+    sampleGraphSidecar,
     relate,
   });
   assert.equal(okResult.status, 'ok');
   assert.match(okResult.aspectModelSha256, /^[0-9a-f]{64}$/);
+  assert.match(okResult.sampleGraphSha256, /^[0-9a-f]{64}$/);
   assert.match(okResult.executedCypher, /\$param_0/);
   assert.equal(okResult.rows.length, 2);
   assert.ok(okResult.rows.some((row) => row.port_name === 'South Heliport'));
@@ -106,11 +112,69 @@ test('Demo 1 browser runner compiles valid SAMM Intent and rejects unknown-term 
     aspectTtl,
     aspectHint: 'UASL_AspectModel.ttl',
     intent: unknownIntent,
-    sampleGraph,
-    relate,
   });
   assert.equal(rejectedResult.status, 'rejected');
   assert.match(rejectedResult.error, /landsAt/);
+});
+
+test('Demo 1 browser runner rejects a sample graph whose .sha256 sidecar does not match', async () => {
+  const { runDemo1Browser } = await import('../../src/ods/demo1-runner.mjs');
+  const engine = await loadOntographia(readFileSync(ONTOGRAPHIA_WASM));
+  const aspectTtl = readFileSync(
+    join(REPO_ROOT, 'ods/fixtures/sdk-for-semantics/UASL_AspectModel/UASL_AspectModel.ttl'),
+    'utf8',
+  );
+  const intent = JSON.parse(
+    readFileSync(join(REPO_ROOT, 'ods/intents/uasl-landing-ports.json'), 'utf8'),
+  );
+  const sampleGraphBytes = new Uint8Array(
+    readFileSync(join(REPO_ROOT, 'ods/graph/uasl-sample.graph.json')),
+  );
+  const sampleGraphSidecar = readFileSync(
+    join(REPO_ROOT, 'ods/graph/uasl-sample.graph.json.sha256'),
+    'utf8',
+  );
+  const relate = {
+    openRelateDb() {
+      throw new Error('relate must not be opened');
+    },
+  };
+  const baseOptions = {
+    engine,
+    aspectTtl,
+    aspectHint: 'UASL_AspectModel.ttl',
+    intent,
+    relate,
+  };
+
+  await assert.rejects(
+    runDemo1Browser({
+      ...baseOptions,
+      sampleGraphBytes,
+      sampleGraphSidecar: `sha256:${'0'.repeat(64)}`,
+    }),
+    /sample graph digest mismatch/,
+  );
+
+  const tamperedBytes = new Uint8Array(sampleGraphBytes);
+  tamperedBytes[0] ^= 0x01;
+  await assert.rejects(
+    runDemo1Browser({
+      ...baseOptions,
+      sampleGraphBytes: tamperedBytes,
+      sampleGraphSidecar,
+    }),
+    /sample graph digest mismatch/,
+  );
+
+  await assert.rejects(
+    runDemo1Browser({
+      ...baseOptions,
+      sampleGraphBytes,
+      sampleGraphSidecar: 'garbage',
+    }),
+    /sidecar is malformed/,
+  );
 });
 
 test('Demo 2 browser runner executes Stage 1 BOM/BOP checks and Stage 2 two-org comparison', async () => {
@@ -139,12 +203,18 @@ test('Demo 2 browser runner executes Stage 1 BOM/BOP checks and Stage 2 two-org 
   );
 
   const orgASeedBytes = new Uint8Array(readFileSync(join(REPO_ROOT, orgAEntry.distributions.graph.path)));
-  const orgAPartSources = JSON.parse(
-    readFileSync(join(REPO_ROOT, orgAEntry.distributions.partSources.path), 'utf8'),
+  const orgAPartSourcesBytes = new Uint8Array(
+    readFileSync(join(REPO_ROOT, orgAEntry.distributions.partSources.path)),
   );
   const orgBSeedBytes = new Uint8Array(readFileSync(join(REPO_ROOT, orgBEntry.distributions.graph.path)));
-  const orgBPartSources = JSON.parse(
-    readFileSync(join(REPO_ROOT, orgBEntry.distributions.partSources.path), 'utf8'),
+  const orgBPartSourcesBytes = new Uint8Array(
+    readFileSync(join(REPO_ROOT, orgBEntry.distributions.partSources.path)),
+  );
+  const orgAExportBytes = new Uint8Array(
+    readFileSync(join(REPO_ROOT, orgAEntry.distributions.export.path)),
+  );
+  const orgBExportBytes = new Uint8Array(
+    readFileSync(join(REPO_ROOT, orgBEntry.distributions.export.path)),
   );
   const mappingBytes = new Uint8Array(readFileSync(join(REPO_ROOT, comparison.mapping.path)));
 
@@ -155,12 +225,13 @@ test('Demo 2 browser runner executes Stage 1 BOM/BOP checks and Stage 2 two-org 
     checks,
     seedBytes: orgASeedBytes,
     expectedSeedSha256: orgAEntry.distributions.graph.sha256,
-    partSources: orgAPartSources,
+    partSourcesBytes: orgAPartSourcesBytes,
+    expectedPartSourcesSha256: orgAEntry.distributions.partSources.sha256,
   });
   assert.equal(stage1.seedSha256, orgAEntry.distributions.graph.sha256);
   assert.ok(stage1.findings.findings.length > 0);
 
-  const stage2 = await runDemo2Stage2Browser({
+  const stage2Options = {
     engine,
     relate,
     ontology,
@@ -171,8 +242,9 @@ test('Demo 2 browser runner executes Stage 1 BOM/BOP checks and Stage 2 two-org 
       dataset: orgAEntry.id,
       seedBytes: orgASeedBytes,
       expectedSeedSha256: orgAEntry.distributions.graph.sha256,
-      partSources: orgAPartSources,
+      partSourcesBytes: orgAPartSourcesBytes,
       partSourcesSha256: orgAEntry.distributions.partSources.sha256,
+      exportBytes: orgAExportBytes,
       exportSha256: orgAEntry.distributions.export.sha256,
     },
     orgB: {
@@ -180,19 +252,69 @@ test('Demo 2 browser runner executes Stage 1 BOM/BOP checks and Stage 2 two-org 
       dataset: orgBEntry.id,
       seedBytes: orgBSeedBytes,
       expectedSeedSha256: orgBEntry.distributions.graph.sha256,
-      partSources: orgBPartSources,
+      partSourcesBytes: orgBPartSourcesBytes,
       partSourcesSha256: orgBEntry.distributions.partSources.sha256,
+      exportBytes: orgBExportBytes,
       exportSha256: orgBEntry.distributions.export.sha256,
     },
     mappingPath: comparison.mapping.path,
     mappingBytes,
     expectedMappingSha256: comparison.mapping.sha256,
     expectedDerivedSha256: comparison.derivedGraph.sha256,
-  });
+  };
+  const stage2 = await runDemo2Stage2Browser(stage2Options);
   assert.equal(stage2.derivedGraphSha256, comparison.derivedGraph.sha256);
   assert.ok(stage2.discrepancyCounts.QuantityDifference > 0);
   assert.ok(stage2.discrepancyCounts.AbsenceDifference > 0);
   assert.ok(stage2.discrepancyCounts.UnmappedPart > 0);
+
+  const flippedStage1PartSources = new Uint8Array(orgAPartSourcesBytes);
+  flippedStage1PartSources[0] ^= 0x01;
+  await assert.rejects(
+    runDemo2Stage1Browser({
+      engine,
+      relate,
+      ontology,
+      checks,
+      seedBytes: orgASeedBytes,
+      expectedSeedSha256: orgAEntry.distributions.graph.sha256,
+      partSourcesBytes: flippedStage1PartSources,
+      expectedPartSourcesSha256: orgAEntry.distributions.partSources.sha256,
+    }),
+    /digest mismatch/,
+  );
+
+  const flippedOrgAPartSources = new Uint8Array(orgAPartSourcesBytes);
+  flippedOrgAPartSources[0] ^= 0x01;
+  await assert.rejects(
+    runDemo2Stage2Browser({
+      ...stage2Options,
+      orgA: { ...stage2Options.orgA, partSourcesBytes: flippedOrgAPartSources },
+    }),
+    /org-a part-sources/,
+  );
+
+  const flippedOrgBExport = new Uint8Array(orgBExportBytes);
+  flippedOrgBExport[0] ^= 0x01;
+  await assert.rejects(
+    runDemo2Stage2Browser({
+      ...stage2Options,
+      orgB: { ...stage2Options.orgB, exportBytes: flippedOrgBExport },
+    }),
+    /org-b export/,
+  );
+});
+
+test('ODS asset plugin emits the Stage 2 export fixtures', async () => {
+  const { ODS_ASSET_FILES } = await import('../../scripts/vite-plugin-ods-assets.mjs');
+  const orgAExport = ODS_ASSET_FILES.find(
+    (asset) => asset.output === 'ods/fixtures/demo2/org-a/farmbot.lplm.json',
+  );
+  const orgBExport = ODS_ASSET_FILES.find(
+    (asset) => asset.output === 'ods/fixtures/demo2/org-b/farmbot.lplm.json',
+  );
+  assert.equal(orgAExport.source, 'ods/demo2/datasets/org-a/farmbot.lplm.json');
+  assert.equal(orgBExport.source, 'ods/demo2/datasets/org-b/farmbot.lplm.json');
 });
 
 test('Demo 3 browser runner searches catalog and verifies/rejects snapshot digests via Web Crypto', async () => {

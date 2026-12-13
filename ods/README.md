@@ -183,12 +183,6 @@ npm run ods:priora-query -- --query SO-101 --json
 npm run ods:priora-query -- --query unknown-robot   # exits 2 (not found)
 ```
 
-## Static Web showcase (`/ods/`)
-
-`ods/index.html` builds to `dist/ods/index.html` and serves Demos 1–3 on Cloudflare Workers Assets with zero Worker changes:
-- Demo 1 and Demo 2 run `@edgesentry/ontographia-wasm` and lazy `@relate/relate-wasm` in the browser over the committed fixtures.
-- Demo 3 runs live catalog search and Web Crypto SHA-256 verification (with an in-memory tamper toggle) over the fetched `manifest.json` and `.parquet` files, and displays the committed `priora v0.1.8` query artifact (`ods/demo3/fixtures/so101-query-result.json`), which CI drift-checks against `ods:priora-query`.
-
 1. **Search** `ods/demo3/fixtures/catalog.json` for a matching snapshot entry
    (recording `publisher`, `license`, `retrievedAt`, and `manifestSha256`).
    Zero or ambiguous matches exit `2` without guessing.
@@ -198,6 +192,12 @@ npm run ods:priora-query -- --query unknown-robot   # exits 2 (not found)
    `priora` on `PATH`) and return the catalog metadata, verification digests,
    and unchanged `priora query` JSON rows (`asserting_source`,
    `unresolved_conflict_ids`, and SPDX-normalized `license`).
+
+## Static Web showcase (`/ods/`)
+
+`ods/index.html` builds to `dist/ods/index.html` and serves Demos 1–3 on Cloudflare Workers Assets with zero Worker changes:
+- Demo 1 and Demo 2 run `@edgesentry/ontographia-wasm` and lazy `@relate/relate-wasm` in the browser over the committed fixtures.
+- Demo 3 runs live catalog search and Web Crypto SHA-256 verification (with an in-memory tamper toggle) over the fetched `manifest.json` and `.parquet` files, and displays the committed `priora v0.1.8` query artifact (`ods/demo3/fixtures/so101-query-result.json`), which CI drift-checks against `ods:priora-query`.
 
 ## Tests
 

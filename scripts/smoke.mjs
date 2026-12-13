@@ -1211,6 +1211,96 @@ async function main() {
     assert(!mobileLayout.chipOverflow, 'a chip overflows the mobile viewport');
     await mobile.close();
 
+    const odsPage = await context.newPage();
+    odsPage.on('pageerror', (error) => pageErrors.push(`ods: ${error.message}`));
+    await odsPage.setViewportSize({ width: 1280, height: 800 });
+    await odsPage.goto(`${base}ods/`, { waitUntil: 'networkidle' });
+    await odsPage.waitForSelector('button:has-text("Run Valid Intent"):not([disabled])', {
+      timeout: 20000,
+    });
+
+    await odsPage.click('#tab-demo2');
+    await odsPage.click('button:has-text("Run Stage 1")');
+    await odsPage.waitForSelector('h3:has-text("Stage 1")', { timeout: 20000 });
+    await odsPage.click('button:has-text("Run Stage 2")');
+    await odsPage.waitForSelector('h3:has-text("Stage 2")', { timeout: 20000 });
+    assert(
+      !(await odsPage.locator('h3:has-text("Stage 1")').isVisible()),
+      'ODS Demo 2 Stage 2 must clear Stage 1 output',
+    );
+    await odsPage.click('button:has-text("Run Stage 1")');
+    await odsPage.waitForSelector('h3:has-text("Stage 1")', { timeout: 20000 });
+    assert(
+      !(await odsPage.locator('h3:has-text("Stage 2")').isVisible()),
+      'ODS Demo 2 Stage 1 must clear Stage 2 output',
+    );
+
+    await odsPage.click('#tab-demo3');
+    await odsPage.click('button:has-text("Search & Verify")');
+    await odsPage.waitForSelector('text=Pre-generated query output', { timeout: 20000 });
+    const odsDesktopLayout = await odsPage.evaluate(() => ({
+      docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      tableOverflows: Array.from(document.querySelectorAll('.ods-table-wrap')).map(
+        (el) => el.scrollWidth > el.clientWidth + 1,
+      ),
+    }));
+    assert(!odsDesktopLayout.docOverflow, 'ODS Demo 3 overflows 1280px desktop viewport');
+    assert(
+      odsDesktopLayout.tableOverflows.length === 2 &&
+        odsDesktopLayout.tableOverflows.every((overflow) => !overflow),
+      'ODS Demo 3 tables must fit 1280px desktop viewport without horizontal scroll',
+    );
+
+    await odsPage.setViewportSize({ width: 390, height: 844 });
+    const odsDemo3Mobile = await odsPage.evaluate(() => {
+      const tables = Array.from(document.querySelectorAll('.ods-table'));
+      const lineCount = (td) => {
+        const range = document.createRange();
+        range.selectNodeContents(td);
+        return range.getClientRects().length;
+      };
+      return {
+        docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        bytesLines: Array.from(tables[0].querySelectorAll('tbody tr')).map((tr) =>
+          lineCount(tr.children[1]),
+        ),
+        licenseLines: Array.from(tables[1].querySelectorAll('tbody tr')).map((tr) =>
+          lineCount(tr.children[1]),
+        ),
+      };
+    });
+    assert(!odsDemo3Mobile.docOverflow, 'ODS Demo 3 overflows 390px mobile viewport');
+    assert(
+      odsDemo3Mobile.bytesLines.every((n) => n === 1),
+      `ODS Demo 3 Bytes cells wrapped at 390px: ${odsDemo3Mobile.bytesLines.join(',')}`,
+    );
+    assert(
+      odsDemo3Mobile.licenseLines.every((n) => n === 1),
+      `ODS Demo 3 License cells wrapped at 390px: ${odsDemo3Mobile.licenseLines.join(',')}`,
+    );
+
+    await odsPage.click('#tab-demo2');
+    await odsPage.click('button:has-text("Run Stage 1")');
+    await odsPage.waitForSelector('h3:has-text("Stage 1")', { timeout: 20000 });
+    const odsDemo2Mobile = await odsPage.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll('.ods-table tbody tr')).slice(0, 5);
+      const lineCount = (td) => {
+        const range = document.createRange();
+        range.selectNodeContents(td);
+        return range.getClientRects().length;
+      };
+      return {
+        docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        severityLines: rows.map((tr) => lineCount(tr.children[2])),
+      };
+    });
+    assert(!odsDemo2Mobile.docOverflow, 'ODS Demo 2 Stage 1 overflows 390px mobile viewport');
+    assert(
+      odsDemo2Mobile.severityLines.every((n) => n === 1),
+      `ODS Demo 2 Severity cells wrapped at 390px: ${odsDemo2Mobile.severityLines.join(',')}`,
+    );
+    await odsPage.close();
+
     console.log(
       JSON.stringify(
         {

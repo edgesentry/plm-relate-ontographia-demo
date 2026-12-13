@@ -247,6 +247,7 @@ export function App() {
     setDemo2Busy('stage1');
     setDemo2Error(null);
     setDemo2Stage1(null);
+    setDemo2Stage2(null);
     try {
       const [catalog, ontology, seedBytes, partSourcesBytes, relate, ...checkJsons] =
         await Promise.all([
@@ -296,6 +297,7 @@ export function App() {
     if (engineState.status !== 'ready') return;
     setDemo2Busy('stage2');
     setDemo2Error(null);
+    setDemo2Stage1(null);
     setDemo2Stage2(null);
     try {
       const [

@@ -173,6 +173,26 @@ the mapping-entry line, the evidence file and line and the executed Cypher of
 both organizations. Regenerate the data and pins with
 `node ods/demo2/scripts/build-stage2-data.mjs` (`--check` to verify).
 
+## Demo 3 Stage 1: priora public snapshot (Issue #151)
+
+Demo 3 applies the discover -> retrieve -> query pattern to a public `priora`
+snapshot fixture (`ods/demo3/fixtures/`):
+
+```bash
+npm run ods:demo3 -- --query SO-101 --json
+npm run ods:demo3 -- --query unknown-robot   # exits 2 (not found)
+```
+
+1. **Search** `ods/demo3/fixtures/catalog.json` for a matching snapshot entry
+   (recording `publisher`, `license`, `retrievedAt`, and `manifestSha256`).
+   Zero or ambiguous matches exit `2` without guessing.
+2. **Verify** `manifest.json` and every Parquet table's SHA-256 digest before
+   querying (any mismatch exits `1`).
+3. **Query** the verified snapshot with `priora query` (`PRIORA_BIN` or
+   `priora` on `PATH`) and return the catalog metadata, verification digests,
+   and unchanged `priora query` JSON rows (`asserting_source`,
+   `unresolved_conflict_ids`, and SPDX-normalized `license`).
+
 ## Tests
 
 ```bash

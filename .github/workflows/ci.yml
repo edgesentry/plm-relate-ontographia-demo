@@ -55,6 +55,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Install verified priora v0.1.8
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/priora-0.1.8-linux-x86_64.tar.gz" \
+            "https://github.com/edgesentry/priora/releases/download/v0.1.8/priora-0.1.8-linux-x86_64.tar.gz"
+          echo "2eca2190ebd3009f38a189f84048be33689e97e2d72e750cb70938cb8b3f21b7  $RUNNER_TEMP/priora-0.1.8-linux-x86_64.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/priora-bin"
+          tar -xzf "$RUNNER_TEMP/priora-0.1.8-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/priora-bin"
+          echo "$RUNNER_TEMP/priora-bin" >> "$GITHUB_PATH"
       # Offline: committed ODS fixtures, sample graph and npm-pinned @edgesentry/ontographia-wasm only.
       - run: npm run test:ods
   farmbot-smoke:

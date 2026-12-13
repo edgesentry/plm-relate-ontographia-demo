@@ -1,0 +1,21 @@
+{
+  "start": { "class": "Dataset", "alias": "dataset" },
+  "traverse": [
+    {
+      "relationship": "uses",
+      "direction": "out",
+      "alias": "link",
+      "to": { "class": "Robot", "alias": "robot" }
+    }
+  ],
+  "filter": [
+    { "alias": "robot", "property": "id", "op": "eq", "value": "SO-101" }
+  ],
+  "return": [
+    { "alias": "dataset", "property": "id", "as_name": "id" },
+    { "alias": "dataset", "property": "label", "as_name": "label" },
+    { "alias": "dataset", "property": "license", "as_name": "license" },
+    { "alias": "link", "property": "asserting_source", "as_name": "asserting_source" }
+  ],
+  "order_by": { "alias": "id", "descending": false }
+}

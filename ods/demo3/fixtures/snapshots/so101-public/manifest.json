@@ -1,0 +1,27 @@
+{
+  "format": "priora-snapshot",
+  "data_format_major": "1",
+  "snapshot_id": "so101-public-fixture",
+  "schema_version": "schema-sha256:82cf3662a795b3421a47076e5c57d887f097c3fab57e9342c1a3752f57eb1238",
+  "min_priora_version": "0.1.5",
+  "files": {
+    "nodes.parquet": {
+      "sha256": "1196980a6ab7fb949ec1a76b4aa51f1d96387630bb5dd32d1fd06a8aa228abb8",
+      "rows": 3
+    },
+    "edges.parquet": {
+      "sha256": "3a7295a512246b59c4516bf12d2cbfc9396e48fbbd1d8370c975df6c2d55405f",
+      "rows": 2
+    },
+    "conflicts.parquet": {
+      "sha256": "58e7aafe09d81f0255b3afaa5241af51aafd70076a5474dd7341ac580e5553af",
+      "rows": 2
+    },
+    "search-index.parquet": {
+      "sha256": "9a2ded936a33aa62c7710efce37b3de691bb681be3e8d1b04d7173896d46da74",
+      "rows": 3,
+      "format": "priora-search-index",
+      "index_format_version": "1"
+    }
+  }
+}

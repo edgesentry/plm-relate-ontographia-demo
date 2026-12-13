@@ -1,0 +1,29 @@
+{
+  "format": "ods-demo3-snapshot-catalog-v1",
+  "description": "Recorded Stage 1 static catalog of public priora snapshots for ODS Demo 3.",
+  "snapshots": [
+    {
+      "id": "so101-public",
+      "title": "SO-101 public robot metadata snapshot (fixture)",
+      "robot": "SO-101",
+      "keywords": [
+        "so-101",
+        "so101",
+        "robot",
+        "datasets"
+      ],
+      "publisher": {
+        "id": "edgesentry-priora",
+        "name": "EdgeSentry Priora Public Snapshot (fixture)"
+      },
+      "license": "Apache-2.0",
+      "retrievedAt": "2026-12-12T00:00:00Z",
+      "snapshot": {
+        "dir": "ods/demo3/fixtures/snapshots/so101-public",
+        "manifest": "ods/demo3/fixtures/snapshots/so101-public/manifest.json",
+        "manifestSha256": "dfe93ba239977e1a48ee23e88c6e5f0d237dd4487598713471d696f7ad8e2f07"
+      },
+      "defaultIntent": "ods/demo3/fixtures/intents/so101-datasets.json"
+    }
+  ]
+}

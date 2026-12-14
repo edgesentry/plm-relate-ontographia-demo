@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ODS Demo 3, Stage 1: discover, verify, and query a priora public snapshot.
+// Demo 3, Stage 1: discover, verify, and query a priora public snapshot.
 //
 //   node ods/demo3/scripts/ods-demo3.mjs [--query <term> | --snapshot <id>]
 //     [--intent <path>] [--catalog <path>] [--json]

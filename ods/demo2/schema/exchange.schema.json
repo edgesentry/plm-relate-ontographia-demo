@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ods-demo2-lplm-exchange-v1",
-  "title": "ODS Demo 2 exchange envelope and evidence sidecar",
+  "title": "Demo 2 exchange envelope and evidence sidecar",
   "description": "Demo-defined envelope around Lean PLM style BOM/BOP entity payloads and an evidence sidecar. Entity payloads are checked against this demo's own export profile; the upstream draft schema is only checked at run time (see ods/demo2/upstream/PROVENANCE.md).",
   "type": "object",
   "required": [

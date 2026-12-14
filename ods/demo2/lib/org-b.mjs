@@ -1,4 +1,4 @@
-// Organization B for ODS Demo 2 Stage 2, derived deterministically from
+// Organization B for Demo 2 Stage 2, derived deterministically from
 // organization A's graph (the public FarmBot Genesis v1.7 documents).
 //
 // The data is simulated. Organization B stands for a second company that keeps

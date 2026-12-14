@@ -1,4 +1,4 @@
-// Browser- and Node-safe core for ODS Demo 2 Stage 2: explicit part-ID mapping
+// Browser- and Node-safe core for Demo 2 Stage 2: explicit part-ID mapping
 // and derived cross-organization graph construction.
 //
 // No Node built-in imports: hashing is left to callers (Node uses node:crypto,

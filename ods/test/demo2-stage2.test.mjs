@@ -1,4 +1,4 @@
-// ODS Demo 2, Stage 2 (Issue #155): two organizations and an explicit
+// Demo 2, Stage 2 (Issue #155): two organizations and an explicit
 // part-ID mapping -> derived cross-organization graph -> discrepancies with
 // evidence and executed Cypher. Offline on committed fixtures.
 

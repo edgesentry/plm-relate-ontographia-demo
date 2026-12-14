@@ -1,4 +1,4 @@
-// Browser- and Node-testable runner for ODS Demo 1:
+// Browser- and Node-testable runner for Demo 1:
 // SAMM Aspect Model -> Ontographia WASM Intent compile -> optional Relate WASM execute.
 
 import { sha256Hex } from '../farmbot/seed-digest.mjs';

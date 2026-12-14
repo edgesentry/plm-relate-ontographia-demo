@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ODS Demo 2, Stage 1: one organization's dataset from the recorded catalog.
+// Demo 2, Stage 1: one organization's dataset from the recorded catalog.
 //
 //   node ods/demo2/scripts/ods-demo2.mjs --dataset <id> [--json] [--catalog <path>]
 //     [--verify-upstream-schema [--upstream-schema-url <url>]]

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Deterministically (re)build the UASL sample graph for the ODS demo.
+// Deterministically (re)build the UASL sample graph for the /ods/ demo.
 //
 // The graph is synthetic data written for this repository: it uses only the
 // classes, properties and relationships the pinned UASL Aspect Model

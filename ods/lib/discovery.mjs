@@ -101,7 +101,7 @@ export function buildDomainApplication(record) {
   return {
     domainAppId: record.serviceId,
     domainAppName: record.title,
-    domainAppDescription: 'ODS Data Exchange Service registered for ODS Demo 1 Stage 2',
+    domainAppDescription: 'ODS Data Exchange Service registered for Demo 1 Stage 2',
     domainAppRdf: JSON.stringify(rdf),
   };
 }

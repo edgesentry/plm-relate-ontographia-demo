@@ -1,4 +1,4 @@
-// Engine loading for the ODS demo: the published SAMM-capable Ontographia WASM
+// Engine loading for the /ods/ demo: the published SAMM-capable Ontographia WASM
 // from `node_modules/@edgesentry/ontographia-wasm` and the Relate WASM used to
 // execute the compiled Cypher.
 

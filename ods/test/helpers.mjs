@@ -1,4 +1,4 @@
-// Shared constants for the ODS demo tests. The glob `ods/test/*.test.mjs`
+// Shared constants for the /ods/ demo tests. The glob `ods/test/*.test.mjs`
 // only picks up `.test.mjs` files, so this module is never run standalone.
 
 import { createHash } from 'node:crypto';

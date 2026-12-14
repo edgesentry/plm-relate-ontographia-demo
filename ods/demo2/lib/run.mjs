@@ -1,4 +1,4 @@
-// ODS Demo 2, Stage 1: one organization's dataset -> document mismatch findings.
+// Demo 2, Stage 1: one organization's dataset -> document mismatch findings.
 //
 // Pipeline: recorded organization catalog -> resolve one dataset entry ->
 // retrieve its graph, part page paths and Lean PLM export (each checked

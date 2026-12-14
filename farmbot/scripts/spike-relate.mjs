@@ -5,7 +5,7 @@
 // This script is a throwaway measurement harness, not production generation
 // code:
 //   1. read the DuckDB extract built by farmbot/scripts/extract.mjs (read-only),
-//   2. build a seed graph that follows farmbot/ontology/farmbot.native.yaml,
+//   2. build a seed graph that follows farmbot/ontology/farmbot.linkml.yaml,
 //      including ancestor labels on concrete nodes for the abstract classes,
 //   3. load it into an in-memory RelateDb with UNWIND $rows,
 //   4. compile the five preset-question Intents with Ontographia and run
@@ -26,7 +26,7 @@ import initRelate, { RelateDb } from '@relate/relate-wasm';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const DEFAULT_EXTRACT = resolve(ROOT, 'farmbot/dist/farmbot.duckdb');
 
 function packageDir(specifier) {
@@ -759,7 +759,7 @@ async function main() {
     const entry = { id, position, question, intent, cypher: null, params: null };
     try {
       const built = ontographia.buildCypher(ontologyText, intent, {
-        ontologyPathHint: 'farmbot.native.yaml',
+        ontologyPathHint: 'farmbot.linkml.yaml',
       });
       entry.cypher = built.query;
       entry.params = built.params;

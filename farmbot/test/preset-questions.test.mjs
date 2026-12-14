@@ -17,7 +17,7 @@ import { planQuestion } from '../../src/farmbot/plan.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 const EXTRACT = resolve(ROOT, 'farmbot/scripts/extract.mjs');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const INTENTS_DIR = resolve(ROOT, 'farmbot/intents');
 const ORACLE_DIR = resolve(ROOT, 'farmbot/oracle');
 const GOLD_RESULTS = resolve(ROOT, 'farmbot/oracle/default-results.gold.json');
@@ -199,7 +199,7 @@ const compiled = new Map(
   QUESTION_FILES.map((file) => [
     file,
     engine.buildCypher(ontologyText, intents.get(file), {
-      ontologyPathHint: 'farmbot.native.yaml',
+      ontologyPathHint: 'farmbot.linkml.yaml',
     }),
   ]),
 );

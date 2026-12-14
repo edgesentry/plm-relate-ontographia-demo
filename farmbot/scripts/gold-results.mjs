@@ -24,7 +24,7 @@ import { SEED_DIGEST } from '../../src/farmbot/seed-digest.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
-const ONTOLOGY_PATH = join(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = join(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const INTENTS_DIR = join(ROOT, 'farmbot/intents');
 const SEED_PATH = join(ROOT, 'farmbot/dist/farmbot.seed.json');
 const GOLD_PATH = join(ROOT, 'farmbot/oracle/default-results.gold.json');

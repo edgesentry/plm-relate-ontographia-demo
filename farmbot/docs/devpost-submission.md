@@ -101,7 +101,7 @@ We were inspired to build a deterministic, auditable alternative powered by **Re
 ### How we built it
 
 #### 1. DuckDB Extraction & Dual-Mode Relate Graph Architecture
-We pinned **FarmBot Genesis v1.7** as a git submodule, extracted EBOM, SBOM, BOP, packing, and service records with **DuckDB**, and mapped them into the extracted FarmBot property graph using a declarative YAML ontology (`farmbot/ontology/farmbot.native.yaml`).
+We pinned **FarmBot Genesis v1.7** as a git submodule, extracted EBOM, SBOM, BOP, packing, and service records with **DuckDB**, and mapped them into the extracted FarmBot property graph using a declarative YAML ontology (`farmbot/ontology/farmbot.linkml.yaml`).
 
 We run **Relate** in two complementary modes:
 - **In-browser `:memory:` (`@relate/relate-wasm`)**: Lazily loads Relate WASM on the first audit run, fetches `farmbot.seed.json`, verifies its integrity via Web Crypto SHA-256, and executes all queries inside a tab-scoped `:memory:` database.

@@ -7,7 +7,7 @@ Static, in-browser PLM graph audit with Ontographia and **Relate, Neo4j's lightw
 ## Live demo
 
 - **FarmBot PLM Audit (primary):** <https://demo.edgesentry.io/farmbot/> (cross-document inconsistency checks over FarmBot Genesis v1.7 with process-lane diagrams, executed Cypher provenance, and deterministic claim verification).
-- **ODS Showcase (Demos 1–3):** <https://demo.edgesentry.io/ods/> (in-browser SAMM Aspect Model Intent compilation, single- and two-organization BOM/BOP discrepancy checks, and Web Crypto verified Priora snapshot discovery; local CLI scripts `ods:samm-query`, `ods:bom-check`, `ods:bom-check:two-org`, and `ods:priora-query` documented in [`ods/README.md`](ods/README.md)).
+- **Ontographia & Priora (/ods/):** <https://demo.edgesentry.io/ods/> (in-browser SAMM Aspect Model Intent compilation, single- and two-organization BOM/BOP discrepancy checks, and Web Crypto verified Priora snapshot discovery; local CLI scripts `ods:samm-query`, `ods:bom-check`, `ods:bom-check:two-org`, and `ods:priora-query` documented in [`ods/README.md`](ods/README.md)).
 - **Desk-fan fixture (secondary / pre-contest):** <https://demo.edgesentry.io/> (static EOL / ECO Intent-compilation screen at `/`).
 
 ## Use case
@@ -25,7 +25,7 @@ The project uses **Relate, Neo4j's lightweight graph database**, in two compleme
 
 - **In-browser `:memory:` (`@relate/relate-wasm`, `/farmbot/`):** Because a browser tab has no filesystem, `/farmbot/` lazily loads Relate WASM on the first Run (never on first paint), fetches `/farmbot/farmbot.seed.json`, verifies its SHA-256 digest with Web Crypto, loads the graph into a tab-scoped `:memory:` database, and executes Ontographia-compiled Cypher queries. Browser-computed findings are verified against the committed findings sidecar by canonical-JSON SHA-256; nothing is sent to any server.
 - **Persistent directory store (`@relate/relate`, `farmbot/dist/farmbot.relate-store/`):** For offline verification and judge inspection, the same seed compiles into a persistent Relate directory store using the JSON snapshot codec (`graph.json` can be read as plain JSON or opened read-only from Node). Both client packages are pinned in `package.json`.
-- **Graph model:** FarmBot Genesis v1.7 EBOM/MBOM/BOP/packing/service data extracted via DuckDB and mapped using `farmbot/ontology/farmbot.native.yaml`. Committed node and relationship counts live in `relateStore.nodes` and `relateStore.relationships` inside `farmbot/dist/farmbot.release.json`. See [`farmbot/docs/relate-store.md`](farmbot/docs/relate-store.md) and [`farmbot/docs/checks.md`](farmbot/docs/checks.md).
+- **Graph model:** FarmBot Genesis v1.7 EBOM/MBOM/BOP/packing/service data extracted via DuckDB and mapped using `farmbot/ontology/farmbot.linkml.yaml`. Committed node and relationship counts live in `relateStore.nodes` and `relateStore.relationships` inside `farmbot/dist/farmbot.release.json`. See [`farmbot/docs/relate-store.md`](farmbot/docs/relate-store.md) and [`farmbot/docs/checks.md`](farmbot/docs/checks.md).
 
 ## Quick start
 

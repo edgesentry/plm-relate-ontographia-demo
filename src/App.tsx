@@ -265,7 +265,7 @@ export function App() {
       intent = resolveIntentByPath(chip.intent_path) as object;
       cypher = engine.og.buildCypher(ontology, intent, {
         dialect: 'cypher25',
-        ontologyPathHint: 'plm.native.yaml',
+        ontologyPathHint: 'plm.linkml.yaml',
       });
     } catch (error) {
       setRunError({ kind: 'compile', message: errorText(error) });
@@ -332,7 +332,7 @@ export function App() {
     try {
       cypher = engine.og.buildCypher(ontology, validated.value, {
         dialect: 'cypher25',
-        ontologyPathHint: 'plm.native.yaml',
+        ontologyPathHint: 'plm.linkml.yaml',
       });
     } catch (error) {
       reject('compile', errorText(error));

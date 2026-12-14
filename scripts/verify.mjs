@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import { BUNDLE_PATH, generateBundle } from './build-notify-bundle.mjs';
+import { assertNoNativeYaml } from './check-no-native-yaml.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const fail = (message) => {
@@ -52,9 +53,16 @@ if (committedBundle !== freshBundle) {
   fail('worker/generated/notify-bundle.json is stale (run `npm run build:notify`)');
 }
 
+section('LinkML migration guard');
+try {
+  assertNoNativeYaml(root);
+} catch (error) {
+  fail(error.message);
+}
+
 section('vendored data');
 const dataDir = join(root, 'vendor/ontographia/data');
-for (const file of ['plm.native.yaml', 'chips.json', 'fixtures/deskfan_eol.graph.json']) {
+for (const file of ['plm.linkml.yaml', 'chips.json', 'fixtures/deskfan_eol.graph.json']) {
   if (!existsSync(join(dataDir, file))) fail(`missing data file ${file}`);
 }
 const intentFiles = readdirSync(join(dataDir, 'intents'))
@@ -110,7 +118,7 @@ for (const [relative, text] of [
   ['chips.json', readFileSync(join(dataDir, 'chips.json'), 'utf8')],
   ['fixtures/deskfan_eol.graph.json', fixtureText],
   ...intentFiles.map((file) => [`intents/${file}`, readFileSync(join(dataDir, 'intents', file), 'utf8')]),
-  ['plm.native.yaml', readFileSync(join(dataDir, 'plm.native.yaml'), 'utf8')],
+  ['plm.linkml.yaml', readFileSync(join(dataDir, 'plm.linkml.yaml'), 'utf8')],
 ]) {
   if (/pfas/i.test(text)) fail(`PFAS content in ${relative}`);
 }
@@ -175,12 +183,12 @@ for (const abi of [0, 2, '1', null]) {
   if (!rejected) fail(`ABI guard accepted invalid version ${String(abi)}`);
 }
 
-const ontologyText = readFileSync(join(dataDir, 'plm.native.yaml'), 'utf8');
+const ontologyText = readFileSync(join(dataDir, 'plm.linkml.yaml'), 'utf8');
 const compiled = new Map();
 for (const file of intentFiles) {
   const result = og.buildCypher(ontologyText, intents.get(file), {
     dialect: 'cypher25',
-    ontologyPathHint: 'plm.native.yaml',
+    ontologyPathHint: 'plm.linkml.yaml',
   });
   if (!result.query || typeof result.query !== 'string') fail(`WASM smoke: empty query for ${file}`);
   if (!result.params || typeof result.params !== 'object') fail(`WASM smoke: bad params for ${file}`);
@@ -190,7 +198,7 @@ let malformedRejected = false;
 try {
   og.buildCypher(ontologyText, { not: 'an-intent' }, {
     dialect: 'cypher25',
-    ontologyPathHint: 'plm.native.yaml',
+    ontologyPathHint: 'plm.linkml.yaml',
   });
 } catch {
   malformedRejected = true;

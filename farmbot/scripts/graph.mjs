@@ -50,7 +50,7 @@ const ROOT = resolve(FARMBOT_DIR, '..');
 
 export const GRAPH_FORMAT = 'farmbot-graph-v1';
 export const DEFAULT_EXTRACT = resolve(FARMBOT_DIR, 'dist/farmbot.duckdb');
-export const DEFAULT_ONTOLOGY = resolve(FARMBOT_DIR, 'ontology/farmbot.native.yaml');
+export const DEFAULT_ONTOLOGY = resolve(FARMBOT_DIR, 'ontology/farmbot.linkml.yaml');
 export const RECIPE_DIR = resolve(FARMBOT_DIR, 'recipes');
 export const DEFAULT_OUT = resolve(FARMBOT_DIR, 'dist');
 
@@ -166,50 +166,42 @@ function splitList(value) {
 
 export function loadOntology(ontologyPath) {
   const document = parse(readFileSync(ontologyPath, 'utf8'));
+  const rawClasses = document?.classes;
+  if (!rawClasses || typeof rawClasses !== 'object' || Array.isArray(rawClasses)) {
+    throw new Error('ontology must declare a LinkML classes mapping');
+  }
+  const rawSlots = document?.slots ?? {};
+  if (typeof rawSlots !== 'object' || Array.isArray(rawSlots)) {
+    throw new Error('ontology slots must be a mapping');
+  }
+
   const classNames = new Set();
   const superClasses = new Map();
 
-  for (const entry of document.classes ?? []) {
-    if (typeof entry.name !== 'string' || entry.name.length === 0) {
+  for (const [name, entry] of Object.entries(rawClasses)) {
+    if (typeof name !== 'string' || name.length === 0) {
       throw new Error('ontology class without a name');
     }
-    if (classNames.has(entry.name)) {
-      throw new Error(`duplicate ontology class ${entry.name}`);
-    }
-    classNames.add(entry.name);
-    superClasses.set(
-      entry.name,
-      (entry.super_classes ?? []).map((parent) => {
-        if (typeof parent !== 'string') {
-          throw new Error(`ontology class ${entry.name} has a non-string superclass`);
+    classNames.add(name);
+    const parents = [];
+    if (entry?.mixins !== undefined) {
+      if (!Array.isArray(entry.mixins)) {
+        throw new Error(`ontology class ${name} mixins must be an array`);
+      }
+      for (const mixin of entry.mixins) {
+        if (typeof mixin !== 'string') {
+          throw new Error(`ontology class ${name} has a non-string superclass`);
         }
-        return parent;
-      }),
-    );
-  }
-
-  const relationships = new Map();
-  for (const entry of document.relationships ?? []) {
-    if (typeof entry.name !== 'string' || entry.name.length === 0) {
-      throw new Error('ontology relationship without a name');
+        parents.push(mixin);
+      }
     }
-    if (relationships.has(entry.name)) {
-      throw new Error(`duplicate ontology relationship ${entry.name}`);
+    if (entry?.is_a !== undefined && entry.is_a !== null) {
+      if (typeof entry.is_a !== 'string') {
+        throw new Error(`ontology class ${name} has a non-string superclass`);
+      }
+      if (!parents.includes(entry.is_a)) parents.push(entry.is_a);
     }
-    if (!classNames.has(entry.from_class)) {
-      throw new Error(
-        `ontology relationship ${entry.name} names undeclared class ${entry.from_class}`,
-      );
-    }
-    if (!classNames.has(entry.to_class)) {
-      throw new Error(
-        `ontology relationship ${entry.name} names undeclared class ${entry.to_class}`,
-      );
-    }
-    relationships.set(entry.name, {
-      from: entry.from_class,
-      to: entry.to_class,
-    });
+    superClasses.set(name, parents);
   }
 
   for (const [name, parents] of superClasses) {
@@ -220,19 +212,34 @@ export function loadOntology(ontologyPath) {
     }
   }
 
+  const relationships = new Map();
   const properties = new Map();
-  for (const entry of document.properties ?? []) {
-    if (!classNames.has(entry.owner_class)) {
-      throw new Error(
-        `ontology property ${entry.name} is owned by undeclared class ${entry.owner_class}`,
-      );
+  const defaultRange = typeof document?.default_range === 'string' ? document.default_range : null;
+
+  for (const [className, entry] of Object.entries(rawClasses)) {
+    for (const slotName of entry?.slots ?? []) {
+      const slot = rawSlots[slotName];
+      if (!slot || typeof slot !== 'object') {
+        throw new Error(`ontology class ${className} references undeclared slot ${slotName}`);
+      }
+      const range = slot.range ?? defaultRange;
+      if (typeof range !== 'string' || range.length === 0) {
+        throw new Error(`ontology slot ${slotName} has no range`);
+      }
+      if (classNames.has(range)) {
+        if (relationships.has(slotName)) {
+          throw new Error(`duplicate ontology relationship ${slotName}`);
+        }
+        relationships.set(slotName, { from: className, to: range });
+      } else {
+        if (!properties.has(className)) properties.set(className, new Set());
+        const names = properties.get(className);
+        if (names.has(slotName)) {
+          throw new Error(`duplicate ontology property ${className}.${slotName}`);
+        }
+        names.add(slotName);
+      }
     }
-    if (!properties.has(entry.owner_class)) properties.set(entry.owner_class, new Set());
-    const names = properties.get(entry.owner_class);
-    if (names.has(entry.name)) {
-      throw new Error(`duplicate ontology property ${entry.owner_class}.${entry.name}`);
-    }
-    names.add(entry.name);
   }
 
   const labelCache = new Map();

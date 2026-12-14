@@ -1,0 +1,365 @@
+# FarmBot Genesis v1.7 — standalone LinkML ontology for this demo.
+#
+# This file is self-contained. It does not import, extend, wrap or copy any
+# other ontology, and it is not coupled to the unrelated product structure
+# demo that lives elsewhere in this repository.
+#
+# Scope: one pinned release of the FarmBot Genesis documentation set, as
+# normalised into the DuckDB extract built by farmbot/scripts/extract.mjs.
+#
+# The engineering BOM grouping (assembly chapters) and the manufacturing BOM
+# grouping (pre-assembly, kit, bag, carton) are views constructed by this
+# repository. "EBOM" and "MBOM" are our labels, not official FarmBot terms,
+# and this model does not claim to reproduce how FarmBot organises or builds
+# its product.
+#
+# The BOP lane of the /farmbot/ process-lane diagram is the same kind of
+# constructed view: each AssemblyChapter and PreAssembly node is drawn as a
+# process-step container of documented instructions. It is a view of the
+# documentation, not FarmBot's factory routing, so this ontology declares no
+# WorkCenter class and no Operation class.
+#
+# Per-link facts such as quantities live on the Usage node rather than on
+# relationship properties.
+
+id: https://example.org/farmbot-demo
+name: farmbot
+linkml_version: 1.7.0
+description: Standalone LinkML ontology for the pinned FarmBot Genesis v1.7 documentation extract.
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  fb: http://example.org/farmbot-demo#
+
+default_range: string
+
+classes:
+  Item:
+    description: >-
+      Abstract superclass for anything a usage line can point at: parts, and
+      the manufacturing containers built from them.
+  Structure:
+    description: >-
+      Abstract superclass for the things that own usage lines: assembly
+      chapters, manufacturing containers, and service procedures.
+    slots:
+      - path
+      - title
+      - HAS_USAGE
+    slot_usage:
+      path:
+        required: true
+        identifier: true
+  Part:
+    is_a: Item
+    description: >-
+      A part page in the FarmBot BOM, one row of the `part` table.
+    slots:
+      - name
+      - slug
+      - category_slug
+      - quantity_standard
+      - quantity_xl
+      - has_variants
+      - market_price
+      - material_raw
+      - material_name
+      - IN_CATEGORY
+      - HAS_PART_VARIANT
+      - HAS_MATERIAL
+  PartVariant:
+    description: >-
+      One purchasable option of a part, such as a length, one row of the
+      `part_variant` table. Not the same thing as a product variant.
+    slots:
+      - part_name
+      - variant_index
+      - label
+      - length
+      - internal_part_name
+      - quantity_standard
+      - quantity_xl
+  BomCategory:
+    description: >-
+      A BOM category page that parts are filed under, one row of the
+      `bom_category` table.
+    slots:
+      - slug
+      - title
+      - path
+      - part_count
+    slot_usage:
+      slug:
+        required: true
+        identifier: true
+  ProductVariant:
+    description: >-
+      One version of the machine as a whole. Two nodes exist, `standard`
+      (Genesis) and `xl` (Genesis XL); the extract stores this as the
+      `version` column.
+    slots:
+      - code
+      - label
+  AssemblyChapter:
+    is_a: Structure
+    description: >-
+      One assembly instruction page, one row of the `assembly_page` table.
+      Used here as a constructed EBOM grouping, which is our label rather
+      than an official FarmBot term. In the BOP lane of the process-lane
+      diagram each AssemblyChapter is a process-step container of documented
+      instructions, a constructed view rather than FarmBot's factory routing.
+    slots:
+      - chapter
+      - reference_count
+  ServiceProcedure:
+    is_a: Structure
+    description: >-
+      One troubleshooting or maintenance page that references parts, one row
+      of the `service_page` table. Its references are usage lines, so a
+      service page is a fourth kind of Structure beside the assembly and
+      manufacturing containers.
+    slots:
+      - kind
+      - reference_count
+  ManufacturingContainer:
+    is_a: Structure
+    mixins:
+      - Item
+    description: >-
+      Abstract container in the constructed MBOM view: a pre-assembly, a
+      kit, a bag or the carton. MBOM is our label, not an official FarmBot
+      term.
+  PreAssembly:
+    is_a: ManufacturingContainer
+    description: >-
+      A pre-assembly page, one row of the `preassembly_page` table. Some of
+      these pages have no machine-readable component list and therefore no
+      usage lines. In the BOP lane of the process-lane diagram each
+      PreAssembly is a process-step container of documented instructions, a
+      constructed view rather than FarmBot's factory routing, and the
+      machine-readable limit of a page is its recorded `machine_readable` and
+      `machine_readable_reason`, never a guessed routing stage.
+    slots:
+      - machine_readable
+      - machine_readable_reason
+      - pdf_count
+  Kit:
+    is_a: ManufacturingContainer
+    description: >-
+      A packing page that lists a kit, one row of the `packing_page` table,
+      excluding the main carton page.
+  Bag:
+    is_a: ManufacturingContainer
+    description: >-
+      A bag inside a kit: a `packing_item` row with `item_kind = 'pack'`,
+      and the `Accessory bag BOM` section of a pre-assembly page.
+  Carton:
+    is_a: ManufacturingContainer
+    description: >-
+      The main carton packing page, the `packing_page` row for
+      `main-carton.md`.
+  Usage:
+    description: >-
+      One reference line, from `assembly_reference`, `preassembly_reference`,
+      `packing_item` or `service_reference`, whether or not it resolved to a
+      part. Carries the quantity and the resolution result, because
+      relationships have no properties.
+    slots:
+      - quantity
+      - quantity_text
+      - unit
+      - section
+      - source_kind
+      - line_number
+      - display_name
+      - match_method
+      - sub_packing
+      - USES_ITEM
+      - APPLIES_TO
+  Correspondence:
+    description: >-
+      Abstract superclass for nodes derived by comparing the extract with
+      itself, rather than read from a single source table.
+  QuantityComparison:
+    is_a: Correspondence
+    description: >-
+      One packing-list quantity compared with the quantity declared on the
+      part page, for one product variant; a row of the
+      `quantity_comparison` table.
+    slots:
+      - packing_quantity
+      - part_quantity
+      - difference
+      - status
+      - note
+      - sections
+      - COMPARES_PART
+      - COMPARED_IN
+      - FOR_VARIANT
+  QuantityDifference:
+    is_a: QuantityComparison
+    description: >-
+      A quantity comparison whose packing count differs from the part page
+      count. One node per row of the `quantity_difference` table.
+    slots:
+      - packing_minus_part
+  UnmatchedName:
+    is_a: Correspondence
+    description: >-
+      A display name that did not resolve to a part, one row of the
+      `unmatched_name` table or one unresolved name from `service_reference`.
+    slots:
+      - display_name
+      - normalized_name
+      - singular_name
+      - reference_count
+      - source_kinds
+      - status
+      - SEEN_IN
+      - CANDIDATE
+  DesignChange:
+    description: >-
+      One text unit of the v1.7 Change Log page, one row of the `change_note`
+      table. `path` is the Change Log page; `line` is the 1-based first source
+      line of the unit.
+    slots:
+      - path
+      - section
+      - text
+      - line
+      - AFFECTS_PART
+    slot_usage:
+      path:
+        required: true
+  Material:
+    description: >-
+      One documented material string from the `specs.material` key of a BOM
+      part page, normalized so strings that differ only by case or internal
+      spacing (typographic twins) share one node. Reached from a part through
+      HAS_MATERIAL. This is the constructed SBOM view of this repository: a
+      view over the material strings the pinned FarmBot Genesis v1.7
+      documentation records, like the EBOM and MBOM groupings. It is not a
+      software BOM, not a CAS-level substance list, and not a spare-parts
+      list; a part page without `specs.material` reaches no material node,
+      and no material is invented for it.
+
+slots:
+  IN_CATEGORY:
+    range: BomCategory
+  HAS_PART_VARIANT:
+    range: PartVariant
+  HAS_USAGE:
+    range: Usage
+  USES_ITEM:
+    range: Item
+  APPLIES_TO:
+    range: ProductVariant
+  COMPARES_PART:
+    range: Part
+  COMPARED_IN:
+    range: ManufacturingContainer
+  FOR_VARIANT:
+    range: ProductVariant
+  SEEN_IN:
+    range: Structure
+  CANDIDATE:
+    range: Part
+  AFFECTS_PART:
+    range: Part
+  HAS_MATERIAL:
+    range: Material
+
+  name:
+    range: string
+    required: true
+    identifier: true
+  slug:
+    range: string
+  category_slug:
+    range: string
+  quantity_standard:
+    range: integer
+  quantity_xl:
+    range: integer
+  has_variants:
+    range: boolean
+  market_price:
+    range: string
+  material_raw:
+    range: string
+  material_name:
+    range: string
+  part_name:
+    range: string
+  variant_index:
+    range: integer
+  label:
+    range: string
+  length:
+    range: string
+  internal_part_name:
+    range: string
+  title:
+    range: string
+  path:
+    range: string
+  part_count:
+    range: integer
+  code:
+    range: string
+    required: true
+    identifier: true
+  chapter:
+    range: string
+  reference_count:
+    range: integer
+  machine_readable:
+    range: boolean
+  machine_readable_reason:
+    range: string
+  pdf_count:
+    range: integer
+  kind:
+    range: string
+  quantity:
+    range: integer
+  quantity_text:
+    range: string
+  unit:
+    range: string
+  section:
+    range: string
+  source_kind:
+    range: string
+  line_number:
+    range: integer
+  display_name:
+    range: string
+  match_method:
+    range: string
+  sub_packing:
+    range: string
+  packing_quantity:
+    range: integer
+  part_quantity:
+    range: integer
+  difference:
+    range: integer
+  status:
+    range: string
+  note:
+    range: string
+  sections:
+    range: string
+  packing_minus_part:
+    range: integer
+  normalized_name:
+    range: string
+  singular_name:
+    range: string
+  source_kinds:
+    range: string
+  text:
+    range: string
+  line:
+    range: integer

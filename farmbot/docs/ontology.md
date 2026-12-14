@@ -1,7 +1,7 @@
 # FarmBot Genesis ontology
 
 This document describes the standalone ontology in
-`farmbot/ontology/farmbot.native.yaml` and how it maps onto the DuckDB extract
+`farmbot/ontology/farmbot.linkml.yaml` and how it maps onto the DuckDB extract
 built by `farmbot/scripts/extract.mjs`. The YAML is the source of truth for the
 classes, relationships and properties; this document records the purpose and the
 design constraints behind them.
@@ -76,7 +76,7 @@ another container.
 kind of node: both describe one comparison, and the subclass only marks the
 subset whose packing count disagrees with the part page. The full class list,
 superclasses and their source tables are in
-`farmbot/ontology/farmbot.native.yaml`.
+`farmbot/ontology/farmbot.linkml.yaml`.
 
 ### Constructed views, not official labels
 
@@ -92,7 +92,7 @@ node has one lane, so the assembly-chapter, pre-assembly and
 pre-assembly-page evidence of a finding moved onto the `bop` lane instead of
 being duplicated into a second lane. Each `AssemblyChapter` and `PreAssembly`
 node is drawn there as a process-step container of documented instructions.
-It is not FarmBot's factory routing: `farmbot/ontology/farmbot.native.yaml`
+It is not FarmBot's factory routing: `farmbot/ontology/farmbot.linkml.yaml`
 declares no `WorkCenter` class and no `Operation` class, and no work centre
 or routing stage is invented for the diagram.
 

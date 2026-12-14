@@ -277,7 +277,7 @@ export function App() {
           fetchJson<{ datasets: Array<{ id: string; distributions: Record<string, { sha256: string }> }> }>(
             './fixtures/demo2/organizations.json',
           ),
-          fetchText('./fixtures/demo2/farmbot.native.yaml'),
+          fetchText('./fixtures/demo2/farmbot.linkml.yaml'),
           fetchBytes('./fixtures/demo2/org-a/farmbot.seed.json'),
           fetchBytes('./fixtures/demo2/org-a/farmbot.part-sources.json'),
           loadRelateLazy(),
@@ -349,7 +349,7 @@ export function App() {
             derivedGraph: { sha256: string };
           }>;
         }>('./fixtures/demo2/organizations.json'),
-        fetchText('./fixtures/demo2/farmbot.native.yaml'),
+        fetchText('./fixtures/demo2/farmbot.linkml.yaml'),
         fetchJson<Record<string, unknown>>('./fixtures/demo2/stage2-parts.json'),
         fetchBytes('./fixtures/demo2/org-a/farmbot.seed.json'),
         fetchBytes('./fixtures/demo2/org-a/farmbot.part-sources.json'),

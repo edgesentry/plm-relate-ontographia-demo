@@ -41,7 +41,7 @@ export const MANIFEST_FORMAT = 'farmbot-release-manifest-v1';
 export const DEFAULT_STORE_DIR = resolve(FARMBOT_DIR, 'dist', STORE_DIR_NAME);
 export const COMMITTED_SEED = resolve(FARMBOT_DIR, 'dist/farmbot.seed.json');
 export const COMMITTED_SEED_SIDECAR = `${COMMITTED_SEED}.sha256`;
-export const COMMITTED_ONTOLOGY = resolve(FARMBOT_DIR, 'ontology/farmbot.native.yaml');
+export const COMMITTED_ONTOLOGY = resolve(FARMBOT_DIR, 'ontology/farmbot.linkml.yaml');
 export const COMMITTED_MANIFEST = resolve(FARMBOT_DIR, 'dist', MANIFEST_NAME);
 
 /** The snapshot codec the store build selects. The default writes Parquet shards. */

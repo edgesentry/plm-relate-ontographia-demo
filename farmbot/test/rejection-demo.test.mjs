@@ -25,7 +25,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const allowedValues = JSON.parse(
   readFileSync(join(ROOT, 'farmbot/dist/farmbot.allowed-values.json'), 'utf8'),
 );
-const ontology = readFileSync(join(ROOT, 'farmbot/ontology/farmbot.native.yaml'), 'utf8');
+const ontology = readFileSync(join(ROOT, 'farmbot/ontology/farmbot.linkml.yaml'), 'utf8');
 const checkIntents = Object.fromEntries(
   [...new Set(CHECK_CATALOG.flatMap((check) => check.intents))].map((file) => [
     file,

@@ -10,7 +10,7 @@ import { parse } from 'yaml';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const DOC_PATH = resolve(ROOT, 'farmbot/docs/ontology.md');
 const EXTRACT = resolve(ROOT, 'farmbot/scripts/extract.mjs');
 const WASM_PATH = resolve(
@@ -19,11 +19,20 @@ const WASM_PATH = resolve(
 );
 
 const NAMESPACE = 'http://example.org/farmbot-demo#';
-const TOP_LEVEL_KEYS = ['classes', 'namespaces', 'properties', 'relationships'];
-const CLASS_KEYS = ['name', 'super_classes', 'description'];
-const RELATIONSHIP_KEYS = ['name', 'from_class', 'to_class', 'direction'];
-const PROPERTY_KEYS = ['name', 'owner_class', 'datatype', 'required', 'unique'];
-const DATATYPES = new Set(['string', 'integer', 'float', 'boolean', 'date', 'datetime', 'iri']);
+const LINKML_PREFIX = 'https://w3id.org/linkml/';
+const TOP_LEVEL_KEYS = [
+  'classes',
+  'default_range',
+  'description',
+  'id',
+  'linkml_version',
+  'name',
+  'prefixes',
+  'slots',
+];
+const CLASS_KEYS = ['description', 'is_a', 'mixins', 'slot_usage', 'slots'];
+const SLOT_KEYS = ['identifier', 'multivalued', 'range', 'required', 'slot_uri'];
+const DATATYPES = new Set(['string', 'integer', 'float', 'boolean', 'date', 'datetime', 'uri', 'curie', 'ncname']);
 const REQUIRED_CLASSES = [
   'Part',
   'AssemblyChapter',
@@ -77,77 +86,86 @@ const DERIVED_PROPERTIES = new Set([
 
 // Strings that would mean the FarmBot ontology or its document leaked into
 // the unrelated product-structure demo.
-const FORBIDDEN_STRINGS = ['plm.native', 'vendor/', 'deskfan', 'desk-fan', 'src/'];
+const FORBIDDEN_STRINGS = ['plm.linkml', 'vendor/', 'deskfan', 'desk-fan', 'src/'];
 
 const ontologyText = readFileSync(ONTOLOGY_PATH, 'utf8');
 const ontology = parse(ontologyText);
 
 function classNames() {
-  return new Set(ontology.classes.map((entry) => entry.name));
+  return new Set(Object.keys(ontology.classes ?? {}));
 }
 
 function keysOf(value) {
   return Object.keys(value).sort();
 }
 
-test('the ontology declares a unique, fully referenced class and relationship graph', () => {
+test('the ontology declares a unique, fully referenced LinkML class and slot graph', () => {
   assert.deepEqual(keysOf(ontology), TOP_LEVEL_KEYS);
-  assert.deepEqual(Object.keys(ontology.namespaces), ['fb']);
-  assert.equal(ontology.namespaces.fb, NAMESPACE);
+  assert.equal(ontology.name, 'farmbot');
+  assert.equal(typeof ontology.linkml_version, 'string');
+  assert.equal(ontology.default_range, 'string');
+  assert.deepEqual(Object.keys(ontology.prefixes).sort(), ['fb', 'linkml']);
+  assert.equal(ontology.prefixes.fb, NAMESPACE);
+  assert.equal(ontology.prefixes.linkml, LINKML_PREFIX);
 
-  const classes = new Set();
-  for (const entry of ontology.classes) {
-    assert.equal(typeof entry.name, 'string');
-    assert.ok(entry.name.length > 0, 'class name must not be empty');
+  const classes = classNames();
+  for (const [name, entry] of Object.entries(ontology.classes)) {
+    assert.equal(typeof name, 'string');
+    assert.ok(name.length > 0, 'class name must not be empty');
     assert.deepEqual(keysOf(entry).filter((key) => !CLASS_KEYS.includes(key)), []);
-    assert.ok(!classes.has(entry.name), `duplicate class ${entry.name}`);
-    classes.add(entry.name);
     if (entry.description !== undefined) {
       assert.equal(typeof entry.description, 'string');
-      assert.ok(entry.description.trim().length > 0, `empty description on ${entry.name}`);
+      assert.ok(entry.description.trim().length > 0, `empty description on ${name}`);
+    }
+    if (entry.is_a !== undefined) {
+      assert.ok(classes.has(entry.is_a), `${name} extends undeclared class ${entry.is_a}`);
+    }
+    for (const mixin of entry.mixins ?? []) {
+      assert.ok(classes.has(mixin), `${name} mixes in undeclared class ${mixin}`);
     }
   }
 
-  for (const entry of ontology.classes) {
-    for (const parent of entry.super_classes ?? []) {
-      assert.ok(classes.has(parent), `${entry.name} extends undeclared class ${parent}`);
+  for (const [slotName, slot] of Object.entries(ontology.slots)) {
+    assert.deepEqual(
+      keysOf(slot).filter((key) => !SLOT_KEYS.includes(key)),
+      [],
+      `${slotName} has an unknown slot key`,
+    );
+    assert.equal(typeof slot.range, 'string', `${slotName} must declare a range`);
+    assert.ok(
+      classes.has(slot.range) || DATATYPES.has(slot.range),
+      `${slotName} has unknown range ${slot.range}`,
+    );
+    for (const flag of ['required', 'identifier', 'multivalued']) {
+      if (slot[flag] !== undefined) assert.equal(typeof slot[flag], 'boolean');
     }
   }
 
   const relationships = new Set();
-  for (const entry of ontology.relationships) {
-    assert.deepEqual(keysOf(entry), [...RELATIONSHIP_KEYS].sort());
-    assert.ok(classes.has(entry.from_class), `${entry.name} from undeclared class ${entry.from_class}`);
-    assert.ok(classes.has(entry.to_class), `${entry.name} to undeclared class ${entry.to_class}`);
-    assert.equal(entry.direction, 'out', `${entry.name} must be direction out`);
-    assert.ok(!relationships.has(entry.name), `duplicate relationship ${entry.name}`);
-    relationships.add(entry.name);
-  }
-
   const propertyPairs = new Set();
-  for (const entry of ontology.properties) {
-    assert.deepEqual(
-      keysOf(entry).filter((key) => !PROPERTY_KEYS.includes(key)),
-      [],
-      `${entry.name} has an unknown property key`,
-    );
-    assert.equal(typeof entry.name, 'string');
-    assert.ok(classes.has(entry.owner_class), `${entry.name} owned by undeclared class`);
-    assert.ok(DATATYPES.has(entry.datatype), `${entry.owner_class}.${entry.name} datatype ${entry.datatype}`);
-    for (const flag of ['required', 'unique']) {
-      if (entry[flag] !== undefined) assert.equal(typeof entry[flag], 'boolean');
+  for (const [className, entry] of Object.entries(ontology.classes)) {
+    for (const slotName of entry.slots ?? []) {
+      const slot = ontology.slots[slotName];
+      assert.ok(slot, `${className} references undeclared slot ${slotName}`);
+      if (classes.has(slot.range)) {
+        assert.ok(!relationships.has(slotName), `duplicate relationship ${slotName}`);
+        relationships.add(slotName);
+      } else {
+        const pair = `${className}.${slotName}`;
+        assert.ok(!propertyPairs.has(pair), `duplicate property ${pair}`);
+        propertyPairs.add(pair);
+      }
     }
-    const pair = `${entry.owner_class}.${entry.name}`;
-    assert.ok(!propertyPairs.has(pair), `duplicate property ${pair}`);
-    propertyPairs.add(pair);
   }
+  assert.equal(relationships.size, 12, 'expected 12 FarmBot relationships');
 
   for (const name of REQUIRED_CLASSES) {
     assert.ok(classes.has(name), `missing required class ${name}`);
   }
 
-  const quantityDifference = ontology.classes.find((entry) => entry.name === 'QuantityDifference');
-  assert.deepEqual(quantityDifference.super_classes, ['QuantityComparison']);
+  assert.equal(ontology.classes.QuantityDifference.is_a, 'QuantityComparison');
+  assert.equal(ontology.classes.ManufacturingContainer.is_a, 'Structure');
+  assert.deepEqual(ontology.classes.ManufacturingContainer.mixins, ['Item']);
 });
 
 test('the ontology and its document stay independent of the other demo', () => {
@@ -207,23 +225,27 @@ test('every modelled property is a real extract column', async () => {
   }
 
   const classes = classNames();
-  for (const entry of ontology.properties) {
-    const pair = `${entry.owner_class}.${entry.name}`;
-    if (DERIVED_PROPERTIES.has(pair)) continue;
-    const tables = SOURCE_TABLES[entry.owner_class];
-    assert.ok(
-      tables,
-      `${pair} is owned by ${entry.owner_class}, which has no declared source table`,
-    );
-    const found = tables.filter((table) => {
-      const columns = columnsByTable.get(table);
-      assert.ok(columns, `source table ${table} is missing from the extract`);
-      return columns.has(entry.name);
-    });
-    assert.ok(
-      found.length > 0,
-      `${pair} is not a column of any of ${tables.join(', ')}`,
-    );
+  for (const [ownerClass, entry] of Object.entries(ontology.classes)) {
+    for (const slotName of entry.slots ?? []) {
+      const slot = ontology.slots[slotName];
+      if (!slot || classes.has(slot.range)) continue;
+      const pair = `${ownerClass}.${slotName}`;
+      if (DERIVED_PROPERTIES.has(pair)) continue;
+      const tables = SOURCE_TABLES[ownerClass];
+      assert.ok(
+        tables,
+        `${pair} is owned by ${ownerClass}, which has no declared source table`,
+      );
+      const found = tables.filter((table) => {
+        const columns = columnsByTable.get(table);
+        assert.ok(columns, `source table ${table} is missing from the extract`);
+        return columns.has(slotName);
+      });
+      assert.ok(
+        found.length > 0,
+        `${pair} is not a column of any of ${tables.join(', ')}`,
+      );
+    }
   }
 
   for (const pair of DERIVED_PROPERTIES) {
@@ -277,7 +299,7 @@ const enginePromise = (await import('@edgesentry/ontographia-wasm')).loadOntogra
 
 function build(intent) {
   return enginePromise.then((og) =>
-    og.buildCypher(ontologyText, intent, { ontologyPathHint: 'farmbot.native.yaml' }),
+    og.buildCypher(ontologyText, intent, { ontologyPathHint: 'farmbot.linkml.yaml' }),
   );
 }
 

@@ -30,7 +30,7 @@ import {
   DigestError, InvalidExportError, loadOrgCatalog, REPO_ROOT, resolveDataset, sha256, UnresolvedError, validateExport,
 } from './run.mjs';
 
-const ONTOLOGY_PATH = join(REPO_ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = join(REPO_ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const CHECKS_DIR = join(REPO_ROOT, 'farmbot/checks');
 export const PARTS_INTENT = 'ods/demo2/intents/stage2-parts.json';
 const ONTOGRAPHIA_WASM = join(REPO_ROOT, 'node_modules/@edgesentry/ontographia-wasm/ontographia_wasm.wasm');

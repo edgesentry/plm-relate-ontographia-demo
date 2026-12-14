@@ -1,0 +1,121 @@
+# Ontographia LinkML ontology — thin PLM subset (demo-sized)
+# Engineering BOM / manufacturing BOP / ECO / substances. Subset only; see README.md.
+#
+# `Item` is a thin shared superclass so each polymorphic relationship name is
+# declared exactly once (core resolves relationships 1:1 by name):
+#   - CONTAINS      (Item -> Item)   covers Assembly->Part, Assembly->Assembly, Part->Part
+#   - CONSUMES      (Operation -> Item) covers Part and Substance
+#   - AFFECTS       (ECO -> Item)    covers Part, Assembly and Revision
+#   - ALTERNATE_OF  (Item -> Item)   alternate items
+#   - HAS_REVISION  (Item -> Revision) covers Part and Assembly
+
+id: https://example.org/ontographia/plm
+name: plm
+linkml_version: 1.7.0
+description: Thin PLM subset (EBOM, manufacturing BOP, ECO, substances).
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  plm: http://example.org/ontographia/plm#
+
+default_range: string
+
+classes:
+  Item:
+    description: Thin shared superclass for BOM/BOP items (parts, assemblies, revisions, substances)
+    slots:
+      - CONTAINS
+      - ALTERNATE_OF
+      - HAS_REVISION
+  Part:
+    is_a: Item
+    description: Component item in a bill of materials
+    slots:
+      - part_number
+      - name
+  Assembly:
+    is_a: Item
+    description: Item composed of parts and/or sub-assemblies
+    slots:
+      - part_number
+      - name
+      - ORDERED_BY
+  Revision:
+    is_a: Item
+    description: Released revision of a part or assembly
+    slots:
+      - revision_id
+  ECO:
+    description: Engineering change order
+    slots:
+      - eco_id
+      - status
+      - AFFECTS
+  Operation:
+    description: Manufacturing operation in a bill of process
+    slots:
+      - name
+      - CONSUMES
+      - PERFORMED_AT
+      - PRODUCES
+    slot_usage:
+      name:
+        required: true
+  WorkCenter:
+    description: Resource where operations are performed
+    slots:
+      - name
+    slot_usage:
+      name:
+        required: true
+  Substance:
+    is_a: Item
+    description: Chemical substance referenced by materials
+    slots:
+      - name
+      - cas_number
+  Customer:
+    description: Customer of the product
+    slots:
+      - name
+    slot_usage:
+      name:
+        required: true
+
+slots:
+  CONTAINS:
+    range: Item
+  CONSUMES:
+    range: Item
+  AFFECTS:
+    range: Item
+  ALTERNATE_OF:
+    range: Item
+  PERFORMED_AT:
+    range: WorkCenter
+  PRODUCES:
+    range: Item
+  HAS_REVISION:
+    range: Revision
+  ORDERED_BY:
+    range: Customer
+  part_number:
+    range: string
+    required: true
+    identifier: true
+  name:
+    range: string
+  revision_id:
+    range: string
+    required: true
+    identifier: true
+  eco_id:
+    range: string
+    required: true
+    identifier: true
+  status:
+    range: string
+  cas_number:
+    range: string
+    required: true
+    identifier: true

@@ -230,60 +230,71 @@ export interface ClassHierarchy {
 }
 
 /**
- * Minimal parser for the `classes:` section of the native ontology YAML.
- * COM inheritance is read from `super_classes`, so `AFFECTS -> Item` also
+ * Minimal parser for the `classes:` section of a LinkML ontology YAML.
+ * Class inheritance is read from `is_a` and `mixins`, so `AFFECTS -> Item` also
  * matches Part, Assembly, Revision and Substance nodes.
  */
 export function parseOntology(ontologyYaml: string): ClassHierarchy {
   const parents = new Map<string, string[]>();
   let inClasses = false;
   let current: string | null = null;
-  let blockSuper = false;
+  let blockMixins = false;
+
+  const addParent = (child: string, parent: string) => {
+    const list = parents.get(child)!;
+    if (!list.includes(parent)) list.push(parent);
+  };
 
   for (const line of ontologyYaml.split(/\r?\n/)) {
-    const topLevel = /^([A-Za-z_][\w-]*):\s*$/.exec(line);
+    if (/^\s*#/.test(line) || line.trim() === '') continue;
+
+    const topLevel = /^([A-Za-z_][\w-]*):(?:\s.*)?$/.exec(line);
     if (topLevel) {
       inClasses = topLevel[1] === 'classes';
       current = null;
-      blockSuper = false;
+      blockMixins = false;
       continue;
     }
     if (!inClasses) continue;
 
-    const nameMatch = /^\s*-\s+name:\s*(\S+)\s*$/.exec(line);
-    if (nameMatch) {
-      current = nameMatch[1];
+    const classMatch = /^ {2}([A-Za-z_][\w-]*):\s*$/.exec(line);
+    if (classMatch) {
+      current = classMatch[1];
       if (!parents.has(current)) parents.set(current, []);
-      blockSuper = false;
+      blockMixins = false;
       continue;
     }
 
     if (!current) continue;
 
-    const inline = /^\s*super_classes:\s*\[(.*)\]\s*$/.exec(line);
-    if (inline) {
-      const names = inline[1]
-        .split(',')
-        .map((part) => part.trim())
-        .filter(Boolean);
-      parents.set(current, names);
-      blockSuper = false;
+    const isAMatch = /^ {4}is_a:\s*(\S+)\s*$/.exec(line);
+    if (isAMatch) {
+      addParent(current, isAMatch[1]);
+      blockMixins = false;
       continue;
     }
 
-    if (/^\s*super_classes:\s*$/.test(line)) {
-      blockSuper = true;
-      parents.set(current, []);
+    const inlineMixins = /^ {4}mixins:\s*\[(.*)\]\s*$/.exec(line);
+    if (inlineMixins) {
+      for (const name of inlineMixins[1].split(',').map((part) => part.trim()).filter(Boolean)) {
+        addParent(current, name);
+      }
+      blockMixins = false;
       continue;
     }
 
-    if (blockSuper) {
-      const item = /^\s*-\s+(\S+)\s*$/.exec(line);
+    if (/^ {4}mixins:\s*$/.test(line)) {
+      blockMixins = true;
+      continue;
+    }
+
+    if (blockMixins) {
+      const item = /^ {6}-\s+(\S+)\s*$/.exec(line);
       if (item) {
-        parents.get(current)!.push(item[1]);
+        addParent(current, item[1]);
         continue;
       }
-      if (/^\s*[A-Za-z_][\w-]*:/.test(line)) blockSuper = false;
+      if (/^ {4}[A-Za-z_][\w-]*:/.test(line)) blockMixins = false;
     }
   }
 

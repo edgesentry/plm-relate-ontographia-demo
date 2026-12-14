@@ -4,7 +4,7 @@
 // farmbot/checks/, the selector domains from
 // farmbot/dist/farmbot.allowed-values.json, the part page paths from
 // farmbot/dist/farmbot.part-sources.json, and the ontology text from
-// farmbot/ontology/farmbot.native.yaml. The committed findings document is not
+// farmbot/ontology/farmbot.linkml.yaml. The committed findings document is not
 // imported: only its digest sidecar is, so the browser result can be compared
 // with it without bundling the document. The seed is deliberately NOT imported
 // here: it is fetched as raw bytes at Run time so its digest can be checked
@@ -40,7 +40,7 @@ import allowedValuesJson from '../../farmbot/dist/farmbot.allowed-values.json';
 import agentClaimsJson from '../../farmbot/claims/agent-claims.json';
 import partSourcesJson from '../../farmbot/dist/farmbot.part-sources.json';
 import findingsSidecar from '../../farmbot/dist/farmbot.findings.json.sha256?raw';
-import ontologyYaml from '../../farmbot/ontology/farmbot.native.yaml?raw';
+import ontologyYaml from '../../farmbot/ontology/farmbot.linkml.yaml?raw';
 import { INTENT_FILES } from './agent/checks.mjs';
 import { parseFindingsDigestLine } from './findings-view.mjs';
 import { QUESTIONS } from './questions.mjs';

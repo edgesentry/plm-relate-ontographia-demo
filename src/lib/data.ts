@@ -6,7 +6,7 @@
 // vendored desk-fan EOL/ECO data; nothing is fetched at runtime.
 import chipsJson from '../../vendor/ontographia/data/chips.json';
 import graphJson from '../../vendor/ontographia/data/fixtures/deskfan_eol.graph.json';
-import ontologyYaml from '../../vendor/ontographia/data/plm.native.yaml?raw';
+import ontologyYaml from '../../vendor/ontographia/data/plm.linkml.yaml?raw';
 import type { FixtureGraph, GraphNode } from './executor';
 import type { MessageKey } from '../i18n';
 

@@ -28,7 +28,7 @@ import { parseRelationshipEndpoints } from '../../src/farmbot/ontology-relations
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const INTENTS_DIR = resolve(ROOT, 'farmbot/intents');
 const COMMITTED_SEED = resolve(ROOT, 'farmbot/dist/farmbot.seed.json');
 const COMMITTED_SEED_DIGEST = `${COMMITTED_SEED}.sha256`;

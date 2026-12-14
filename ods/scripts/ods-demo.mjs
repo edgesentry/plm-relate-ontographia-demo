@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ODS Demo 1, Stage 1 (offline): one command over recorded ODS fixtures.
+// Demo 1, Stage 1 (offline): one command over recorded ODS fixtures.
 //
 //   node ods/scripts/ods-demo.mjs --service <serviceId> --intent <path> [--json]
 //     [--discovery-url <url>]

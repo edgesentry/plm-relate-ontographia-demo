@@ -1,4 +1,4 @@
-# ODS Demo 1 Stage 2: a local ODS L4 Discovery Service in containers.
+# Demo 1 Stage 2: a local ODS L4 Discovery Service in containers.
 #
 #   docker compose -f ods/docker/compose.yaml up -d --build
 #

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ODS Demo 2, Stage 2: two organizations and an explicit part-ID mapping.
+// Demo 2, Stage 2: two organizations and an explicit part-ID mapping.
 //
 //   node ods/demo2/scripts/ods-demo2-stage2.mjs --comparison <id> [--json [--full]] [--catalog <path>]
 //

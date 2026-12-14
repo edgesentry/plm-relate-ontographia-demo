@@ -1,4 +1,4 @@
-// Copy the committed ODS Demo 1-3 fixture files next to the /ods/ entry at
+// Copy the committed Demo 1-3 fixture files next to the /ods/ entry at
 // build time and serve the exact same bytes from the Vite dev server.
 //
 // The /ods/ showcase fetches these files and verifies SHA-256 digests in the

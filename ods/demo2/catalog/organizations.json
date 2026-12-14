@@ -1,6 +1,6 @@
 {
   "format": "ods-demo2-org-catalog-v1",
-  "description": "Recorded static list of organization datasets for ODS Demo 2. Data is simulated from the public FarmBot Genesis documents.",
+  "description": "Recorded static list of organization datasets for Demo 2. Data is simulated from the public FarmBot Genesis documents.",
   "datasets": [
     {
       "id": "org-a-farmbot",

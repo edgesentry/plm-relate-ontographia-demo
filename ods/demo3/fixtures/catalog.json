@@ -1,6 +1,6 @@
 {
   "format": "ods-demo3-snapshot-catalog-v1",
-  "description": "Recorded Stage 1 static catalog of public priora snapshots for ODS Demo 3.",
+  "description": "Recorded Stage 1 static catalog of public priora snapshots for Demo 3.",
   "snapshots": [
     {
       "id": "so101-public",

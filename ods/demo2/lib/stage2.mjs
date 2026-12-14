@@ -1,4 +1,4 @@
-// ODS Demo 2, Stage 2: two organizations and an explicit part-ID mapping ->
+// Demo 2, Stage 2: two organizations and an explicit part-ID mapping ->
 // derived cross-organization graph -> cross-organization discrepancies.
 //
 // Pipeline: recorded catalog -> resolve the comparison entry -> retrieve

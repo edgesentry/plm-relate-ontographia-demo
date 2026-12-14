@@ -1,4 +1,4 @@
-# ODS Demo 1 — Stage 1 (offline) and Stage 2 (local Discovery Service)
+# Demo 1 — Stage 1 (offline) and Stage 2 (local Discovery Service)
 
 This directory is Demo 1 of the ODS sequence for Issue #149: answering a
 question about a published ODS service with deterministic, validated,

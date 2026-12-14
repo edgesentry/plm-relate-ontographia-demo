@@ -1,4 +1,4 @@
-// ODS Demo 2, Stage 1 (Issue #150): organization catalog -> one organization's
+// Demo 2, Stage 1 (Issue #150): organization catalog -> one organization's
 // graph and Lean PLM export -> document mismatch findings with evidence and
 // executed Cypher. Offline on committed fixtures; the run-time upstream schema
 // check is tested against a local server serving a small synthetic schema.

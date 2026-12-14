@@ -1,4 +1,4 @@
-// ODS Demo 3, Stage 1: discover, verify, and query a priora public snapshot.
+// Demo 3, Stage 1: discover, verify, and query a priora public snapshot.
 //
 // Pipeline: recorded snapshot catalog -> search or exact id lookup (no
 // guesswork) -> verify manifest.json and every table file's SHA-256 digest ->

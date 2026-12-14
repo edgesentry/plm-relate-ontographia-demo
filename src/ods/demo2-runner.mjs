@@ -1,4 +1,4 @@
-// Browser- and Node-testable runner for ODS Demo 2 (Stage 1 single-org and
+// Browser- and Node-testable runner for Demo 2 (Stage 1 single-org and
 // Stage 2 two-org cross-BOM/BOP discrepancy checks).
 
 import { canonicalJson } from '../farmbot/agent/canonical.mjs';

@@ -1,4 +1,4 @@
-// ODS Demo 2 Stage 2: Node wrapper over the browser-safe cross-org core.
+// Demo 2 Stage 2: Node wrapper over the browser-safe cross-org core.
 
 import {
   ABSENCE_RULES,

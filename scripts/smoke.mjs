@@ -1226,13 +1226,13 @@ async function main() {
     await odsPage.waitForSelector('h3:has-text("Stage 2")', { timeout: 20000 });
     assert(
       !(await odsPage.locator('h3:has-text("Stage 1")').isVisible()),
-      'ODS Demo 2 Stage 2 must clear Stage 1 output',
+      'Demo 2 Stage 2 must clear Stage 1 output',
     );
     await odsPage.click('button:has-text("Run Stage 1")');
     await odsPage.waitForSelector('h3:has-text("Stage 1")', { timeout: 20000 });
     assert(
       !(await odsPage.locator('h3:has-text("Stage 2")').isVisible()),
-      'ODS Demo 2 Stage 1 must clear Stage 2 output',
+      'Demo 2 Stage 1 must clear Stage 2 output',
     );
 
     await odsPage.click('#tab-demo3');
@@ -1244,11 +1244,11 @@ async function main() {
         (el) => el.scrollWidth > el.clientWidth + 1,
       ),
     }));
-    assert(!odsDesktopLayout.docOverflow, 'ODS Demo 3 overflows 1280px desktop viewport');
+    assert(!odsDesktopLayout.docOverflow, 'Demo 3 overflows 1280px desktop viewport');
     assert(
       odsDesktopLayout.tableOverflows.length === 2 &&
         odsDesktopLayout.tableOverflows.every((overflow) => !overflow),
-      'ODS Demo 3 tables must fit 1280px desktop viewport without horizontal scroll',
+      'Demo 3 tables must fit 1280px desktop viewport without horizontal scroll',
     );
 
     await odsPage.setViewportSize({ width: 390, height: 844 });
@@ -1269,14 +1269,14 @@ async function main() {
         ),
       };
     });
-    assert(!odsDemo3Mobile.docOverflow, 'ODS Demo 3 overflows 390px mobile viewport');
+    assert(!odsDemo3Mobile.docOverflow, 'Demo 3 overflows 390px mobile viewport');
     assert(
       odsDemo3Mobile.bytesLines.every((n) => n === 1),
-      `ODS Demo 3 Bytes cells wrapped at 390px: ${odsDemo3Mobile.bytesLines.join(',')}`,
+      `Demo 3 Bytes cells wrapped at 390px: ${odsDemo3Mobile.bytesLines.join(',')}`,
     );
     assert(
       odsDemo3Mobile.licenseLines.every((n) => n === 1),
-      `ODS Demo 3 License cells wrapped at 390px: ${odsDemo3Mobile.licenseLines.join(',')}`,
+      `Demo 3 License cells wrapped at 390px: ${odsDemo3Mobile.licenseLines.join(',')}`,
     );
 
     await odsPage.click('#tab-demo2');
@@ -1294,10 +1294,10 @@ async function main() {
         severityLines: rows.map((tr) => lineCount(tr.children[2])),
       };
     });
-    assert(!odsDemo2Mobile.docOverflow, 'ODS Demo 2 Stage 1 overflows 390px mobile viewport');
+    assert(!odsDemo2Mobile.docOverflow, 'Demo 2 Stage 1 overflows 390px mobile viewport');
     assert(
       odsDemo2Mobile.severityLines.every((n) => n === 1),
-      `ODS Demo 2 Severity cells wrapped at 390px: ${odsDemo2Mobile.severityLines.join(',')}`,
+      `Demo 2 Severity cells wrapped at 390px: ${odsDemo2Mobile.severityLines.join(',')}`,
     );
     await odsPage.close();
 

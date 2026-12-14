@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib';
 import ts from 'typescript';
 import { BUNDLE_PATH, generateBundle } from './build-notify-bundle.mjs';
 import { assertNoNativeYaml } from './check-no-native-yaml.mjs';
+import { assertCleanWording } from './check-wording.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const fail = (message) => {
@@ -56,6 +57,13 @@ if (committedBundle !== freshBundle) {
 section('LinkML migration guard');
 try {
   assertNoNativeYaml(root);
+} catch (error) {
+  fail(error.message);
+}
+
+section('wording guard');
+try {
+  assertCleanWording(root);
 } catch (error) {
   fail(error.message);
 }

@@ -5,7 +5,7 @@ import { odsAssets } from './scripts/vite-plugin-ods-assets.mjs';
 
 // Relative base so the built dist/ works on Cloudflare Workers Assets (and any static sub-path).
 // Three entries: the desk-fan app at dist/index.html, the FarmBot screen at
-// dist/farmbot/index.html, and the ODS showcase at dist/ods/index.html.
+// dist/farmbot/index.html, and the /ods/ web showcase at dist/ods/index.html.
 export default defineConfig({
   base: './',
   plugins: [react(), farmbotSeed(), odsAssets()],

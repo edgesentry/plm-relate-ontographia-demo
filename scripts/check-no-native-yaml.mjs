@@ -15,16 +15,20 @@ const NATIVE_ADAPTER = ['native', 'yaml'].join('_');
 const SKIP_DIRS = new Set([
   '.git',
   'node_modules',
-  'dist',
   'release-assets',
   '.wrangler',
 ]);
 
-const SKIP_PREFIXES = ['farmbot/third_party/'];
+const SKIP_PREFIXES = [
+  'dist/',
+  'farmbot/dist/farmbot.relate-store/',
+  'farmbot/third_party/',
+];
 
 const TEXT_EXTENSIONS = new Set([
   '.cjs',
   '.css',
+  '.gitignore',
   '.html',
   '.js',
   '.json',
@@ -32,6 +36,7 @@ const TEXT_EXTENSIONS = new Set([
   '.md',
   '.mjs',
   '.sh',
+  '.sql',
   '.ts',
   '.tsx',
   '.ttl',

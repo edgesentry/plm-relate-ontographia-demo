@@ -56,8 +56,8 @@ export const ODS_ASSET_FILES = [
     contentType: 'application/json; charset=utf-8',
   },
   {
-    source: 'farmbot/ontology/farmbot.native.yaml',
-    output: 'ods/fixtures/demo2/farmbot.native.yaml',
+    source: 'farmbot/ontology/farmbot.linkml.yaml',
+    output: 'ods/fixtures/demo2/farmbot.linkml.yaml',
     contentType: 'text/yaml; charset=utf-8',
   },
   {

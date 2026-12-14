@@ -221,7 +221,7 @@ pre-assembly lane for the same evidence roles and the same seed node ids
 `usage:preassembly:` references, and the `pre-assembly-page` role map to `bop`
 in `src/farmbot/process-lanes.mjs`) rather than duplicating those nodes into a
 second lane; no `WorkCenter` or `Operation` class exists in
-`farmbot/ontology/farmbot.native.yaml` and none is invented. Like the SBOM
+`farmbot/ontology/farmbot.linkml.yaml` and none is invented. Like the SBOM
 lane, the BOP lane is drawn only when the opened finding already cites
 assembly-chapter, pre-assembly or their usage/reference evidence, it stays
 hidden when no such evidence is present, and it adds no node the evidence

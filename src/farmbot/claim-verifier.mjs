@@ -10,7 +10,7 @@ import { nodeProperties } from './agent/values.mjs';
 
 const COMPILER_OPTIONS = Object.freeze({
   dialect: 'cypher25',
-  ontologyPathHint: 'farmbot.native.yaml',
+  ontologyPathHint: 'farmbot.linkml.yaml',
 });
 
 /**

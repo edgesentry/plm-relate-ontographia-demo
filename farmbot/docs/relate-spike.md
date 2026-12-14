@@ -41,9 +41,9 @@ npx -y node@22 farmbot/scripts/spike-relate.mjs --out <temp-dir>/relate-spike.js
 ```
 
 The script reads the extract `READ_ONLY`, builds a seed that follows
-`farmbot/ontology/farmbot.native.yaml`, loads it into `new RelateDb()`
+`farmbot/ontology/farmbot.linkml.yaml`, loads it into `new RelateDb()`
 (in-memory) with `UNWIND $rows AS row`, compiles each Intent with
-`og.buildCypher(ontologyText, intent, { ontologyPathHint: 'farmbot.native.yaml' })`
+`og.buildCypher(ontologyText, intent, { ontologyPathHint: 'farmbot.linkml.yaml' })`
 and runs it with `db.execute(query, JSON.stringify(params))`. It prints one JSON
 document (and writes the same document to `--out` when given). `--extract`
 selects a different extract file; the default is `farmbot/dist/farmbot.duckdb`.

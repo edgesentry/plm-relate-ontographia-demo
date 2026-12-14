@@ -23,7 +23,7 @@ import { normalizeName, singularizeName } from '../../src/farmbot/agent/names.mj
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 const CHECKS_DIR = resolve(ROOT, 'farmbot/checks');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const SEED_PATH = resolve(ROOT, 'farmbot/dist/farmbot.seed.json');
 const ORACLE_PATH = resolve(ROOT, 'farmbot/oracle/r6-changed-names.sql');
 const ONTOGRAPHIA_WASM = resolve(

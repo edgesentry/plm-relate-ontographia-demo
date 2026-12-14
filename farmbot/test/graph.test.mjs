@@ -30,7 +30,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 const EXTRACT = resolve(ROOT, 'farmbot/scripts/extract.mjs');
 const GRAPH = resolve(ROOT, 'farmbot/scripts/graph.mjs');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const COMMITTED_SEED = resolve(ROOT, 'farmbot/dist/farmbot.seed.json');
 const COMMITTED_DIGEST = `${COMMITTED_SEED}.sha256`;
 
@@ -558,11 +558,12 @@ test('an undeclared label, property or relationship type cannot be emitted', () 
 
 test('the generator fails when the ontology does not declare a relationship it needs', () => {
   const document = parse(readFileSync(ONTOLOGY_PATH, 'utf8'));
-  document.relationships = document.relationships.filter(
-    (entry) => entry.name !== 'CANDIDATE',
+  document.classes.UnmatchedName.slots = document.classes.UnmatchedName.slots.filter(
+    (slot) => slot !== 'CANDIDATE',
   );
+  delete document.slots.CANDIDATE;
   const directory = tempDir('farmbot-graph-ontology-');
-  const ontologyPath = join(directory, 'farmbot.native.yaml');
+  const ontologyPath = join(directory, 'farmbot.linkml.yaml');
   writeFileSync(ontologyPath, stringify(document));
   const out = join(directory, 'out');
 

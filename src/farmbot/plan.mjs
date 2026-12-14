@@ -7,7 +7,7 @@
 import { insertDistinctReturn } from './distinct-return.mjs';
 
 /** The ontology file hint the compiler is given. */
-export const ONTOLOGY_PATH_HINT = 'farmbot.native.yaml';
+export const ONTOLOGY_PATH_HINT = 'farmbot.linkml.yaml';
 
 /**
  * @typedef {{

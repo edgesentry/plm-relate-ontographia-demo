@@ -35,7 +35,7 @@ const ROOT = resolve(HERE, '..', '..');
 const EXTRACT_SCRIPT = resolve(ROOT, 'farmbot/scripts/extract.mjs');
 const FIXTURE_SOURCE = resolve(HERE, 'fixtures/material-parts');
 const CHECKS_DIR = resolve(ROOT, 'farmbot/checks');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const SEED_PATH = resolve(ROOT, 'farmbot/dist/farmbot.seed.json');
 const ONTOGRAPHIA_WASM = resolve(
   ROOT,

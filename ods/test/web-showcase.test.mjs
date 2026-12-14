@@ -191,7 +191,7 @@ test('Demo 2 browser runner executes Stage 1 BOM/BOP checks and Stage 2 two-org 
   const orgBEntry = catalog.datasets.find((d) => d.id === 'org-b-farmbot');
   const comparison = catalog.comparisons.find((c) => c.id === 'org-a-vs-org-b');
 
-  const ontology = readFileSync(join(REPO_ROOT, 'farmbot/ontology/farmbot.native.yaml'), 'utf8');
+  const ontology = readFileSync(join(REPO_ROOT, 'farmbot/ontology/farmbot.linkml.yaml'), 'utf8');
   const checks = Object.fromEntries(
     INTENT_FILES.map((file) => [
       file,

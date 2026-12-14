@@ -36,7 +36,7 @@ import { buildSeedStatements, loadSeed } from '../../src/farmbot/seed-load.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 const CHECKS_DIR = join(ROOT, 'farmbot/checks');
-const ONTOLOGY_PATH = join(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = join(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const SEED_PATH = join(ROOT, 'farmbot/dist/farmbot.seed.json');
 const SEED_DIGEST_PATH = `${SEED_PATH}.sha256`;
 const DEFAULT_EXTRACT = join(ROOT, 'farmbot/dist/farmbot.duckdb');

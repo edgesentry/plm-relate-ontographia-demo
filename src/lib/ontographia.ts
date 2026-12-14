@@ -28,7 +28,7 @@ export interface Ontographia {
 
 /** Same-origin WASM asset emitted by Vite from @edgesentry/ontographia-wasm. */
 export const WASM_URL = wasmUrl;
-const DEFAULT_OPTIONS: BuildOptions = { dialect: 'cypher25', ontologyPathHint: 'plm.native.yaml' };
+const DEFAULT_OPTIONS: BuildOptions = { dialect: 'cypher25', ontologyPathHint: 'plm.linkml.yaml' };
 
 export async function loadOntographia(source: WasmSource = wasmUrl): Promise<Ontographia> {
   const raw: OntographiaWasm = await loadWasmEngine(source);

@@ -17,7 +17,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 
 const CLAIMS_PATH = resolve(ROOT, 'farmbot/claims/agent-claims.json');
-const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.native.yaml');
+const ONTOLOGY_PATH = resolve(ROOT, 'farmbot/ontology/farmbot.linkml.yaml');
 const SEED_PATH = resolve(ROOT, 'farmbot/dist/farmbot.seed.json');
 const ONTOGRAPHIA_WASM = resolve(
   ROOT,

@@ -7,7 +7,7 @@ Human-facing overview and setup instructions live in [`README.md`](README.md).
 
 - `src/farmbot/`: Primary `/farmbot/` React UI, browser Relate WASM loader (`data.ts`), check engine (`agent/checks.mjs`, `agent/index.mjs`), process-lane SVG diagram (`process-lanes.mjs`), findings view (`findings-view.mjs`), free-text closed routing (`CheckFreeTextPanel.tsx`), and i18n strings (`i18n.ts`).
 - `src/` (top-level): Pre-contest desk-fan EOL/ECO screen at `/` and shared WebLLM package wrapper (`src/lib/webllm.ts`, `src/lib/webllm-package.ts`).
-- `farmbot/ontology/farmbot.native.yaml`: Standalone FarmBot Genesis v1.7 ontology.
+- `farmbot/ontology/farmbot.linkml.yaml`: Standalone FarmBot Genesis v1.7 ontology.
 - `farmbot/checks/` & `farmbot/intents/`: Committed Ontographia check and preset Intents.
 - `farmbot/oracle/`: DuckDB SQL oracles and `default-results.gold.json`.
 - `farmbot/scripts/`: Extract (`extract.mjs`), graph builder (`graph.mjs`), agent findings generator (`agent-farmbot.mjs`), persistent Relate store (`relate-store.mjs`), and release asset bundler (`release-assets.mjs`).
